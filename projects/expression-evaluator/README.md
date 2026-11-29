@@ -29,7 +29,7 @@ double x = expr::evaluate("(3 + 4) * 2 ^ 2");  // 28
 
 The constants `pi` and `e` are built in, along with the one-argument
 functions `sqrt cbrt abs sign exp ln log10 sin cos tan floor ceil round
-trunc` (angles in radians), the two-argument `pow hypot atan2` and
+trunc` (angles in radians), the two-argument `pow hypot atan2`, `log(x, base)` and
 `gcd lcm` (integers only, sign ignored), and the variadic
 `min` / `max`, e.g. `max(1, hypot(3, 4), 2)` is `5`. For conditionals
 there is `not(x)` (`1` when `x` is zero, else `0`) and

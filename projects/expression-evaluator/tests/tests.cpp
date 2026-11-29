@@ -210,6 +210,14 @@ static void testEvaluator() {
     CHECK(near(evaluate("min(3, -9, 4) * 2"), -18));
     CHECK(near(evaluate("max(7)"), 7));
     CHECK(near(evaluate("hypot(3, 4)"), 5));
+    CHECK(near(evaluate("log(8, 2)"), 3));
+    CHECK(near(evaluate("log(1000, 10)"), 3));
+    CHECK(near(evaluate("log(e ^ 2, e)"), 2));
+    CHECK(near(evaluate("log(0.25, 2)"), -2));
+    CHECK(throwsEvalError([] { evaluate("log(0, 2)"); }));
+    CHECK(throwsEvalError([] { evaluate("log(5, 1)"); }));
+    CHECK(throwsEvalError([] { evaluate("log(5, -2)"); }));
+    CHECK(throwsEvalError([] { evaluate("log(5)"); }));
     CHECK(near(evaluate("1.5e3 / 3"), 500));
     CHECK(near(evaluate("2e-1 * 10"), 2));
     CHECK(near(evaluate("1 < 2"), 1));
