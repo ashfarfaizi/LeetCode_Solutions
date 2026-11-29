@@ -1,0 +1,2 @@
+<h2><a href="https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/">1074. Number of Submatrices That Sum to Target</a></h2><h3>Hard</h3><hr>
+<p>Given a 2D integer matrix and a <code>target</code>, count how many non-empty rectangular submatrices have elements adding up exactly to <code>target</code>. Submatrices with different coordinates count separately even if their contents match.</p>
