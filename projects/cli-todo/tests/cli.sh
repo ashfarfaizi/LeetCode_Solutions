@@ -90,6 +90,10 @@ expect "list --done -p normal" "[x] 1  a
 
 expect "export --md" "- [ ] **pay rent**
 - [x] _water plants_" "$("$BIN" -f "$F" export --md)"
+expect "export --csv" "id,done,priority,text
+4,no,high,pay rent
+3,yes,low,water plants" "$("$BIN" -f "$F" export --csv | tr -d '\r')"
+"$BIN" -f "$F" export --xml 2>/dev/null; expect "export with unknown format is usage error" 2 $?
 "$BIN" -f "$F" export 2>/dev/null; expect "export without format is usage error" 2 $?
 
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"

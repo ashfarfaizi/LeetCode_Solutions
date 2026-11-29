@@ -259,6 +259,24 @@ std::string format(const Task& t) {
     return out + t.text;
 }
 
+std::string toCsv(const TodoList& list) {
+    std::string out = "id,done,priority,text\r\n";
+    for (const auto& t : list.sorted()) {
+        std::string text = t.text;
+        if (text.find_first_of(",\"\r\n") != std::string::npos) {
+            std::string quoted = "\"";
+            for (char c : text) {
+                if (c == '"') quoted += '"';
+                quoted += c;
+            }
+            text = quoted + '"';
+        }
+        out += std::to_string(t.id) + (t.done ? ",yes," : ",no,") + priorityName(t.priority) +
+               "," + text + "\r\n";
+    }
+    return out;
+}
+
 std::string toMarkdown(const TodoList& list) {
     std::string out;
     for (const auto& t : list.sorted()) {

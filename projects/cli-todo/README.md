@@ -17,6 +17,7 @@ todo [-f FILE] next          # show the task to work on next
 todo [-f FILE] stats         # counts of done/pending tasks by priority
 todo [-f FILE] clear         # delete all completed tasks
 todo [-f FILE] export --md   # print the list as a Markdown checklist
+todo [-f FILE] export --csv  # print the list as CSV for spreadsheets
 todo help                    # print usage (also --help, -h)
 ```
 
@@ -65,6 +66,11 @@ any is unknown nothing is changed and the command exits `1`.
 (`- [ ]` / `- [x]`) that renders as a checklist on GitHub. High-priority
 tasks are bold, low-priority ones italic, and Markdown punctuation in task
 text is escaped.
+
+`export --csv` writes the same rows as CSV (RFC 4180, CRLF line endings)
+with an `id,done,priority,text` header, `done` as `yes`/`no` and the
+priority spelled out, ready to open in a spreadsheet. Text containing a
+comma or quote is quoted.
 
 `help` prints the usage summary to standard output and exits `0`; a usage
 error prints the same summary to standard error.

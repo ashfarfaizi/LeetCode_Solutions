@@ -21,7 +21,7 @@ const char* const kUsage =
     "       todo [-f FILE] next\n"
     "       todo [-f FILE] stats\n"
     "       todo [-f FILE] clear\n"
-    "       todo [-f FILE] export --md\n"
+    "       todo [-f FILE] export --md | --csv\n"
     "       todo help\n"
     "LEVEL is high, normal or low (or h, n, l)\n";
 
@@ -116,8 +116,10 @@ int main(int argc, char** argv) {
             for (const auto& t : hits) std::cout << todo::format(t) << '\n';
             if (hits.empty()) return 1;
         } else if (cmd == "export") {
-            if (i + 1 != args.size() || args[i] != "--md") return usage();
-            std::cout << todo::toMarkdown(list);
+            if (i + 1 != args.size()) return usage();
+            if (args[i] == "--md") std::cout << todo::toMarkdown(list);
+            else if (args[i] == "--csv") std::cout << todo::toCsv(list);
+            else return usage();
         } else if (cmd == "next") {
             if (i != args.size()) return usage();
             auto t = list.nextPending();
