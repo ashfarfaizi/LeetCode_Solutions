@@ -1,0 +1,2 @@
+<h2><a href="https://leetcode.com/problems/minimum-domino-rotations-for-equal-row/">1007. Minimum Domino Rotations For Equal Row</a></h2><h3>Medium</h3><hr>
+<p>Each domino has a top and a bottom value from 1 to 6. A rotation swaps the two halves of one domino. Find the fewest rotations needed so that every top value is the same, or every bottom value is the same; return <code>-1</code> if that cannot happen.</p>
