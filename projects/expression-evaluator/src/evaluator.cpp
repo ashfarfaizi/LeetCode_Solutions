@@ -64,6 +64,14 @@ double call(const std::string& name, const std::vector<double>& args) {
         if (name == "hypot") return std::hypot(args[0], args[1]);
         return std::atan2(args[0], args[1]);
     }
+    if (name == "log") {
+        // log(x, base): logarithm of x in an arbitrary base.
+        expectArgs(name, args.size(), 2);
+        double x = args[0], base = args[1];
+        if (x <= 0) throw EvalError("log of non-positive number");
+        if (base <= 0 || base == 1.0) throw EvalError("log() base must be positive and not 1");
+        return std::log(x) / std::log(base);
+    }
     if (name == "if") {
         // if(cond, a, b): a when cond is non-zero, else b. All three
         // arguments are evaluated before the call.
