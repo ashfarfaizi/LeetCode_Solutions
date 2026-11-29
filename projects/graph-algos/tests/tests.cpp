@@ -6,6 +6,7 @@
 #include "bridges.hpp"
 #include "flow.hpp"
 #include "lca.hpp"
+#include "euler.hpp"
 
 #include <cstdio>
 #include <functional>
@@ -466,6 +467,81 @@ static void test_lca() {
     CHECK(throws([] { ga::LCA bad(ga::Graph(2, true)); }));
 }
 
+// Checks that walk is a valid Eulerian path of g: consecutive vertices are
+// joined by an unused edge and every edge is used exactly once.
+static bool is_euler_walk(const ga::Graph& g, const std::vector<int>& walk) {
+    std::vector<std::vector<int>> left(g.size(), std::vector<int>(g.size(), 0));
+    for (int u = 0; u < g.size(); ++u)
+        for (const auto& e : g.neighbors(u)) ++left[u][e.to];
+    for (std::size_t i = 0; i + 1 < walk.size(); ++i) {
+        int u = walk[i], v = walk[i + 1];
+        if (left[u][v] == 0) return false;
+        --left[u][v];
+        if (!g.directed() && u != v) --left[v][u];
+    }
+    for (auto& row : left)
+        for (int c : row)
+            if (c != 0) return false;
+    return walk.size() == g.edge_count() + 1;
+}
+
+static void test_eulerian_path() {
+    ga::Graph tri(3);  // undirected triangle: circuit from 0
+    tri.add_edge(0, 1);
+    tri.add_edge(1, 2);
+    tri.add_edge(2, 0);
+    auto c = ga::eulerian_path(tri);
+    CHECK(c && is_euler_walk(tri, *c) && c->front() == 0 && c->back() == 0);
+
+    ga::Graph house(5);  // two odd vertices: path must run 0 -> ... -> 1
+    house.add_edge(0, 1);
+    house.add_edge(0, 2);
+    house.add_edge(1, 2);
+    house.add_edge(1, 3);
+    house.add_edge(2, 3);
+    house.add_edge(2, 4);
+    house.add_edge(3, 4);
+    house.add_edge(0, 3);
+    auto h = ga::eulerian_path(house);
+    CHECK(h && is_euler_walk(house, *h) && h->front() == 0 && h->back() == 1);
+
+    ga::Graph star(4);  // four odd vertices
+    star.add_edge(0, 1);
+    star.add_edge(0, 2);
+    star.add_edge(0, 3);
+    CHECK(!ga::eulerian_path(star));
+
+    ga::Graph d(4, true);  // directed path with a loop and parallel edges
+    d.add_edge(3, 0);
+    d.add_edge(0, 1);
+    d.add_edge(1, 1);
+    d.add_edge(1, 2);
+    d.add_edge(2, 1);
+    d.add_edge(1, 2);
+    auto dp = ga::eulerian_path(d);
+    CHECK(dp && is_euler_walk(d, *dp) && dp->front() == 3 && dp->back() == 2);
+
+    ga::Graph unbalanced(3, true);
+    unbalanced.add_edge(0, 1);
+    unbalanced.add_edge(0, 2);
+    CHECK(!ga::eulerian_path(unbalanced));
+
+    ga::Graph split(4);  // two separate cycles: degrees fine, not connected
+    split.add_edge(0, 1);
+    split.add_edge(0, 1);
+    split.add_edge(2, 3);
+    split.add_edge(2, 3);
+    CHECK(!ga::eulerian_path(split));
+
+    ga::Graph loops(2);
+    loops.add_edge(1, 1);
+    auto l = ga::eulerian_path(loops);
+    CHECK(l && *l == std::vector<int>({1, 1}));
+
+    CHECK(*ga::eulerian_path(ga::Graph(3)) == std::vector<int>({0}));
+    CHECK(ga::eulerian_path(ga::Graph(0))->empty());
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -483,6 +559,7 @@ int main() {
     test_bipartite();
     test_max_flow();
     test_lca();
+    test_eulerian_path();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
