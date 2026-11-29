@@ -70,6 +70,12 @@ double call(const std::string& name, const std::vector<double>& args) {
         expectArgs(name, args.size(), 3);
         return args[0] != 0.0 ? args[1] : args[2];
     }
+    if (name == "clamp") {
+        // clamp(x, lo, hi): x limited to the closed range [lo, hi].
+        expectArgs(name, args.size(), 3);
+        if (args[1] > args[2]) throw EvalError("clamp() needs lo <= hi");
+        return std::clamp(args[0], args[1], args[2]);
+    }
     if (name == "gcd" || name == "lcm") {
         expectArgs(name, args.size(), 2);
         for (double v : args)

@@ -234,6 +234,12 @@ static void testEvaluator() {
     CHECK(near(evaluate("not(1 && 0)"), 1));
     CHECK(throwsEvalError([] { evaluate("if(1, 2)"); }));
     CHECK(throwsEvalError([] { evaluate("not(1, 2)"); }));
+    CHECK(near(evaluate("clamp(5, 0, 10)"), 5));
+    CHECK(near(evaluate("clamp(-3, 0, 10)"), 0));
+    CHECK(near(evaluate("clamp(42, 0, 10)"), 10));
+    CHECK(near(evaluate("clamp(2.5, 2.5, 2.5)"), 2.5));
+    CHECK(throwsEvalError([] { evaluate("clamp(1, 10, 0)"); }));
+    CHECK(throwsEvalError([] { evaluate("clamp(1, 2)"); }));
     CHECK(near(evaluate("5!"), 120));
     CHECK(near(evaluate("0!"), 1));
     CHECK(near(evaluate("2 ^ 3!"), 64));
