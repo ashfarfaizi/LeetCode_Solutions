@@ -241,6 +241,20 @@ static void testToMarkdown() {
           "- [ ] _fix \\*bold\\* \\[link\\]_\n");
 }
 
+static void testToCsv() {
+    todo::TodoList l;
+    CHECK(todo::toCsv(l) == "id,done,priority,text\r\n");
+    l.add("buy milk");
+    l.add("pay rent, today", todo::Priority::High);
+    l.add("read \"SICP\"", todo::Priority::Low);
+    l.complete(1);
+    CHECK(todo::toCsv(l) ==
+          "id,done,priority,text\r\n"
+          "2,no,high,\"pay rent, today\"\r\n"
+          "1,yes,normal,buy milk\r\n"
+          "3,no,low,\"read \"\"SICP\"\"\"\r\n");
+}
+
 static void testFormat() {
     todo::Task t{3, "write tests", false};
     CHECK(todo::format(t) == "[ ] 3  write tests");
@@ -267,6 +281,7 @@ int main() {
     testStats();
     testNextPending();
     testToMarkdown();
+    testToCsv();
     testFormat();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;

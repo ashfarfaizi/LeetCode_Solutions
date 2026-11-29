@@ -93,6 +93,12 @@ private:
 // backslash-escaped.
 std::string toMarkdown(const TodoList& list);
 
+// The list as RFC 4180 CSV in display order: an "id,done,priority,text"
+// header, then one row per task with done as "yes"/"no" and the priority
+// name. Text containing a comma, quote or CR/LF is quoted, with embedded
+// quotes doubled.
+std::string toCsv(const TodoList& list);
+
 // "[ ] 3  buy milk" / "[x] 4  call mum" / "[ ] 5  (high) pay rent"
 std::string format(const Task& t);
 
