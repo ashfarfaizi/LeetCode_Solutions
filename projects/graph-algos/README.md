@@ -31,6 +31,8 @@ easy to read and easy to drop into a contest or side project.
   bipartite matching (`flow.hpp`)
 - `LCA` lowest common ancestor on a forest via binary lifting, with
   k-th ancestor and tree distance queries (`lca.hpp`)
+- `eulerian_path` (Hierholzer) for directed or undirected graphs, handling
+  self-loops and parallel edges (`euler.hpp`)
 
 ## Build and test
 
