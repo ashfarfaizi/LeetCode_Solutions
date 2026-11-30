@@ -1,5 +1,6 @@
 #include "json_comments.hpp"
 #include "json_format.hpp"
+#include "json_paths.hpp"
 #include "json_stats.hpp"
 #include "json_tokenizer.hpp"
 #include "json_validate.hpp"
@@ -258,6 +259,32 @@ static void test_strip_comments() {
     }
 }
 
+static std::string flat(const std::string& src) {
+    std::string s;
+    for (const auto& e : jt::flatten(src)) s += e.path + "=" + e.value + ";";
+    return s;
+}
+
+static void test_flatten() {
+    CHECK(flat(R"({"a": {"b": [1, "x", null]}, "c": true})") ==
+          R"(.a.b[0]=1;.a.b[1]="x";.a.b[2]=null;.c=true;)");
+    CHECK(flat("42") == ".=42;");
+    CHECK(flat("[]") == ".=[];");
+    CHECK(flat(R"({"e": {}, "f": [[], {}]})") == ".e={};.f[0]=[];.f[1]={};");
+    // Keys that are not plain identifiers are quoted and escaped.
+    CHECK(flat(R"({"my key": 1, "1st": 2, "q\"": 3, "_ok9": 4})") ==
+          R"(.["my key"]=1;.["1st"]=2;.["q\""]=3;._ok9=4;)");
+    CHECK(flat(R"([{"a": 1}, {"a": 2}])") == ".[0].a=1;.[1].a=2;");
+    CHECK(jt::key_component("") == "[\"\"]");
+    bool threw = false;
+    try {
+        jt::flatten("[1,]");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -270,6 +297,7 @@ int main() {
     test_pretty();
     test_stats();
     test_strip_comments();
+    test_flatten();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

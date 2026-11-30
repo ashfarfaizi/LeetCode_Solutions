@@ -1,6 +1,6 @@
 // jtok: print the tokens of a JSON document, or just check that it is valid.
 //
-//   jtok [--comments] [--check | --minify | --pretty[=N] | --stats] [FILE]
+//   jtok [--comments] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]
 //
 // Reads FILE, or standard input when it is omitted or "-".
 //
@@ -8,6 +8,7 @@
 
 #include "json_comments.hpp"
 #include "json_format.hpp"
+#include "json_paths.hpp"
 #include "json_stats.hpp"
 #include "json_tokenizer.hpp"
 #include "json_validate.hpp"
@@ -23,12 +24,13 @@ namespace {
 
 void usage(std::FILE* out) {
     std::fprintf(out,
-                 "usage: jtok [--comments] [--check | --minify | --pretty[=N] | --stats] [FILE]\n"
+                 "usage: jtok [--comments] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]\n"
                  "  Prints one token per line as LINE:COL TYPE VALUE.\n"
                  "  --check       only validate; print nothing on success\n"
                  "  --minify      print the document without insignificant whitespace\n"
                  "  --pretty[=N]  print the document indented by N spaces (default 2)\n"
                  "  --stats       print counts of each kind of value and the maximum depth\n"
+                 "  --paths       print every leaf value as PATH = VALUE (jq-style paths)\n"
                  "  --comments    allow // and /* */ comments (JSONC); they are dropped\n"
                  "  -h, --help\n");
 }
@@ -36,7 +38,7 @@ void usage(std::FILE* out) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    enum class Mode { Tokens, Check, Minify, Pretty, Stats };
+    enum class Mode { Tokens, Check, Minify, Pretty, Stats, Paths };
     Mode mode = Mode::Tokens;
     unsigned indent = 2;
     bool allow_comments = false;
@@ -52,10 +54,12 @@ int main(int argc, char** argv) {
     bool have_path = false;
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
-        if (arg == "--check" || arg == "--minify" || arg == "--pretty" || arg == "--stats") {
+        if (arg == "--check" || arg == "--minify" || arg == "--pretty" || arg == "--stats" ||
+            arg == "--paths") {
             Mode m = arg == "--check"    ? Mode::Check
                      : arg == "--minify" ? Mode::Minify
                      : arg == "--stats"  ? Mode::Stats
+                     : arg == "--paths"  ? Mode::Paths
                                          : Mode::Pretty;
             if (!set_mode(m, arg)) return 2;
         } else if (arg == "--comments") {
@@ -115,6 +119,11 @@ int main(int argc, char** argv) {
                         "numbers   %zu\nbooleans  %zu\nnulls     %zu\nmax_depth %zu\n",
                         st.objects, st.arrays, st.keys, st.strings, st.numbers, st.booleans,
                         st.nulls, st.max_depth);
+            return 0;
+        }
+        if (mode == Mode::Paths) {
+            for (const auto& e : jt::flatten(text))
+                std::printf("%s = %s\n", e.path.c_str(), e.value.c_str());
             return 0;
         }
         jt::validate(text);
