@@ -188,6 +188,15 @@ public:
         return best;
     }
 
+    // 1-norm condition number: ||A||_1 * ||A^-1||_1. Large values (>> 1) mean
+    // solving A x = b amplifies input errors; propagates inverse()'s exception
+    // for singular matrices. Requires a square matrix.
+    double conditionNumber1() const {
+        if (!isSquare()) throw std::invalid_argument("conditionNumber1 requires a square matrix");
+        if (rows_ == 0) return 0.0;
+        return norm1() * inverse().norm1();
+    }
+
     // Determinant by Gaussian elimination with partial pivoting: O(n^3).
     // Each row swap flips the sign; the result is the product of the pivots.
     double determinant() const {

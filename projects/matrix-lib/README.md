@@ -30,6 +30,7 @@ a.determinant();                 // -2, Gaussian elimination with partial pivoti
 a.rank();                        // 2; works for any shape, tolerance-based
 a.frobeniusNorm();               // sqrt(30); also norm1() (max col sum) and normInf() (max row sum)
 a.inverse();                     // Gauss-Jordan; throws std::domain_error if singular
+a.conditionNumber1();            // ||A||_1 * ||A^-1||_1 = 21; large means ill-conditioned
 
 // Solve A x = b (b may have several columns). Prefer this over inverse() * b.
 mat::Matrix A{{2, 1, -1}, {-3, -1, 2}, {-2, 1, 2}};
