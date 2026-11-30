@@ -25,6 +25,7 @@ struct Options {
     std::size_t maxCount = 0;  // stop after this many matching lines (0 = no limit)
     std::size_t afterContext = 0;   // non-matching lines to print after each match
     std::size_t beforeContext = 0;  // non-matching lines to print before each match
+    bool color = false;        // wrap matched text in ANSI bold red (--color)
 };
 
 class Matcher {
@@ -66,8 +67,10 @@ private:
 // that are not adjacent are separated by a "--" line. Context is ignored with
 // countOnly and onlyMatching. With byteOffset each output line is also
 // prefixed (after the line number) with the 0-based byte offset in the input
-// of the line, or of the match itself with onlyMatching. Returns the number of
-// matching lines.
+// of the line, or of the match itself with onlyMatching. With color, every
+// matched span in a selected line (or each -o part) is wrapped in the ANSI
+// sequence ESC[01;31m ... ESC[m; context and inverted lines are left plain.
+// Returns the number of matching lines.
 std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
                  const std::string& label = "");
 

@@ -62,6 +62,11 @@ searched.
 directory whose base name matches, which keeps `.git` or build trees out of
 the results: `mgrep -rn --exclude-dir=.git --exclude-dir=build TODO .`.
 
+`--color[=WHEN]` (or `--colour`) highlights each match in bold red. `WHEN` is
+`always`, `never` or `auto` (the default), which colours only when standard
+output is a terminal, so piping into another tool stays plain text. Context
+lines and `-v` output are never highlighted.
+
 Short options can be combined and `--` ends option parsing, so
 `mgrep -- --help notes.md` searches for the text `--help`. `mgrep --help`
 prints a summary of every option to standard output and exits `0`; any other
