@@ -236,6 +236,17 @@ static void testNorms() {
     // ||A||_1 == ||A^T||_inf
     Matrix w{{1, 2, 3}, {-4, 5, -6}};
     CHECK(w.norm1() == w.transpose().normInf());
+
+    // Condition numbers.
+    CHECK(std::fabs(Matrix::identity(4).conditionNumber1() - 1.0) < 1e-12);
+    Matrix dg{{2, 0}, {0, 0.5}};
+    CHECK(std::fabs(dg.conditionNumber1() - 4.0) < 1e-12);  // 2 * 2
+    // inverse of {{1,2},{3,4}} is {{-2,1},{1.5,-0.5}}: norms 6 and 3.5
+    Matrix c{{1, 2}, {3, 4}};
+    CHECK(std::fabs(c.conditionNumber1() - 21.0) < 1e-9);
+    Matrix nearSingular{{1, 1}, {1, 1.0001}};
+    CHECK(nearSingular.conditionNumber1() > 1e4);
+    CHECK_THROWS(w.conditionNumber1(), std::invalid_argument);
 }
 
 static void testLU() {
