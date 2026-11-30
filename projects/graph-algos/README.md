@@ -15,6 +15,8 @@ easy to read and easy to drop into a contest or side project.
 - `bellman_ford` for negative weights, with negative-cycle detection
 - `topological_sort` (Kahn, smallest-id-first) and `has_cycle` for DAGs
   (`topo.hpp`)
+- `longest_path_dag` critical path (heaviest path) of a DAG in O(V + E),
+  returning the length and the vertices on it (`topo.hpp`)
 - `DisjointSet` (union-find) and `kruskal` minimum spanning forest
   (`mst.hpp`)
 - `prim` minimum spanning forest using a lazy heap (`mst.hpp`)

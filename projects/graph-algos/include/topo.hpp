@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <optional>
 #include <queue>
 #include <stdexcept>
@@ -37,5 +38,37 @@ inline std::optional<std::vector<int>> topological_sort(const Graph& g) {
 }
 
 inline bool has_cycle(const Graph& g) { return !topological_sort(g).has_value(); }
+
+// Heaviest path in a DAG (the "critical path" of a task graph): dynamic
+// programming over a topological order, O(V + E). Weights may be negative.
+// A path may start and end at any vertex, so the empty single-vertex path
+// (length 0) is always a candidate. Returns std::nullopt if g has a cycle.
+struct LongestPath {
+    long long length = 0;
+    std::vector<int> vertices;  // the path itself, in order (empty if n == 0)
+};
+
+inline std::optional<LongestPath> longest_path_dag(const Graph& g) {
+    auto order = topological_sort(g);  // also rejects undirected graphs
+    if (!order) return std::nullopt;
+    int n = g.size();
+    LongestPath best;
+    if (n == 0) return best;
+    std::vector<long long> dist(n, 0);  // best path ending at v
+    std::vector<int> parent(n, -1);
+    for (int u : *order)
+        for (const auto& e : g.neighbors(u))
+            if (dist[u] + e.weight > dist[e.to]) {
+                dist[e.to] = dist[u] + e.weight;
+                parent[e.to] = u;
+            }
+    int end = 0;
+    for (int v = 1; v < n; ++v)
+        if (dist[v] > dist[end]) end = v;
+    best.length = dist[end];
+    for (int v = end; v != -1; v = parent[v]) best.vertices.push_back(v);
+    std::reverse(best.vertices.begin(), best.vertices.end());
+    return best;
+}
 
 }  // namespace ga

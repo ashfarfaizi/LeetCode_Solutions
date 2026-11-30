@@ -542,6 +542,40 @@ static void test_eulerian_path() {
     CHECK(ga::eulerian_path(ga::Graph(0))->empty());
 }
 
+static void test_longest_path_dag() {
+    // Task graph: 0 -> 1 (3), 0 -> 2 (2), 1 -> 3 (4), 2 -> 3 (6), 3 -> 4 (1)
+    ga::Graph g(5, true);
+    g.add_edge(0, 1, 3);
+    g.add_edge(0, 2, 2);
+    g.add_edge(1, 3, 4);
+    g.add_edge(2, 3, 6);
+    g.add_edge(3, 4, 1);
+    auto p = ga::longest_path_dag(g);
+    CHECK(p && p->length == 9);
+    CHECK(p && p->vertices == std::vector<int>({0, 2, 3, 4}));
+
+    // Negative edges: never worth taking, so the best path is a single vertex.
+    ga::Graph neg(3, true);
+    neg.add_edge(0, 1, -5);
+    neg.add_edge(1, 2, -1);
+    auto q = ga::longest_path_dag(neg);
+    CHECK(q && q->length == 0 && q->vertices.size() == 1);
+
+    // Path may start mid-graph: 0 -(-10)-> 1 -(7)-> 2
+    ga::Graph mid(3, true);
+    mid.add_edge(0, 1, -10);
+    mid.add_edge(1, 2, 7);
+    auto r = ga::longest_path_dag(mid);
+    CHECK(r && r->length == 7 && r->vertices == std::vector<int>({1, 2}));
+
+    ga::Graph cyc(2, true);
+    cyc.add_edge(0, 1);
+    cyc.add_edge(1, 0);
+    CHECK(!ga::longest_path_dag(cyc));
+    CHECK(ga::longest_path_dag(ga::Graph(0, true))->vertices.empty());
+    CHECK(throws([] { ga::longest_path_dag(ga::Graph(2)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -560,6 +594,7 @@ int main() {
     test_max_flow();
     test_lca();
     test_eulerian_path();
+    test_longest_path_dag();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
