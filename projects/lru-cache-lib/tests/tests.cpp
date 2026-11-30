@@ -351,6 +351,38 @@ static void testLFUCache() {
     CHECK(threw);
 }
 
+static void testLFUPeekAndResize() {
+    lru::LFUCache<int, int> c(4);
+    for (int k = 1; k <= 4; ++k) c.put(k, k * 10);
+    c.get(1); c.get(1); c.get(2); c.get(4);   // freq: 1->3, 2->2, 3->1, 4->2
+    CHECK(c.peek(3) == 30);
+    CHECK(c.frequency(3) == 1);              // peek is not a use
+    CHECK(!c.peek(99));
+    const auto before = c.stats();
+    c.peek(1);
+    CHECK(c.stats().hits == before.hits && c.stats().misses == before.misses);
+
+    c.resize(2);                             // evicts 3 (freq 1), then 2 (older of the freq-2 tie)
+    CHECK(c.size() == 2 && c.capacity() == 2);
+    CHECK(c.contains(1) && c.contains(4));
+    CHECK(!c.contains(2) && !c.contains(3));
+    CHECK(c.stats().evictions == 2);
+    c.put(5, 50);                            // full again: evicts 4 (freq 2 < 3)
+    CHECK(c.contains(1) && c.contains(5) && !c.contains(4));
+
+    c.resize(3);                             // growing evicts nothing
+    c.put(6, 60);
+    CHECK(c.size() == 3);
+
+    bool threw = false;
+    try {
+        c.resize(0);
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+    CHECK(threw && c.capacity() == 3);
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -368,6 +400,7 @@ int main() {
     testConcurrentForwarding();
     testTTLCache();
     testLFUCache();
+    testLFUPeekAndResize();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

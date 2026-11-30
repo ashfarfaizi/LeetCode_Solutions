@@ -61,6 +61,25 @@ public:
 
     bool contains(const Key& key) const { return index_.count(key) > 0; }
 
+    // Returns the value without counting a use or touching stats.
+    std::optional<Value> peek(const Key& key) const {
+        auto it = index_.find(key);
+        if (it == index_.end()) return std::nullopt;
+        return it->second.node->value;
+    }
+
+    // Changes the capacity. Shrinking evicts least frequently used entries
+    // (least recent first among ties) until the cache fits; each counts as
+    // an eviction in stats().
+    void resize(std::size_t newCapacity) {
+        if (newCapacity == 0) throw std::invalid_argument("LFUCache capacity must be > 0");
+        capacity_ = newCapacity;
+        while (index_.size() > capacity_) {
+            evictOne();
+            recomputeMinFreq();
+        }
+    }
+
     bool erase(const Key& key) {
         auto it = index_.find(key);
         if (it == index_.end()) return false;

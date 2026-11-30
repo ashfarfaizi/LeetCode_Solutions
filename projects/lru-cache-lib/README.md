@@ -83,6 +83,8 @@ When access frequency matters more than recency, `lru::LFUCache` (in
 ties by recency. `get`, `put`, `contains`, `erase` and `clear` mirror
 `LRUCache`, `frequency(k)` reports an entry's use count, and `stats()` /
 `resetStats()` work the same way. Overwriting a key counts as a use.
+`peek(k)` reads a value without counting a use, and `resize(n)` changes the
+capacity, evicting the least frequently used entries when shrinking.
 
 ```cpp
 lru::LFUCache<int, int> c(2);
