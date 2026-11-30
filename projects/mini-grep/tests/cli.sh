@@ -72,8 +72,14 @@ check "--exclude-dir= message" "mgrep: --exclude-dir needs a pattern" "$(echo "$
 
 out=$("$MGREP" --help 2> /dev/null | head -n 1); check "--help exit" "0" "$?"
 check "--help on stdout" "usage: mgrep [-bicnovwxlLqrsHh] [-m NUM] [-A NUM] [-B NUM] [-C NUM]" "$out"
-err=$("$MGREP" --colour x "$tmp/a.txt" 2>&1 > /dev/null); check "unknown long option exit" "2" "$?"
-check "unknown long option message" "mgrep: unknown option --colour" "$(echo "$err" | head -n 1)"
+err=$("$MGREP" --frobnicate x "$tmp/a.txt" 2>&1 > /dev/null); check "unknown long option exit" "2" "$?"
+check "unknown long option message" "mgrep: unknown option --frobnicate" "$(echo "$err" | head -n 1)"
+
+esc=$(printf '\033')
+out=$("$MGREP" --color=always ph "$tmp/a.txt"); check "--color=always" "al${esc}[01;31mph${esc}[ma" "$out"
+out=$("$MGREP" --colour=never ph "$tmp/a.txt"); check "--colour=never" "alpha" "$out"
+out=$("$MGREP" --color ph "$tmp/a.txt"); check "--color auto off when piped" "alpha" "$out"
+"$MGREP" --color=sometimes ph "$tmp/a.txt" 2> /dev/null; check "--color bad value" "2" "$?"
 out=$("$MGREP" -- --help "$tmp/a.txt"); check "-- then --help is a pattern" "1" "$?"
 
 echo "$pass/$((pass + fail)) cli checks passed"

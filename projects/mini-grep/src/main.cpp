@@ -14,6 +14,7 @@
 // -f FILE reads one pattern per line from FILE ("-" for standard input).
 // --include=GLOB / --exclude=GLOB filter the files -r finds by base name, and
 // --exclude-dir=GLOB stops -r descending into matching directories.
+// --color[=always|never|auto] highlights matched text (auto: only on a tty).
 // Exit status: 0 if any line matched, 1 if none did, 2 on usage or I/O error.
 
 #include "grep.hpp"
@@ -25,6 +26,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+
+#include <unistd.h>
 
 namespace {
 
@@ -53,6 +56,7 @@ void help() {
                  "  --include=GLOB  with -r, only search files whose name matches GLOB\n"
                  "  --exclude=GLOB  with -r, skip files whose name matches GLOB\n"
                  "  --exclude-dir=GLOB  with -r, skip directories whose name matches GLOB\n"
+                 "  --color[=WHEN]  highlight matches; WHEN is always, never or auto (default)\n"
                  "\nExit status: 0 if a line was selected, 1 if none, 2 on error.\n";
 }
 
@@ -186,6 +190,23 @@ int main(int argc, char** argv) {
                        : key == "exclude" ? filter.exclude
                                           : filter.excludeDir;
             list.push_back(glob);
+            continue;
+        }
+        if (arg == "--color" || arg == "--colour" || arg.rfind("--color=", 0) == 0 ||
+            arg.rfind("--colour=", 0) == 0) {
+            const std::size_t eq = arg.find('=');
+            const std::string when = eq == std::string::npos ? "auto" : arg.substr(eq + 1);
+            if (when == "always") {
+                opts.color = true;
+            } else if (when == "never") {
+                opts.color = false;
+            } else if (when == "auto") {
+                opts.color = isatty(STDOUT_FILENO) != 0;
+            } else {
+                std::cerr << "mgrep: --color takes always, never or auto\n";
+                usage();
+                return 2;
+            }
             continue;
         }
         if (arg.size() > 2 && arg[0] == '-' && arg[1] == '-') {

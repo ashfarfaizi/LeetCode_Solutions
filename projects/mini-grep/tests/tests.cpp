@@ -335,6 +335,35 @@ static void testNoPatterns() {
     CHECK(runScan(o, "a\nb\n") == "a\nb\n");
 }
 
+static void testColor() {
+    const std::string on = "\033[01;31m", off = "\033[m";
+    mgrep::Options o;
+    o.pattern = "ab";
+    o.color = true;
+    o.lineNumbers = true;
+    o.afterContext = 1;
+    std::istringstream in("xabyab\nzz\nnone\n");
+    std::ostringstream out;
+    CHECK(mgrep::scan(in, out, mgrep::Matcher(o)) == 1);
+    // Both occurrences highlighted; the context line stays plain.
+    CHECK(out.str() == "1:x" + on + "ab" + off + "y" + on + "ab" + off + "\n2-zz\n");
+
+    o.lineNumbers = false;
+    o.afterContext = 0;
+    o.onlyMatching = true;
+    std::istringstream in2("ab ab\n");
+    std::ostringstream out2;
+    mgrep::scan(in2, out2, mgrep::Matcher(o));
+    CHECK(out2.str() == on + "ab" + off + "\n" + on + "ab" + off + "\n");
+
+    o.onlyMatching = false;
+    o.invert = true;  // inverted lines contain no match to highlight
+    std::istringstream in3("ab\ncd\n");
+    std::ostringstream out3;
+    mgrep::scan(in3, out3, mgrep::Matcher(o));
+    CHECK(out3.str() == "cd\n");
+}
+
 int main() {
     testLiteralMatch();
     testIgnoreCase();
@@ -355,6 +384,7 @@ int main() {
     testMultiplePatterns();
     testByteOffset();
     testNoPatterns();
+    testColor();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

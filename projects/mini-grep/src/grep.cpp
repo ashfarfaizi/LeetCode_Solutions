@@ -91,6 +91,11 @@ bool Matcher::matches(const std::string& line) const {
     return found != opts_.invert;
 }
 
+namespace {
+constexpr const char* kColorOn = "\033[01;31m";
+constexpr const char* kColorOff = "\033[m";
+}  // namespace
+
 std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
                  const std::string& label) {
     const Options& o = m.options();
@@ -116,7 +121,17 @@ std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
         if (!label.empty()) out << label << sep;
         if (o.lineNumbers) out << n << sep;
         if (o.byteOffset) out << at << sep;
-        out << text << '\n';
+        if (o.color && sep == ':' && !o.invert) {
+            std::size_t pos = 0;
+            for (const auto& [start, len] : m.spans(text)) {
+                out << text.substr(pos, start - pos) << kColorOn << text.substr(start, len)
+                    << kColorOff;
+                pos = start + len;
+            }
+            out << text.substr(pos) << '\n';
+        } else {
+            out << text << '\n';
+        }
         lastPrinted = n;
     };
 
@@ -144,7 +159,10 @@ std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
                     if (!label.empty()) out << label << ':';
                     if (o.lineNumbers) out << lineNo << ':';
                     if (o.byteOffset) out << offset + start << ':';
-                    out << line.substr(start, len) << '\n';
+                    if (o.color) out << kColorOn;
+                    out << line.substr(start, len);
+                    if (o.color) out << kColorOff;
+                    out << '\n';
                 }
             }
         } else {
