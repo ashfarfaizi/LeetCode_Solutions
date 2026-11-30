@@ -33,6 +33,9 @@ cli-test: build/jtok
 	@printf '[1,\n /* open' | ./build/jtok --comments --check 2>&1 | grep -q '^<stdin>:2:2: error: unterminated block comment'
 	@./build/jtok --help | head -1 | grep -q -- '--stats'
 	@./build/jtok --help | head -1 | grep -q -- '--comments'
+	@./build/jtok --help | head -1 | grep -q -- '--paths'
+	@test "$$(printf '{"a":[1,{"b c":null}]}' | ./build/jtok --paths | tr '\n' '|')" = '.a[0] = 1|.a[1]["b c"] = null|'
+	@! printf '{"a":}' | ./build/jtok --paths 2>/dev/null
 	@echo "cli tests passed"
 
 clean:
