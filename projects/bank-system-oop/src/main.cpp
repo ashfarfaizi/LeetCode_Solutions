@@ -1,6 +1,7 @@
 // Interactive front end: reads one command per line from stdin.
 #include "bank.hpp"
 
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -17,7 +18,9 @@ void printHelp() {
                  "  interest             pay one month of interest to savings accounts\n"
                  "  deposit ID AMOUNT    add money (e.g. 12.50)\n"
                  "  withdraw ID AMOUNT   take money out\n"
+                 "  transfer FROM TO AMOUNT    move money between accounts\n"
                  "  balance ID           show one account\n"
+                 "  statement ID         show an account's transaction history\n"
                  "  list                 show all accounts\n"
                  "  help | quit\n";
 }
@@ -59,6 +62,20 @@ int main() {
                 bank::Cents c = bank::parseMoney(amount);
                 if (cmd == "deposit") b.deposit(id, c); else b.withdraw(id, c);
                 std::cout << "balance " << bank::formatMoney(b.get(id).balance()) << "\n";
+            } else if (cmd == "transfer") {
+                int from, to;
+                std::string amount;
+                if (!(in >> from >> to >> amount)) throw std::invalid_argument("usage: transfer FROM TO AMOUNT");
+                b.transfer(from, to, bank::parseMoney(amount));
+                std::cout << "ok: " << from << " -> " << to << "\n";
+            } else if (cmd == "statement") {
+                int id;
+                if (!(in >> id)) throw std::invalid_argument("usage: statement ID");
+                for (const auto& t : b.get(id).history()) {
+                    std::string amt = (t.amount > 0 ? "+" : "") + bank::formatMoney(t.amount);
+                    std::cout << std::left << std::setw(20) << t.memo << std::right << std::setw(12)
+                              << amt << std::setw(12) << bank::formatMoney(t.balanceAfter) << "\n";
+                }
             } else if (cmd == "balance") {
                 int id;
                 if (!(in >> id)) throw std::invalid_argument("usage: balance ID");

@@ -29,6 +29,10 @@ public:
     void deposit(int id, Cents amount) { get(id).deposit(amount); }
     void withdraw(int id, Cents amount) { get(id).withdraw(amount); }
 
+    // Moves money between two different accounts. Either both sides are
+    // updated or (on any exception) neither is.
+    void transfer(int from, int to, Cents amount);
+
     // Accounts in id order.
     std::vector<const Account*> accounts() const;
     // Sum of all balances.

@@ -8,16 +8,16 @@ Account::Account(int id, std::string owner) : id_(id), owner_(std::move(owner)) 
     if (owner_.empty()) throw std::invalid_argument("owner name must not be empty");
 }
 
-void Account::deposit(Cents amount) {
+void Account::deposit(Cents amount, const std::string& memo) {
     if (amount <= 0) throw std::invalid_argument("deposit amount must be positive");
-    adjust(amount);
+    adjust(amount, memo);
 }
 
-void Account::withdraw(Cents amount) {
+void Account::withdraw(Cents amount, const std::string& memo) {
     if (amount <= 0) throw std::invalid_argument("withdrawal amount must be positive");
-    if (balance_ - amount < minimumBalance())
+    if (!canWithdraw(amount))
         throw InsufficientFunds("insufficient funds in account " + std::to_string(id_));
-    adjust(-amount);
+    adjust(-amount, memo);
 }
 
 CheckingAccount::CheckingAccount(int id, std::string owner, Cents overdraftLimit)
@@ -36,7 +36,7 @@ Cents SavingsAccount::applyMonthlyInterest() {
     // balance * bps / 10000 / 12, rounded half up, in integer arithmetic.
     const Cents denom = 10000 * 12;
     Cents interest = (balance() * annualRateBps_ + denom / 2) / denom;
-    if (interest > 0) adjust(interest);
+    if (interest > 0) adjust(interest, "interest");
     return interest;
 }
 
