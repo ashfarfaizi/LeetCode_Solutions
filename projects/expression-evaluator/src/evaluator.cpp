@@ -99,7 +99,9 @@ double call(const std::string& name, const std::vector<double>& args) {
 
     static const char* const unary[] = {"sqrt",  "cbrt", "ln",    "log10", "abs",
                                         "exp",   "sin",  "cos",   "tan",   "floor",
-                                        "ceil",  "round", "trunc", "sign", "not"};
+                                        "ceil",  "round", "trunc", "sign", "not",
+                                        "asin",  "acos", "atan",  "sinh",  "cosh",
+                                        "tanh"};
     if (std::find(std::begin(unary), std::end(unary), name) == std::end(unary))
         throw EvalError("unknown function '" + name + "'");
     expectArgs(name, args.size(), 1);
@@ -121,6 +123,17 @@ double call(const std::string& name, const std::vector<double>& args) {
     if (name == "sin") return std::sin(x);
     if (name == "cos") return std::cos(x);
     if (name == "tan") return std::tan(x);
+    if (name == "asin" || name == "acos") {
+        if (x < -1.0 || x > 1.0) throw EvalError(name + " argument outside [-1, 1]");
+        return name == "asin" ? std::asin(x) : std::acos(x);
+    }
+    if (name == "atan") return std::atan(x);
+    if (name == "sinh" || name == "cosh") {
+        double r = name == "sinh" ? std::sinh(x) : std::cosh(x);
+        if (!std::isfinite(r)) throw EvalError(name + " overflow");
+        return r;
+    }
+    if (name == "tanh") return std::tanh(x);
     if (name == "floor") return std::floor(x);
     if (name == "ceil") return std::ceil(x);
     return std::round(x);
