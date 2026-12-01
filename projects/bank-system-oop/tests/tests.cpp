@@ -71,10 +71,61 @@ static void testBank() {
     CHECK(list.size() == 2 && list[0]->owner() == "Ada" && list[1]->owner() == "Grace");
 }
 
+static void testChecking() {
+    bank::CheckingAccount c(1, "Ada", 5000);
+    c.deposit(1000);
+    c.withdraw(4000);
+    CHECK(c.balance() == -3000);
+    c.withdraw(2000);
+    CHECK(c.balance() == -5000);  // exactly at the -50.00 limit
+    CHECK_THROWS(c.withdraw(1), bank::InsufficientFunds);
+    CHECK(c.kind() == "checking");
+    CHECK_THROWS(bank::CheckingAccount(2, "Bob", -1), std::invalid_argument);
+}
+
+static void testSavings() {
+    bank::SavingsAccount s(1, "Ada", 600);  // 6% a year -> 0.5% a month
+    s.deposit(100000);
+    CHECK(s.applyMonthlyInterest() == 500);
+    CHECK(s.balance() == 100500);
+    CHECK_THROWS(s.withdraw(100501), bank::InsufficientFunds);  // no overdraft
+
+    bank::SavingsAccount r(2, "Bob", 500);  // rounding: 1234 * 500 / 120000 = 5.14 -> 5
+    r.deposit(1234);
+    CHECK(r.applyMonthlyInterest() == 5);
+    bank::SavingsAccount h(3, "Cy", 1200);  // 150 * 1% = 1.5 -> rounds up to 2
+    h.deposit(150);
+    CHECK(h.applyMonthlyInterest() == 2);
+    bank::SavingsAccount z(4, "Di", 500);
+    CHECK(z.applyMonthlyInterest() == 0);
+    CHECK_THROWS(bank::SavingsAccount(5, "Ed", 10001), std::invalid_argument);
+}
+
+static void testBankAccountTypes() {
+    bank::Bank b;
+    int basic = b.open("Ada");
+    int chk = b.openChecking("Bob", 2000);
+    int sav = b.openSavings("Cy", 1200);
+    CHECK(b.get(chk).kind() == "checking" && b.get(sav).kind() == "savings");
+    b.deposit(basic, 1000);
+    b.deposit(sav, 10000);
+    b.withdraw(chk, 1500);  // overdraft
+    CHECK(b.get(chk).balance() == -1500);
+    CHECK(b.applyMonthlyInterest() == 100);
+    CHECK(b.get(sav).balance() == 10100);
+    CHECK(b.get(basic).balance() == 1000);  // basic accounts earn nothing
+    // A failed open must not consume an id.
+    CHECK_THROWS(b.openSavings("Bad", -1), std::invalid_argument);
+    CHECK(b.open("Di") == 4);
+}
+
 int main() {
     testMoney();
     testAccount();
     testBank();
+    testChecking();
+    testSavings();
+    testBankAccountTypes();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

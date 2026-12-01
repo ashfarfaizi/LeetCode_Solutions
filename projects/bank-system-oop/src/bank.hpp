@@ -14,6 +14,10 @@ class Bank {
 public:
     // Opens a basic account and returns its id.
     int open(const std::string& owner);
+    // Opens a checking account that may be overdrawn by up to `overdraftLimit`.
+    int openChecking(const std::string& owner, Cents overdraftLimit);
+    // Opens a savings account paying `annualRateBps` basis points per year.
+    int openSavings(const std::string& owner, int annualRateBps);
 
     // Returns nullptr when no account has this id.
     Account* find(int id);
@@ -30,7 +34,13 @@ public:
     // Sum of all balances.
     Cents totalDeposits() const;
 
+    // Pays one month of interest into every savings account; returns the
+    // total amount paid.
+    Cents applyMonthlyInterest();
+
 private:
+    int add(std::unique_ptr<Account> account);
+
     int nextId_ = 1;
     std::map<int, std::unique_ptr<Account>> accounts_;
 };

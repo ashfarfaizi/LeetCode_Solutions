@@ -4,11 +4,30 @@
 
 namespace bank {
 
-int Bank::open(const std::string& owner) {
-    int id = nextId_;
-    accounts_.emplace(id, std::make_unique<Account>(id, owner));
-    ++nextId_;
+int Bank::add(std::unique_ptr<Account> account) {
+    int id = account->id();
+    accounts_.emplace(id, std::move(account));
+    ++nextId_;  // only advance once construction succeeded
     return id;
+}
+
+int Bank::open(const std::string& owner) {
+    return add(std::make_unique<Account>(nextId_, owner));
+}
+
+int Bank::openChecking(const std::string& owner, Cents overdraftLimit) {
+    return add(std::make_unique<CheckingAccount>(nextId_, owner, overdraftLimit));
+}
+
+int Bank::openSavings(const std::string& owner, int annualRateBps) {
+    return add(std::make_unique<SavingsAccount>(nextId_, owner, annualRateBps));
+}
+
+Cents Bank::applyMonthlyInterest() {
+    Cents paid = 0;
+    for (auto& [id, acct] : accounts_)
+        if (auto* s = dynamic_cast<SavingsAccount*>(acct.get())) paid += s->applyMonthlyInterest();
+    return paid;
 }
 
 Account* Bank::find(int id) {
