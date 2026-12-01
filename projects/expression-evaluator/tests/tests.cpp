@@ -317,11 +317,30 @@ static void testVariables() {
     CHECK(throwsParseError([] { toRPN(tokenize("1; 2")); }));
 }
 
+static void testTrigAndHyperbolic() {
+    CHECK(near(evaluate("asin(1)"), 3.14159265358979323846 / 2));
+    CHECK(near(evaluate("acos(-1)"), 3.14159265358979323846));
+    CHECK(near(evaluate("atan(1) * 4"), 3.14159265358979323846));
+    CHECK(near(evaluate("sin(asin(0.3))"), 0.3));
+    CHECK(near(evaluate("acos(0.5) * 3 - pi"), 0));
+    CHECK(near(evaluate("sinh(0)"), 0));
+    CHECK(near(evaluate("cosh(0)"), 1));
+    CHECK(near(evaluate("cosh(2)^2 - sinh(2)^2"), 1));
+    CHECK(near(evaluate("tanh(1) - sinh(1) / cosh(1)"), 0));
+    CHECK(near(evaluate("tanh(1000)"), 1));  // saturates, no overflow
+    CHECK(throwsEvalError([] { evaluate("asin(1.0001)"); }));
+    CHECK(throwsEvalError([] { evaluate("acos(-2)"); }));
+    CHECK(throwsEvalError([] { evaluate("cosh(1000)"); }));
+    CHECK(throwsEvalError([] { evaluate("sinh(-1000)"); }));
+    CHECK(throwsEvalError([] { evaluate("atan(1, 2)"); }));
+}
+
 int main() {
     testLexer();
     testParser();
     testEvaluator();
     testVariables();
+    testTrigAndHyperbolic();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

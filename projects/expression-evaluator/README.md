@@ -29,7 +29,8 @@ double x = expr::evaluate("(3 + 4) * 2 ^ 2");  // 28
 
 The constants `pi` and `e` are built in, along with the one-argument
 functions `sqrt cbrt abs sign exp ln log10 sin cos tan floor ceil round
-trunc` (angles in radians), the two-argument `pow hypot atan2`, `log(x, base)` and
+trunc`, the inverse trig functions `asin acos atan` and the hyperbolic
+`sinh cosh tanh` (angles in radians), the two-argument `pow hypot atan2`, `log(x, base)` and
 `gcd lcm` (integers only, sign ignored), and the variadic
 `min` / `max`, e.g. `max(1, hypot(3, 4), 2)` is `5`. For conditionals
 there is `not(x)` (`1` when `x` is zero, else `0`) and
@@ -37,7 +38,7 @@ there is `not(x)` (`1` when `x` is zero, else `0`) and
 otherwise, e.g. `if(x < 0, -x, x)`; like `&&`, every argument is
 evaluated. `clamp(x, lo, hi)` limits `x` to `[lo, hi]` (an error when
 `lo > hi`). Passing the wrong
-number of arguments is an eval error. Domain errors such as `sqrt(-1)` or `ln(0)` are
+number of arguments is an eval error. Domain errors such as `sqrt(-1)`, `ln(0)` or `asin(2)`, and overflow such as `cosh(1000)`, are
 reported as eval errors rather than returning NaN.
 
 Variables live in an `expr::Environment` (a `std::map<std::string, double>`)
