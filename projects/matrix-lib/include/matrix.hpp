@@ -369,6 +369,44 @@ public:
         return x;
     }
 
+    // Reduced row echelon form (Gauss-Jordan with partial pivoting). Works
+    // for any shape. Entries with |x| <= eps are treated as zero and written
+    // back as exact zeros, so the result is clean for display. If
+    // pivotCols is non-null it receives the pivot column of each non-zero
+    // row, in order (its size is the numerical rank).
+    Matrix rref(double eps = 1e-10, std::vector<std::size_t>* pivotCols = nullptr) const {
+        Matrix a = *this;
+        if (pivotCols) pivotCols->clear();
+        std::size_t lead = 0;  // next row to place a pivot in
+        for (std::size_t col = 0; col < cols_ && lead < rows_; ++col) {
+            std::size_t pivot = lead;
+            for (std::size_t r = lead + 1; r < rows_; ++r) {
+                if (std::fabs(a(r, col)) > std::fabs(a(pivot, col))) pivot = r;
+            }
+            if (std::fabs(a(pivot, col)) <= eps) {
+                for (std::size_t r = lead; r < rows_; ++r) a(r, col) = 0.0;
+                continue;
+            }
+            a.swapRows(pivot, lead);
+            const double p = a(lead, col);
+            for (std::size_t c = col; c < cols_; ++c) a(lead, c) /= p;
+            a(lead, col) = 1.0;
+            for (std::size_t r = 0; r < rows_; ++r) {
+                if (r == lead) continue;
+                const double f = a(r, col);
+                if (f == 0.0) continue;
+                for (std::size_t c = col; c < cols_; ++c) a(r, c) -= f * a(lead, c);
+                a(r, col) = 0.0;
+            }
+            if (pivotCols) pivotCols->push_back(col);
+            ++lead;
+        }
+        for (double& x : a.data_) {
+            if (std::fabs(x) <= eps) x = 0.0;
+        }
+        return a;
+    }
+
     // Copies row r as a 1 x cols() matrix. Throws std::out_of_range.
     Matrix row(std::size_t r) const { return submatrix(r, 0, 1, cols_); }
 
