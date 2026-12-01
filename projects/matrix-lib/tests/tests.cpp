@@ -357,6 +357,33 @@ static void testDominantEigen() {
     CHECK_THROWS((Matrix{{0, -1}, {1, 0}}).dominantEigen(50), std::runtime_error);
 }
 
+static void testRref() {
+    // Classic textbook example with a free variable.
+    mat::Matrix a{{1, 2, -1, -4}, {2, 3, -1, -11}, {-2, 0, -3, 22}};
+    std::vector<std::size_t> piv;
+    mat::Matrix r = a.rref(1e-10, &piv);
+    CHECK(r.approxEqual(mat::Matrix{{1, 0, 0, -8}, {0, 1, 0, 1}, {0, 0, 1, -2}}));
+    CHECK((piv == std::vector<std::size_t>{0, 1, 2}));
+
+    // Rank-deficient: second row is twice the first, middle column skipped.
+    mat::Matrix b{{1, 2, 3}, {2, 4, 7}, {3, 6, 10}};
+    mat::Matrix rb = b.rref(1e-10, &piv);
+    CHECK(rb.approxEqual(mat::Matrix{{1, 2, 0}, {0, 0, 1}, {0, 0, 0}}));
+    CHECK((piv == std::vector<std::size_t>{0, 2}));
+    CHECK(piv.size() == b.rank());
+    CHECK(rb(2, 0) == 0.0 && rb(2, 2) == 0.0);  // exact zeros, no -0 noise
+
+    // Wide matrix and the zero matrix.
+    mat::Matrix w{{0, 0, 2, 4}};
+    CHECK(w.rref().approxEqual(mat::Matrix{{0, 0, 1, 2}}));
+    mat::Matrix z(2, 3);
+    CHECK(z.rref(1e-10, &piv).approxEqual(z) && piv.empty());
+
+    // Invertible square matrix reduces to the identity.
+    mat::Matrix inv{{4, 7}, {2, 6}};
+    CHECK(inv.rref().approxEqual(mat::Matrix::identity(2)));
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -376,6 +403,7 @@ int main() {
     testQR();
     testLeastSquares();
     testDominantEigen();
+    testRref();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
