@@ -7,6 +7,7 @@
 #include "flow.hpp"
 #include "lca.hpp"
 #include "euler.hpp"
+#include "matching.hpp"
 
 #include <cstdio>
 #include <functional>
@@ -576,6 +577,78 @@ static void test_longest_path_dag() {
     CHECK(throws([] { ga::longest_path_dag(ga::Graph(2)); }));
 }
 
+static bool valid_matching(const ga::BipartiteMatching& m,
+                           const std::vector<std::vector<int>>& adj) {
+    int count = 0;
+    for (int u = 0; u < static_cast<int>(m.match_left.size()); ++u) {
+        int v = m.match_left[u];
+        if (v == -1) continue;
+        ++count;
+        if (m.match_right[v] != u) return false;
+        bool edge = false;
+        for (int x : adj[u]) edge |= x == v;
+        if (!edge) return false;
+    }
+    for (int v = 0; v < static_cast<int>(m.match_right.size()); ++v)
+        if (m.match_right[v] != -1 && m.match_left[m.match_right[v]] != v) return false;
+    return count == m.size;
+}
+
+static void test_hopcroft_karp() {
+    // Greedy pairing 0-0 blocks 1; an augmenting path fixes it.
+    std::vector<std::vector<int>> adj{{0, 1}, {0}, {1, 2}};
+    auto m = ga::hopcroft_karp(3, 3, adj);
+    CHECK(m.size == 3);
+    CHECK(valid_matching(m, adj));
+    CHECK(m.match_left[1] == 0 && m.match_left[0] == 1 && m.match_left[2] == 2);
+
+    // Two left vertices compete for one right vertex.
+    std::vector<std::vector<int>> star{{0}, {0}, {0, 0}};
+    auto s = ga::hopcroft_karp(3, 1, star);
+    CHECK(s.size == 1 && valid_matching(s, star));
+
+    // Empty and edgeless graphs.
+    CHECK(ga::hopcroft_karp(0, 0, {}).size == 0);
+    std::vector<std::vector<int>> none(4);
+    auto n = ga::hopcroft_karp(4, 2, none);
+    CHECK(n.size == 0 && n.match_right == std::vector<int>(2, -1));
+
+    // Long alternating chain: left i -> {i, i+1}, built so the first phase's
+    // greedy choices must be undone along a path of length ~2k.
+    const int k = 2000;
+    std::vector<std::vector<int>> chain(k);
+    for (int i = 0; i < k; ++i) {
+        if (i + 1 < k) chain[i].push_back(i + 1);
+        chain[i].push_back(i);
+    }
+    chain[k - 1] = {k - 1, 0};
+    auto c = ga::hopcroft_karp(k, k, chain);
+    CHECK(c.size == k && valid_matching(c, chain));
+
+    // Agrees with MaxFlow on a random-ish bipartite graph.
+    const int L = 40, R = 35;
+    std::vector<std::vector<int>> g(L);
+    unsigned seed = 12345;
+    for (int u = 0; u < L; ++u)
+        for (int v = 0; v < R; ++v) {
+            seed = seed * 1103515245u + 12345u;
+            if ((seed >> 16) % 10 == 0) g[u].push_back(v);
+        }
+    ga::MaxFlow f(L + R + 2);
+    const int src = L + R, sink = L + R + 1;
+    for (int u = 0; u < L; ++u) {
+        f.add_edge(src, u, 1);
+        for (int v : g[u]) f.add_edge(u, L + v, 1);
+    }
+    for (int v = 0; v < R; ++v) f.add_edge(L + v, sink, 1);
+    auto hk = ga::hopcroft_karp(L, R, g);
+    CHECK(hk.size == f.run(src, sink));
+    CHECK(valid_matching(hk, g));
+
+    CHECK(throws([] { ga::hopcroft_karp(1, 1, {{1}}); }));
+    CHECK(throws([] { ga::hopcroft_karp(2, 1, {{0}}); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -595,6 +668,7 @@ int main() {
     test_lca();
     test_eulerian_path();
     test_longest_path_dag();
+    test_hopcroft_karp();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

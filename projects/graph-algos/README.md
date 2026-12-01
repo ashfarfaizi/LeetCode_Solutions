@@ -31,6 +31,9 @@ easy to read and easy to drop into a contest or side project.
 - `is_bipartite` two-colouring with the colour of each vertex (`graph.hpp`)
 - `MaxFlow` (Dinic) with per-edge flows and minimum-cut side, usable for
   bipartite matching (`flow.hpp`)
+- `hopcroft_karp` maximum bipartite matching in O(E sqrt V) from plain
+  left-to-right adjacency lists, returning both sides' partners
+  (`matching.hpp`)
 - `LCA` lowest common ancestor on a forest via binary lifting, with
   k-th ancestor and tree distance queries (`lca.hpp`)
 - `eulerian_path` (Hierholzer) for directed or undirected graphs, handling
