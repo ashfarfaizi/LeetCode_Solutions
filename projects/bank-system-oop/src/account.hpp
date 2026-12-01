@@ -44,4 +44,34 @@ private:
     Cents balance_ = 0;
 };
 
+// May go negative down to -overdraftLimit.
+class CheckingAccount : public Account {
+public:
+    CheckingAccount(int id, std::string owner, Cents overdraftLimit);
+    std::string kind() const override { return "checking"; }
+    Cents overdraftLimit() const { return overdraftLimit_; }
+
+protected:
+    Cents minimumBalance() const override { return -overdraftLimit_; }
+
+private:
+    Cents overdraftLimit_;
+};
+
+// Earns interest at an annual rate given in basis points (1 bp = 0.01%).
+class SavingsAccount : public Account {
+public:
+    SavingsAccount(int id, std::string owner, int annualRateBps);
+    std::string kind() const override { return "savings"; }
+    int annualRateBps() const { return annualRateBps_; }
+
+    // Credits one month of interest (annual rate / 12), rounded half up to
+    // the nearest cent, and returns the amount credited. Negative or zero
+    // balances earn nothing.
+    Cents applyMonthlyInterest();
+
+private:
+    int annualRateBps_;
+};
+
 }  // namespace bank

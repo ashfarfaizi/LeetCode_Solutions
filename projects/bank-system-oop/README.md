@@ -9,7 +9,7 @@ suffer floating-point rounding.
 | File | Purpose |
 | --- | --- |
 | `src/money.hpp/.cpp` | `Cents` type plus `parseMoney("12.34")` / `formatMoney(1234)` |
-| `src/account.hpp/.cpp` | `Account` base class: deposit, withdraw, `InsufficientFunds` |
+| `src/account.hpp/.cpp` | `Account` base class plus `CheckingAccount` (overdraft) and `SavingsAccount` (monthly interest) |
 | `src/bank.hpp/.cpp` | `Bank`: opens accounts with sequential ids, looks them up, totals |
 | `src/main.cpp` | `bank`, an interactive command loop over a `Bank` |
 | `tests/tests.cpp` | Self-contained unit tests (no framework needed) |
@@ -43,6 +43,18 @@ error: insufficient funds in account 1
 1	basic	Ada Lovelace	69.75
 total	69.75
 ```
+
+## Account types
+
+| Kind | Opened with | Behaviour |
+| --- | --- | --- |
+| basic | `open NAME` | balance may not go below zero |
+| checking | `open-checking LIMIT NAME` | may be overdrawn down to `-LIMIT` |
+| savings | `open-savings RATE NAME` | no overdraft; `interest` credits `RATE / 12` percent per month, rounded half up to the cent |
+
+Account types share the `Account` interface; each subclass only overrides
+`kind()` and, for overdrafts, the protected `minimumBalance()` hook, so
+`withdraw()` validation lives in one place.
 
 Invalid amounts (negative, zero, more than two decimals) are rejected with an
 error message and leave balances untouched.
