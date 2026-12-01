@@ -46,6 +46,19 @@ Account& Bank::get(int id) {
     return *a;
 }
 
+void Bank::transfer(int from, int to, Cents amount) {
+    if (from == to) throw std::invalid_argument("cannot transfer to the same account");
+    Account& src = get(from);
+    Account& dst = get(to);
+    if (amount <= 0) throw std::invalid_argument("transfer amount must be positive");
+    // Validate before touching either balance: after this check withdraw()
+    // cannot throw, and a positive deposit() never does.
+    if (!src.canWithdraw(amount))
+        throw InsufficientFunds("insufficient funds in account " + std::to_string(from));
+    src.withdraw(amount, "transfer to " + std::to_string(to));
+    dst.deposit(amount, "transfer from " + std::to_string(from));
+}
+
 std::vector<const Account*> Bank::accounts() const {
     std::vector<const Account*> out;
     out.reserve(accounts_.size());

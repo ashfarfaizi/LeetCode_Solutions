@@ -5,6 +5,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace bank {
 
@@ -12,6 +13,14 @@ namespace bank {
 class InsufficientFunds : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
+};
+
+// One line of an account statement. `amount` is signed: positive for money
+// coming in, negative for money going out.
+struct Transaction {
+    std::string memo;
+    Cents amount;
+    Cents balanceAfter;
 };
 
 class Account {
@@ -27,21 +36,32 @@ public:
     virtual std::string kind() const { return "basic"; }
 
     // Amount must be positive; throws std::invalid_argument otherwise.
-    void deposit(Cents amount);
+    // `memo` labels the entry in the account's history.
+    void deposit(Cents amount, const std::string& memo = "deposit");
     // Throws InsufficientFunds if the balance would drop below the minimum
     // this account allows (zero for a basic account).
-    void withdraw(Cents amount);
+    void withdraw(Cents amount, const std::string& memo = "withdrawal");
+
+    // True if withdraw(amount) would succeed.
+    bool canWithdraw(Cents amount) const { return amount > 0 && balance_ - amount >= minimumBalance(); }
+
+    // Every successful balance change, oldest first.
+    const std::vector<Transaction>& history() const { return history_; }
 
 protected:
     // Lowest balance the account may reach. Overridden by account types
     // that allow overdrafts.
     virtual Cents minimumBalance() const { return 0; }
-    void adjust(Cents delta) { balance_ += delta; }
+    void adjust(Cents delta, const std::string& memo) {
+        balance_ += delta;
+        history_.push_back({memo, delta, balance_});
+    }
 
 private:
     int id_;
     std::string owner_;
     Cents balance_ = 0;
+    std::vector<Transaction> history_;
 };
 
 // May go negative down to -overdraftLimit.

@@ -10,7 +10,7 @@ suffer floating-point rounding.
 | --- | --- |
 | `src/money.hpp/.cpp` | `Cents` type plus `parseMoney("12.34")` / `formatMoney(1234)` |
 | `src/account.hpp/.cpp` | `Account` base class plus `CheckingAccount` (overdraft) and `SavingsAccount` (monthly interest) |
-| `src/bank.hpp/.cpp` | `Bank`: opens accounts with sequential ids, looks them up, totals |
+| `src/bank.hpp/.cpp` | `Bank`: opens accounts with sequential ids, looks them up, transfers, totals |
 | `src/main.cpp` | `bank`, an interactive command loop over a `Bank` |
 | `tests/tests.cpp` | Self-contained unit tests (no framework needed) |
 
@@ -55,6 +55,19 @@ total	69.75
 Account types share the `Account` interface; each subclass only overrides
 `kind()` and, for overdrafts, the protected `minimumBalance()` hook, so
 `withdraw()` validation lives in one place.
+
+## Transfers and statements
+
+`transfer FROM TO AMOUNT` checks that both accounts exist and that the source
+can cover the amount (including any overdraft) *before* changing anything, so
+a failed transfer never leaves money half-moved. Every successful deposit,
+withdrawal, transfer leg and interest payment is recorded on the account:
+
+```
+> statement 1
+deposit                   +50.00       50.00
+transfer to 2             -20.00       30.00
+```
 
 Invalid amounts (negative, zero, more than two decimals) are rejected with an
 error message and leave balances untouched.

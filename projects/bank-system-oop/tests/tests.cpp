@@ -119,6 +119,43 @@ static void testBankAccountTypes() {
     CHECK(b.open("Di") == 4);
 }
 
+static void testTransfer() {
+    bank::Bank b;
+    int a = b.open("Ada");
+    int c = b.openChecking("Bob", 1000);
+    b.deposit(a, 5000);
+    b.transfer(a, c, 2000);
+    CHECK(b.get(a).balance() == 3000 && b.get(c).balance() == 2000);
+    b.transfer(c, a, 2500);  // dips into Bob's overdraft
+    CHECK(b.get(c).balance() == -500 && b.get(a).balance() == 5500);
+
+    // Failures leave both sides untouched.
+    CHECK_THROWS(b.transfer(c, a, 501), bank::InsufficientFunds);
+    CHECK_THROWS(b.transfer(a, 99, 100), std::out_of_range);
+    CHECK_THROWS(b.transfer(a, a, 100), std::invalid_argument);
+    CHECK_THROWS(b.transfer(a, c, 0), std::invalid_argument);
+    CHECK(b.get(c).balance() == -500 && b.get(a).balance() == 5500);
+    CHECK(b.totalDeposits() == 5000);  // transfers conserve money
+}
+
+static void testHistory() {
+    bank::Bank b;
+    int a = b.open("Ada");
+    int s = b.openSavings("Cy", 1200);
+    b.deposit(a, 1000);
+    CHECK_THROWS(b.withdraw(a, 5000), bank::InsufficientFunds);  // not recorded
+    b.transfer(a, s, 400);
+    b.applyMonthlyInterest();
+    const auto& ha = b.get(a).history();
+    CHECK(ha.size() == 2);
+    CHECK(ha[0].memo == "deposit" && ha[0].amount == 1000 && ha[0].balanceAfter == 1000);
+    CHECK(ha[1].memo == "transfer to 2" && ha[1].amount == -400 && ha[1].balanceAfter == 600);
+    const auto& hs = b.get(s).history();
+    CHECK(hs.size() == 2);
+    CHECK(hs[0].memo == "transfer from 1" && hs[0].amount == 400);
+    CHECK(hs[1].memo == "interest" && hs[1].amount == 4 && hs[1].balanceAfter == 404);
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -126,6 +163,8 @@ int main() {
     testChecking();
     testSavings();
     testBankAccountTypes();
+    testTransfer();
+    testHistory();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
