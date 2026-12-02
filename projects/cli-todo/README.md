@@ -11,6 +11,7 @@ todo [-f FILE] done ID...    # mark tasks as done
 todo [-f FILE] undo ID...    # mark done tasks as pending again
 todo [-f FILE] rm ID...      # delete tasks
 todo [-f FILE] edit ID TEXT  # replace a task's text
+todo [-f FILE] append ID TEXT  # add TEXT to the end of a task
 todo [-f FILE] pri ID LEVEL  # change a task's priority
 todo [-f FILE] find TEXT     # list tasks containing TEXT (any case)
 todo [-f FILE] next          # show the task to work on next
@@ -47,7 +48,8 @@ $ todo done 1
 $ todo list
 [x] 1  buy milk
 [ ] 2  call mum
-$ todo edit 2 call mum back
+$ todo edit 2 call mum
+$ todo append 2 back
 $ todo rm 1
 $ todo add -p high pay rent
 added 3
