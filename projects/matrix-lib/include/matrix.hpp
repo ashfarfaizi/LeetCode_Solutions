@@ -407,6 +407,27 @@ public:
         return a;
     }
 
+    // Basis of the null space {x : A x = 0}, returned as the columns of a
+    // cols() x k matrix where k = cols() - rank (k may be 0, giving a
+    // cols() x 0 matrix). Built from rref(): each free column f yields the
+    // vector with x_f = 1, the other free variables 0, and each pivot
+    // variable set to minus its rref entry in column f.
+    Matrix nullSpace(double eps = 1e-10) const {
+        std::vector<std::size_t> pivots;
+        const Matrix r = rref(eps, &pivots);
+        std::vector<bool> isPivot(cols_, false);
+        for (std::size_t p : pivots) isPivot[p] = true;
+        Matrix basis(cols_, cols_ - pivots.size());
+        std::size_t k = 0;
+        for (std::size_t f = 0; f < cols_; ++f) {
+            if (isPivot[f]) continue;
+            basis(f, k) = 1.0;
+            for (std::size_t i = 0; i < pivots.size(); ++i) basis(pivots[i], k) = -r(i, f);
+            ++k;
+        }
+        return basis;
+    }
+
     // Copies row r as a 1 x cols() matrix. Throws std::out_of_range.
     Matrix row(std::size_t r) const { return submatrix(r, 0, 1, cols_); }
 

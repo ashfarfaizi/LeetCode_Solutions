@@ -384,6 +384,26 @@ static void testRref() {
     CHECK(inv.rref().approxEqual(mat::Matrix::identity(2)));
 }
 
+static void testNullSpace() {
+    // One free variable: x2 = -2 x1 (rref {{1,2,0},{0,0,1},{0,0,0}}).
+    Matrix b{{1, 2, 3}, {2, 4, 7}, {3, 6, 10}};
+    Matrix nb = b.nullSpace();
+    CHECK(nb.rows() == 3 && nb.cols() == 1);
+    CHECK(nb.approxEqual(Matrix{{-2}, {1}, {0}}));
+    CHECK((b * nb).approxEqual(Matrix(3, 1)));
+
+    // Wide matrix: rank 2, four unknowns -> two basis vectors, each in the kernel.
+    Matrix w{{1, 0, 2, -1}, {0, 1, 3, 4}};
+    Matrix nw = w.nullSpace();
+    CHECK(nw.cols() == 2);
+    CHECK((w * nw).approxEqual(Matrix(2, 2)));
+    CHECK(nw.cols() + w.rank() == w.cols());  // rank-nullity
+
+    // Invertible matrix has a trivial null space; zero matrix's is everything.
+    CHECK(Matrix::identity(3).nullSpace().cols() == 0);
+    CHECK(Matrix(2, 3).nullSpace().approxEqual(Matrix::identity(3)));
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -404,6 +424,7 @@ int main() {
     testLeastSquares();
     testDominantEigen();
     testRref();
+    testNullSpace();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
