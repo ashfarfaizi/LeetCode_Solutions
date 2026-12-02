@@ -4,6 +4,7 @@
 #include <deque>
 #include <functional>
 #include <limits>
+#include <optional>
 #include <queue>
 #include <stdexcept>
 #include <utility>
@@ -54,6 +55,52 @@ inline ShortestPaths dijkstra(const Graph& g, int src) {
         }
     }
     return sp;
+}
+
+struct PointToPoint {
+    long long cost;          // total weight of the path
+    std::vector<int> path;   // src ... dst inclusive
+    std::size_t expanded;    // vertices popped and expanded (search effort)
+};
+
+// A* search from src to dst. `h(v)` must never overestimate the remaining
+// cost from v to dst (admissible); then the returned path is optimal. With a
+// consistent heuristic each vertex is expanded at most once, and h == 0
+// degenerates to Dijkstra that stops early at dst. Requires non-negative
+// edge weights. Returns nullopt when dst is unreachable.
+template <typename Heuristic>
+std::optional<PointToPoint> astar(const Graph& g, int src, int dst, Heuristic h) {
+    g.neighbors(src);  // validates src
+    g.neighbors(dst);  // validates dst
+    std::vector<long long> best(g.size(), INF);
+    std::vector<int> parent(g.size(), -1);
+    using Item = std::pair<long long, int>;  // (g + h, vertex)
+    std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+    best[src] = 0;
+    open.push({static_cast<long long>(h(src)), src});
+    std::size_t expanded = 0;
+    while (!open.empty()) {
+        auto [f, u] = open.top();
+        open.pop();
+        if (f - static_cast<long long>(h(u)) != best[u]) continue;  // stale entry
+        if (u == dst) {
+            std::vector<int> path;
+            for (int cur = dst; cur != -1; cur = parent[cur]) path.push_back(cur);
+            std::reverse(path.begin(), path.end());
+            return PointToPoint{best[dst], std::move(path), expanded};
+        }
+        ++expanded;
+        for (const auto& e : g.neighbors(u)) {
+            if (e.weight < 0) throw std::invalid_argument("astar: negative edge weight");
+            long long nd = best[u] + e.weight;
+            if (nd < best[e.to]) {
+                best[e.to] = nd;
+                parent[e.to] = u;
+                open.push({nd + static_cast<long long>(h(e.to)), e.to});
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 // 0-1 BFS: shortest paths when every edge weight is 0 or 1, in O(V + E)

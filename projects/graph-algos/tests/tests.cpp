@@ -10,6 +10,7 @@
 #include "matching.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <string>
 #include <vector>
@@ -649,10 +650,54 @@ static void test_hopcroft_karp() {
     CHECK(throws([] { ga::hopcroft_karp(2, 1, {{0}}); }));
 }
 
+static void test_astar() {
+    // 6x6 grid, 4-neighbour moves of cost 1, with a wall in column 2 that
+    // has a gap only in the bottom row.
+    const int W = 6, H = 6;
+    auto id = [&](int r, int c) { return r * W + c; };
+    auto wall = [](int r, int c) { return c == 2 && r != 5; };
+    ga::Graph g(W * H);
+    for (int r = 0; r < H; ++r)
+        for (int c = 0; c < W; ++c) {
+            if (wall(r, c)) continue;
+            if (c + 1 < W && !wall(r, c + 1)) g.add_edge(id(r, c), id(r, c + 1));
+            if (r + 1 < H && !wall(r + 1, c)) g.add_edge(id(r, c), id(r + 1, c));
+        }
+    const int src = id(0, 0), dst = id(0, 5);
+    auto manhattan = [&](int v) { return std::abs(v / W - 0) + std::abs(v % W - 5); };
+    auto res = ga::astar(g, src, dst, manhattan);
+    auto dj = ga::dijkstra(g, src);
+    CHECK(res.has_value());
+    CHECK(res && res->cost == dj.dist[dst] && res->cost == 15);
+    CHECK(res && res->path.front() == src && res->path.back() == dst);
+    CHECK(res && res->path.size() == 16);
+    auto blind = ga::astar(g, src, dst, [](int) { return 0; });
+    CHECK(blind && blind->cost == 15);
+    CHECK(res && blind && res->expanded <= blind->expanded);  // heuristic prunes
+
+    // Weighted directed graph: cheaper detour beats the direct edge.
+    ga::Graph d(4, true);
+    d.add_edge(0, 3, 10);
+    d.add_edge(0, 1, 2);
+    d.add_edge(1, 2, 2);
+    d.add_edge(2, 3, 2);
+    auto r2 = ga::astar(d, 0, 3, [](int) { return 0; });
+    CHECK(r2 && r2->cost == 6 && (r2->path == std::vector<int>{0, 1, 2, 3}));
+    CHECK(!ga::astar(d, 3, 0, [](int) { return 0; }).has_value());  // unreachable
+    auto self = ga::astar(d, 2, 2, [](int) { return 0; });
+    CHECK(self && self->cost == 0 && self->path.size() == 1);
+    CHECK(throws([&] { ga::astar(d, 0, 9, [](int) { return 0; }); }));
+
+    ga::Graph neg(2, true);
+    neg.add_edge(0, 1, -1);
+    CHECK(throws([&] { ga::astar(neg, 0, 1, [](int) { return 0; }); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
     test_dijkstra();
+    test_astar();
     test_zero_one_bfs();
     test_bellman_ford();
     test_topological_sort();
