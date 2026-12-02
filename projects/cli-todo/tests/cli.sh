@@ -96,5 +96,12 @@ expect "export --csv" "id,done,priority,text
 "$BIN" -f "$F" export --xml 2>/dev/null; expect "export with unknown format is usage error" 2 $?
 "$BIN" -f "$F" export 2>/dev/null; expect "export without format is usage error" 2 $?
 
+A="$DIR/append.txt"
+"$BIN" -f "$A" add -p high email Bob >/dev/null
+"$BIN" -f "$A" append 1 about the invoice
+expect "append extends text and keeps priority" "[ ] 1  (high) email Bob about the invoice" "$("$BIN" -f "$A" list)"
+"$BIN" -f "$A" append 1 2>/dev/null; expect "append without text is usage error" 2 $?
+"$BIN" -f "$A" append 7 more 2>/dev/null; expect "append to unknown id exits 1" 1 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail

@@ -46,6 +46,10 @@ public:
     // Replaces a task's text; returns false if no task has that id.
     bool edit(int id, const std::string& text);
 
+    // Adds `more` to the end of a task's text, separated by one space (no
+    // space if the text was empty); returns false if no task has that id.
+    bool append(int id, const std::string& more);
+
     // Changes a task's priority; returns false if no task has that id.
     bool setPriority(int id, Priority p);
 

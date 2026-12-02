@@ -111,6 +111,18 @@ static void testRemoveAndEdit() {
     CHECK(!l.edit(2, "gone"));
 }
 
+static void testAppend() {
+    todo::TodoList l;
+    int id = l.add("buy milk");
+    CHECK(l.append(id, "and eggs"));
+    CHECK(l.find(id)->text == "buy milk and eggs");
+    CHECK(l.append(id, "from\nthe shop"));  // newlines sanitized like add/edit
+    CHECK(l.find(id)->text == "buy milk and eggs from the shop");
+    CHECK(l.append(id, ""));                 // no-op, no trailing space
+    CHECK(l.find(id)->text == "buy milk and eggs from the shop");
+    CHECK(!l.append(99, "x"));
+}
+
 static void testPriorities() {
     CHECK(todo::parsePriority("high") == todo::Priority::High);
     CHECK(todo::parsePriority("l") == todo::Priority::Low);
@@ -272,6 +284,7 @@ int main() {
     testIdsNotReusedAfterRemoveAndReload();
     testRejectsMalformed();
     testRemoveAndEdit();
+    testAppend();
     testPriorities();
     testLoadsV1Files();
     testClearDone();
