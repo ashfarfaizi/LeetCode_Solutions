@@ -33,6 +33,11 @@ public:
     // updated or (on any exception) neither is.
     void transfer(int from, int to, Cents amount);
 
+    // Closes an account. Its balance must be exactly zero (withdraw or
+    // transfer the money out first, or pay off an overdraft); throws
+    // std::logic_error otherwise. Closed ids are never handed out again.
+    void close(int id);
+
     // Accounts in id order.
     std::vector<const Account*> accounts() const;
     // Sum of all balances.

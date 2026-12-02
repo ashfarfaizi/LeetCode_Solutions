@@ -69,5 +69,11 @@ deposit                   +50.00       50.00
 transfer to 2             -20.00       30.00
 ```
 
+## Closing accounts
+
+`close ID` removes an account, but only when its balance is exactly `0.00`;
+move the money out (or pay off an overdraft) first. Closed ids are never
+reused, so old statements and receipts stay unambiguous.
+
 Invalid amounts (negative, zero, more than two decimals) are rejected with an
 error message and leave balances untouched.

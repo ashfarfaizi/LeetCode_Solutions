@@ -156,6 +156,25 @@ static void testHistory() {
     CHECK(hs[1].memo == "interest" && hs[1].amount == 4 && hs[1].balanceAfter == 404);
 }
 
+static void testClose() {
+    bank::Bank b;
+    int a = b.open("Ada");
+    int c = b.openChecking("Bo", 5000);
+    b.deposit(a, 300);
+    CHECK_THROWS(b.close(a), std::logic_error);   // money still in it
+    CHECK(b.find(a) != nullptr);
+    b.withdraw(c, 200);                           // overdrawn: also not closable
+    CHECK_THROWS(b.close(c), std::logic_error);
+    b.transfer(a, c, 200);
+    b.withdraw(a, 100);
+    b.close(a);
+    b.close(c);
+    CHECK(b.find(a) == nullptr && b.find(c) == nullptr);
+    CHECK(b.accounts().empty());
+    CHECK_THROWS(b.close(a), std::out_of_range);  // already gone
+    CHECK(b.open("Cy") == 3);                     // ids are not reused
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -165,6 +184,7 @@ int main() {
     testBankAccountTypes();
     testTransfer();
     testHistory();
+    testClose();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
