@@ -59,6 +59,14 @@ void Bank::transfer(int from, int to, Cents amount) {
     dst.deposit(amount, "transfer from " + std::to_string(from));
 }
 
+void Bank::close(int id) {
+    const Account& a = get(id);
+    if (a.balance() != 0)
+        throw std::logic_error("account " + std::to_string(id) + " has a non-zero balance of " +
+                               formatMoney(a.balance()));
+    accounts_.erase(id);  // nextId_ is untouched, so the id is not reused
+}
+
 std::vector<const Account*> Bank::accounts() const {
     std::vector<const Account*> out;
     out.reserve(accounts_.size());

@@ -19,6 +19,7 @@ void printHelp() {
                  "  deposit ID AMOUNT    add money (e.g. 12.50)\n"
                  "  withdraw ID AMOUNT   take money out\n"
                  "  transfer FROM TO AMOUNT    move money between accounts\n"
+                 "  close ID             close an account (balance must be 0.00)\n"
                  "  balance ID           show one account\n"
                  "  statement ID         show an account's transaction history\n"
                  "  list                 show all accounts\n"
@@ -76,6 +77,11 @@ int main() {
                     std::cout << std::left << std::setw(20) << t.memo << std::right << std::setw(12)
                               << amt << std::setw(12) << bank::formatMoney(t.balanceAfter) << "\n";
                 }
+            } else if (cmd == "close") {
+                int id;
+                if (!(in >> id)) throw std::invalid_argument("usage: close ID");
+                b.close(id);
+                std::cout << "closed account " << id << "\n";
             } else if (cmd == "balance") {
                 int id;
                 if (!(in >> id)) throw std::invalid_argument("usage: balance ID");
