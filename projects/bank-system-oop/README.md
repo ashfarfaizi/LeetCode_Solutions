@@ -44,6 +44,15 @@ error: insufficient funds in account 1
 total	69.75
 ```
 
+`find TEXT` works like `list` but only shows accounts whose owner name
+contains `TEXT` (case-insensitive), with a subtotal for just those accounts:
+
+```
+> find love
+1	basic	Ada Lovelace	69.75
+total	69.75
+```
+
 ## Account types
 
 | Kind | Opened with | Behaviour |

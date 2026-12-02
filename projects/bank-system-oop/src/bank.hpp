@@ -40,6 +40,9 @@ public:
 
     // Accounts in id order.
     std::vector<const Account*> accounts() const;
+    // Accounts (in id order) whose owner contains `query`, ignoring ASCII
+    // case. An empty query matches every account.
+    std::vector<const Account*> findByOwner(const std::string& query) const;
     // Sum of all balances.
     Cents totalDeposits() const;
 

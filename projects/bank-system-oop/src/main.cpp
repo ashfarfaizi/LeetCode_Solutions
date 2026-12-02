@@ -23,6 +23,7 @@ void printHelp() {
                  "  balance ID           show one account\n"
                  "  statement ID         show an account's transaction history\n"
                  "  list                 show all accounts\n"
+                 "  find TEXT            list accounts whose owner contains TEXT\n"
                  "  help | quit\n";
 }
 
@@ -87,11 +88,17 @@ int main() {
                 if (!(in >> id)) throw std::invalid_argument("usage: balance ID");
                 const auto& a = b.get(id);
                 std::cout << a.id() << " " << a.owner() << " " << bank::formatMoney(a.balance()) << "\n";
-            } else if (cmd == "list") {
-                for (const auto* a : b.accounts())
+            } else if (cmd == "list" || cmd == "find") {
+                std::string query;
+                if (cmd == "find" && !std::getline(in >> std::ws, query))
+                    throw std::invalid_argument("usage: find TEXT");
+                bank::Cents total = 0;
+                for (const auto* a : b.findByOwner(query)) {
+                    total += a->balance();
                     std::cout << a->id() << "\t" << a->kind() << "\t" << a->owner() << "\t"
                               << bank::formatMoney(a->balance()) << "\n";
-                std::cout << "total\t" << bank::formatMoney(b.totalDeposits()) << "\n";
+                }
+                std::cout << "total\t" << bank::formatMoney(total) << "\n";
             } else {
                 std::cout << "unknown command '" << cmd << "' (try help)\n";
             }

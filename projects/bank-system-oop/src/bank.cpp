@@ -1,5 +1,7 @@
 #include "bank.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <stdexcept>
 
 namespace bank {
@@ -71,6 +73,19 @@ std::vector<const Account*> Bank::accounts() const {
     std::vector<const Account*> out;
     out.reserve(accounts_.size());
     for (const auto& [id, acct] : accounts_) out.push_back(acct.get());
+    return out;
+}
+
+std::vector<const Account*> Bank::findByOwner(const std::string& query) const {
+    auto lower = [](std::string s) {
+        std::transform(s.begin(), s.end(), s.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return s;
+    };
+    const std::string needle = lower(query);
+    std::vector<const Account*> out;
+    for (const auto& [id, acct] : accounts_)
+        if (lower(acct->owner()).find(needle) != std::string::npos) out.push_back(acct.get());
     return out;
 }
 

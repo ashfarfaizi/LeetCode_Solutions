@@ -175,6 +175,19 @@ static void testClose() {
     CHECK(b.open("Cy") == 3);                     // ids are not reused
 }
 
+static void testFindByOwner() {
+    bank::Bank b;
+    b.open("Ada Lovelace");
+    b.open("Alan Turing");
+    b.open("Grace Hopper");
+    auto hits = b.findByOwner("la");
+    CHECK(hits.size() == 2);
+    CHECK(hits.size() == 2 && hits[0]->id() == 1 && hits[1]->id() == 2);  // id order
+    CHECK(b.findByOwner("HOPPER").size() == 1);                         // case-insensitive
+    CHECK(b.findByOwner("nobody").empty());
+    CHECK(b.findByOwner("").size() == 3);
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -185,6 +198,7 @@ int main() {
     testTransfer();
     testHistory();
     testClose();
+    testFindByOwner();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
