@@ -12,6 +12,9 @@ easy to read and easy to drop into a contest or side project.
   (`shortest_paths.hpp`)
 - `zero_one_bfs` for graphs with 0/1 edge weights in O(V + E)
   (`shortest_paths.hpp`)
+- `astar` point-to-point search with a caller-supplied admissible heuristic,
+  returning the cost, the path and how many vertices were expanded
+  (`shortest_paths.hpp`)
 - `bellman_ford` for negative weights, with negative-cycle detection
 - `topological_sort` (Kahn, smallest-id-first) and `has_cycle` for DAGs
   (`topo.hpp`)
