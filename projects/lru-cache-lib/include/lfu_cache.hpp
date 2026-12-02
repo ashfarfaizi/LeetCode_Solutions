@@ -10,6 +10,7 @@
 #include "lru_cache.hpp"  // for lru::Stats
 
 #include <cstddef>
+#include <functional>
 #include <list>
 #include <optional>
 #include <stdexcept>
@@ -21,9 +22,19 @@ namespace lru {
 template <typename Key, typename Value, typename Hash = std::hash<Key>>
 class LFUCache {
 public:
+    // Called with the key and value of each entry evicted for capacity,
+    // whether by put() or by a shrinking resize() (not for erase()/clear()).
+    using EvictionCallback = std::function<void(const Key&, const Value&)>;
+
     explicit LFUCache(std::size_t capacity) : capacity_(capacity) {
         if (capacity_ == 0) throw std::invalid_argument("LFUCache capacity must be > 0");
     }
+
+    LFUCache(std::size_t capacity, EvictionCallback onEvict) : LFUCache(capacity) {
+        onEvict_ = std::move(onEvict);
+    }
+
+    void setEvictionCallback(EvictionCallback onEvict) { onEvict_ = std::move(onEvict); }
 
     // Returns the value and bumps its use count, or nullopt on a miss.
     std::optional<Value> get(const Key& key) {
@@ -140,11 +151,14 @@ private:
 
     void evictOne() {
         Bucket& b = buckets_[minFreq_];
-        index_.erase(b.back().key);
+        Node victim = std::move(b.back());
         b.pop_back();
+        index_.erase(victim.key);
         if (b.empty()) buckets_.erase(minFreq_);
         ++stats_.evictions;
         // put() resets minFreq_ to 1 immediately after evicting.
+        // The entry is fully removed before the callback runs.
+        if (onEvict_) onEvict_(victim.key, victim.value);
     }
 
     std::size_t capacity_;
@@ -152,6 +166,7 @@ private:
     std::unordered_map<Key, Entry, Hash> index_;
     std::unordered_map<std::size_t, Bucket> buckets_;
     Stats stats_;
+    EvictionCallback onEvict_;
 };
 
 }  // namespace lru

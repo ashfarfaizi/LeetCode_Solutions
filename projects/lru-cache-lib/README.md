@@ -85,6 +85,9 @@ ties by recency. `get`, `put`, `contains`, `erase` and `clear` mirror
 `resetStats()` work the same way. Overwriting a key counts as a use.
 `peek(k)` reads a value without counting a use, and `resize(n)` changes the
 capacity, evicting the least frequently used entries when shrinking.
+An eviction callback can be passed to the constructor or set later with
+`setEvictionCallback`, exactly as for `LRUCache`; it fires for evictions
+caused by `put` or by a shrinking `resize`, never for `erase`/`clear`.
 
 ```cpp
 lru::LFUCache<int, int> c(2);

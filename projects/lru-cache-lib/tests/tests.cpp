@@ -383,6 +383,30 @@ static void testLFUPeekAndResize() {
     CHECK(threw && c.capacity() == 3);
 }
 
+static void testLFUEvictionCallback() {
+    std::vector<std::pair<int, int>> evicted;
+    lru::LFUCache<int, int> c(2, [&](const int& k, const int& v) { evicted.emplace_back(k, v); });
+    c.put(1, 10);
+    c.put(2, 20);
+    c.get(1);             // 1 used twice
+    c.put(3, 30);         // evicts 2 (least frequent)
+    c.erase(1);           // explicit erase: no callback
+    CHECK(evicted.size() == 1);
+    CHECK(evicted.size() == 1 && evicted[0] == std::make_pair(2, 20));
+
+    c.put(4, 40);
+    c.get(4);
+    c.resize(1);          // shrinking evicts 3 (freq 1) and reports it
+    CHECK(evicted.size() == 2 && evicted[1] == std::make_pair(3, 30));
+    CHECK(c.contains(4) && c.size() == 1);
+
+    int count = 0;
+    c.setEvictionCallback([&](const int&, const int&) { ++count; });
+    c.put(5, 50);         // evicts 4
+    CHECK(count == 1 && evicted.size() == 2);
+    CHECK(c.stats().evictions == 3);
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -401,6 +425,7 @@ int main() {
     testTTLCache();
     testLFUCache();
     testLFUPeekAndResize();
+    testLFUEvictionCallback();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
