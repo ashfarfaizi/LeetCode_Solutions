@@ -209,6 +209,12 @@ static void testEvaluator() {
     CHECK(near(evaluate("max(3, 9, 4)"), 9));
     CHECK(near(evaluate("min(3, -9, 4) * 2"), -18));
     CHECK(near(evaluate("max(7)"), 7));
+    CHECK(near(evaluate("sum(1, 2, 3, 4)"), 10));
+    CHECK(near(evaluate("sum(-2.5)"), -2.5));
+    CHECK(near(evaluate("avg(1, 2, 6)"), 3));
+    CHECK(near(evaluate("avg(2, sum(1, 1)) * 2"), 4));
+    CHECK(throwsEvalError([] { evaluate("sum()"); }));
+    CHECK(throwsEvalError([] { evaluate("avg()"); }));
     CHECK(near(evaluate("hypot(3, 4)"), 5));
     CHECK(near(evaluate("log(8, 2)"), 3));
     CHECK(near(evaluate("log(1000, 10)"), 3));

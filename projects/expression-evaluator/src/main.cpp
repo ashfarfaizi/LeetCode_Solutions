@@ -48,7 +48,7 @@ void printHelp(std::ostream& out) {
            "constants:  pi  e\n"
            "functions:  sqrt cbrt abs sign exp ln log10 sin cos tan asin acos atan sinh cosh tanh floor ceil round trunc not\n"
            "            pow hypot atan2 log gcd lcm (2 args), if(cond, a, b), clamp(x, lo, hi),\n"
-           "            min max (1+ args)\n"
+           "            min max sum avg (1+ args)\n"
            "statements: name = expr   assigns; separate several with ';'\n"
            "\n"
            "REPL commands: vars, del NAME..., clear, help, exit/quit; 'ans' is the last result\n";

@@ -58,6 +58,11 @@ double call(const std::string& name, const std::vector<double>& args) {
         return name == "min" ? *std::min_element(args.begin(), args.end())
                              : *std::max_element(args.begin(), args.end());
     }
+    if (name == "sum" || name == "avg") {
+        if (args.empty()) throw EvalError(name + "() needs at least one argument");
+        double total = std::accumulate(args.begin(), args.end(), 0.0);
+        return name == "sum" ? total : total / static_cast<double>(args.size());
+    }
     if (name == "pow" || name == "hypot" || name == "atan2") {
         expectArgs(name, args.size(), 2);
         if (name == "pow") return std::pow(args[0], args[1]);
