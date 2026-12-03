@@ -88,6 +88,8 @@ capacity, evicting the least frequently used entries when shrinking.
 An eviction callback can be passed to the constructor or set later with
 `setEvictionCallback`, exactly as for `LRUCache`; it fires for evictions
 caused by `put` or by a shrinking `resize`, never for `erase`/`clear`.
+`getOrPut(k, make)` returns a reference to the cached value, calling
+`make()` only on a miss; a hit counts as a use, like `get`.
 
 ```cpp
 lru::LFUCache<int, int> c(2);
