@@ -428,6 +428,20 @@ public:
         return basis;
     }
 
+    // Basis of the column space (range) of A, returned as the columns of a
+    // rows() x rank matrix. The pivot columns found by rref() are linearly
+    // independent and span the range, so the basis is made of A's own
+    // original columns at those positions (not the reduced ones).
+    Matrix columnSpace(double eps = 1e-10) const {
+        std::vector<std::size_t> pivots;
+        rref(eps, &pivots);
+        Matrix basis(rows_, pivots.size());
+        for (std::size_t k = 0; k < pivots.size(); ++k) {
+            for (std::size_t r = 0; r < rows_; ++r) basis(r, k) = (*this)(r, pivots[k]);
+        }
+        return basis;
+    }
+
     // Copies row r as a 1 x cols() matrix. Throws std::out_of_range.
     Matrix row(std::size_t r) const { return submatrix(r, 0, 1, cols_); }
 

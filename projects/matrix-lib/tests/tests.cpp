@@ -404,6 +404,28 @@ static void testNullSpace() {
     CHECK(Matrix(2, 3).nullSpace().approxEqual(Matrix::identity(3)));
 }
 
+static void testColumnSpace() {
+    // Column 1 is twice column 0, so the pivots are columns 0 and 2.
+    Matrix b{{1, 2, 3}, {2, 4, 7}, {3, 6, 10}};
+    Matrix cb = b.columnSpace();
+    CHECK(cb.rows() == 3 && cb.cols() == 2);
+    CHECK(cb.approxEqual(Matrix{{1, 3}, {2, 7}, {3, 10}}));
+    CHECK(cb.rank() == cb.cols());  // basis vectors are independent
+
+    // Full-rank square matrix: every column is kept.
+    Matrix inv{{4, 7}, {2, 6}};
+    CHECK(inv.columnSpace().approxEqual(inv));
+
+    // Wide matrix of rank 2 spans R^2; rank + nullity still adds up.
+    Matrix w{{1, 0, 2, -1}, {0, 1, 3, 4}};
+    CHECK(w.columnSpace().cols() == 2);
+    CHECK(w.columnSpace().cols() + w.nullSpace().cols() == w.cols());
+
+    // Zero matrix has an empty column space.
+    Matrix z(3, 2);
+    CHECK(z.columnSpace().rows() == 3 && z.columnSpace().cols() == 0);
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -425,6 +447,7 @@ int main() {
     testDominantEigen();
     testRref();
     testNullSpace();
+    testColumnSpace();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
