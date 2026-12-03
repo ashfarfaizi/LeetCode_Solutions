@@ -53,6 +53,9 @@ public:
     // Changes a task's priority; returns false if no task has that id.
     bool setPriority(int id, Priority p);
 
+    // Marks every pending task done and returns how many changed.
+    int completeAll();
+
     // Deletes every completed task and returns how many were removed.
     int clearDone();
 

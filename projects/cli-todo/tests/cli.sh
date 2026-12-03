@@ -103,5 +103,15 @@ expect "append extends text and keeps priority" "[ ] 1  (high) email Bob about t
 "$BIN" -f "$A" append 1 2>/dev/null; expect "append without text is usage error" 2 $?
 "$BIN" -f "$A" append 7 more 2>/dev/null; expect "append to unknown id exits 1" 1 $?
 
+D="$DIR/doneall.txt"
+"$BIN" -f "$D" add a >/dev/null
+"$BIN" -f "$D" add b >/dev/null
+"$BIN" -f "$D" done 1
+expect "done --all reports how many changed" "completed 1 task" "$("$BIN" -f "$D" done --all)"
+expect "done --all marks everything done" "[x] 1  a
+[x] 2  b" "$("$BIN" -f "$D" list)"
+expect "done --all with nothing pending" "completed 0 tasks" "$("$BIN" -f "$D" done --all)"
+"$BIN" -f "$D" done --all 1 2>/dev/null; expect "done --all with ids is usage error" 2 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail
