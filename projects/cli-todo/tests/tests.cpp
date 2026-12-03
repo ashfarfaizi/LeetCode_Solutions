@@ -276,6 +276,19 @@ static void testFormat() {
     CHECK(todo::format(t) == "[x] 3  (high) write tests");
 }
 
+static void testCompleteAll() {
+    todo::TodoList l;
+    CHECK(l.completeAll() == 0);
+    l.add("a");
+    l.add("b", todo::Priority::High);
+    l.add("c");
+    l.complete(2);
+    CHECK(l.completeAll() == 2);
+    CHECK(l.stats().pending == 0 && l.stats().done == 3);
+    CHECK(!l.nextPending());
+    CHECK(l.completeAll() == 0);  // nothing left to change
+}
+
 int main() {
     testAddAndComplete();
     testSanitizesNewlines();
@@ -288,6 +301,7 @@ int main() {
     testPriorities();
     testLoadsV1Files();
     testClearDone();
+    testCompleteAll();
     testReopen();
     testSearch();
     testSaveFileIsAtomic();

@@ -116,6 +116,17 @@ bool TodoList::setPriority(int id, Priority p) {
     return true;
 }
 
+int TodoList::completeAll() {
+    int n = 0;
+    for (Task& t : tasks_) {
+        if (!t.done) {
+            t.done = true;
+            ++n;
+        }
+    }
+    return n;
+}
+
 int TodoList::clearDone() {
     auto before = tasks_.size();
     tasks_.erase(std::remove_if(tasks_.begin(), tasks_.end(),
