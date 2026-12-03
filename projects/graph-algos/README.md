@@ -41,6 +41,9 @@ easy to read and easy to drop into a contest or side project.
   k-th ancestor and tree distance queries (`lca.hpp`)
 - `eulerian_path` (Hierholzer) for directed or undirected graphs, handling
   self-loops and parallel edges (`euler.hpp`)
+- `core_decomposition` k-core numbers, degeneracy and a peeling order for
+  undirected graphs, plus `k_core(g, k)` to list a core's vertices
+  (`cores.hpp`)
 
 ## Build and test
 
