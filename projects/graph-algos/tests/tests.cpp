@@ -8,6 +8,7 @@
 #include "lca.hpp"
 #include "euler.hpp"
 #include "matching.hpp"
+#include "cores.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -693,6 +694,41 @@ static void test_astar() {
     CHECK(throws([&] { ga::astar(neg, 0, 1, [](int) { return 0; }); }));
 }
 
+static void test_core_decomposition() {
+    using namespace ga;
+    // A 4-clique {0,1,2,3}, a triangle-free tail 3-4-5, and an isolated 6.
+    Graph g(7);
+    for (int i = 0; i < 4; ++i)
+        for (int j = i + 1; j < 4; ++j) g.add_edge(i, j);
+    g.add_edge(3, 4);
+    g.add_edge(4, 5);
+    CoreDecomposition cd = core_decomposition(g);
+    CHECK((cd.core == std::vector<int>{3, 3, 3, 3, 1, 1, 0}));
+    CHECK(cd.degeneracy == 3);
+    CHECK(cd.order.size() == 7);
+    CHECK(cd.order.front() == 6);  // degree 0 is peeled first
+    CHECK((k_core(g, 3) == std::vector<int>{0, 1, 2, 3}));
+    CHECK((k_core(g, 1) == std::vector<int>{0, 1, 2, 3, 4, 5}));
+    CHECK(k_core(g, 4).empty());
+
+    // A cycle is a 2-core; a self-loop does not raise a vertex's core.
+    Graph c(4);
+    for (int i = 0; i < 4; ++i) c.add_edge(i, (i + 1) % 4);
+    c.add_edge(0, 0);
+    CHECK((core_decomposition(c).core == std::vector<int>{2, 2, 2, 2}));
+
+    Graph empty(0);
+    CHECK(core_decomposition(empty).degeneracy == 0);
+
+    bool threw = false;
+    try {
+        core_decomposition(Graph(2, true));
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -714,6 +750,7 @@ int main() {
     test_eulerian_path();
     test_longest_path_dag();
     test_hopcroft_karp();
+    test_core_decomposition();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
