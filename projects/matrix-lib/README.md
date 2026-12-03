@@ -30,6 +30,7 @@ a.determinant();                 // -2, Gaussian elimination with partial pivoti
 a.rank();                        // 2; works for any shape, tolerance-based
 a.rref();                        // reduced row echelon form; rref(eps, &pivots) also reports pivot columns
 a.nullSpace();                   // columns span {x : A x = 0}; cols() - rank() of them
+a.columnSpace();                 // A's pivot columns: a basis of the range, rank() of them
 a.frobeniusNorm();               // sqrt(30); also norm1() (max col sum) and normInf() (max row sum)
 a.inverse();                     // Gauss-Jordan; throws std::domain_error if singular
 a.conditionNumber1();            // ||A||_1 * ||A^-1||_1 = 21; large means ill-conditioned
