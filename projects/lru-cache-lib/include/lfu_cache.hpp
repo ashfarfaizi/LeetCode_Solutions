@@ -64,6 +64,28 @@ public:
         minFreq_ = 1;
     }
 
+    // Returns a reference to the cached value for key, inserting make() with
+    // a use count of 1 first if it is missing (evicting if full). A hit counts
+    // as a use. Counts as a hit or a miss like get(). The reference stays
+    // valid until the entry is removed or evicted.
+    template <typename Factory>
+    Value& getOrPut(const Key& key, Factory make) {
+        auto it = index_.find(key);
+        if (it != index_.end()) {
+            ++stats_.hits;
+            touch(it->second);
+            return it->second.node->value;
+        }
+        ++stats_.misses;
+        Value value = make();
+        if (index_.size() == capacity_) evictOne();
+        auto& bucket = buckets_[1];
+        bucket.push_front(Node{key, std::move(value)});
+        index_.emplace(key, Entry{1, bucket.begin()});
+        minFreq_ = 1;
+        return bucket.front().value;
+    }
+
     // Use count of key (0 if absent). Does not count as a use.
     std::size_t frequency(const Key& key) const {
         auto it = index_.find(key);

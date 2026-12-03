@@ -407,6 +407,26 @@ static void testLFUEvictionCallback() {
     CHECK(c.stats().evictions == 3);
 }
 
+static void testLFUGetOrPut() {
+    lru::LFUCache<std::string, int> c(2);
+    int calls = 0;
+    auto make = [&] { ++calls; return 7; };
+    CHECK(c.getOrPut("a", make) == 7);       // miss: computed once
+    CHECK(c.getOrPut("a", make) == 7);       // hit: not recomputed
+    CHECK(calls == 1);
+    CHECK(c.frequency("a") == 2);
+    CHECK(c.stats().hits == 1 && c.stats().misses == 1);
+
+    c.getOrPut("a", make) += 1;              // reference writes through
+    CHECK(c.peek("a").value_or(0) == 8);
+
+    c.put("b", 1);
+    c.getOrPut("c", [] { return 3; });       // full: evicts b (freq 1)
+    CHECK(!c.contains("b") && c.contains("a") && c.contains("c"));
+    CHECK(c.frequency("c") == 1);
+    CHECK(c.stats().evictions == 1);
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -426,6 +446,7 @@ int main() {
     testLFUCache();
     testLFUPeekAndResize();
     testLFUEvictionCallback();
+    testLFUGetOrPut();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
