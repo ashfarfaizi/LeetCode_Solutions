@@ -26,8 +26,13 @@ public:
     // Like find() but throws std::out_of_range for unknown ids.
     Account& get(int id);
 
-    void deposit(int id, Cents amount) { get(id).deposit(amount); }
-    void withdraw(int id, Cents amount) { get(id).withdraw(amount); }
+    // `memo` labels the entry in the account's statement.
+    void deposit(int id, Cents amount, const std::string& memo = "deposit") {
+        get(id).deposit(amount, memo);
+    }
+    void withdraw(int id, Cents amount, const std::string& memo = "withdrawal") {
+        get(id).withdraw(amount, memo);
+    }
 
     // Moves money between two different accounts. Either both sides are
     // updated or (on any exception) neither is.

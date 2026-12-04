@@ -16,8 +16,8 @@ void printHelp() {
                  "  open-checking LIMIT NAME   checking account, overdraft up to LIMIT\n"
                  "  open-savings RATE NAME     savings account, RATE = annual % (e.g. 4.5)\n"
                  "  interest             pay one month of interest to savings accounts\n"
-                 "  deposit ID AMOUNT    add money (e.g. 12.50)\n"
-                 "  withdraw ID AMOUNT   take money out\n"
+                 "  deposit ID AMOUNT [MEMO]   add money (e.g. 12.50)\n"
+                 "  withdraw ID AMOUNT [MEMO]  take money out\n"
                  "  transfer FROM TO AMOUNT    move money between accounts\n"
                  "  close ID             close an account (balance must be 0.00)\n"
                  "  balance ID           show one account\n"
@@ -60,9 +60,13 @@ int main() {
             } else if (cmd == "deposit" || cmd == "withdraw") {
                 int id;
                 std::string amount;
-                if (!(in >> id >> amount)) throw std::invalid_argument("usage: " + cmd + " ID AMOUNT");
+                if (!(in >> id >> amount))
+                    throw std::invalid_argument("usage: " + cmd + " ID AMOUNT [MEMO]");
                 bank::Cents c = bank::parseMoney(amount);
-                if (cmd == "deposit") b.deposit(id, c); else b.withdraw(id, c);
+                std::string memo;
+                std::getline(in >> std::ws, memo);  // optional free-text label
+                if (memo.empty()) memo = cmd == "deposit" ? "deposit" : "withdrawal";
+                if (cmd == "deposit") b.deposit(id, c, memo); else b.withdraw(id, c, memo);
                 std::cout << "balance " << bank::formatMoney(b.get(id).balance()) << "\n";
             } else if (cmd == "transfer") {
                 int from, to;
