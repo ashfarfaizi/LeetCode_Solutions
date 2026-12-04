@@ -48,6 +48,9 @@ public:
     // Accounts (in id order) whose owner contains `query`, ignoring ASCII
     // case. An empty query matches every account.
     std::vector<const Account*> findByOwner(const std::string& query) const;
+    // Up to `n` accounts with the highest balances, largest first; ties are
+    // broken by id so the order is stable.
+    std::vector<const Account*> topByBalance(std::size_t n) const;
     // Sum of all balances.
     Cents totalDeposits() const;
 

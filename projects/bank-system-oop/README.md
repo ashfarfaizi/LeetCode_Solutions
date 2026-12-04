@@ -53,6 +53,15 @@ contains `TEXT` (case-insensitive), with a subtotal for just those accounts:
 total	69.75
 ```
 
+`top [N]` ranks the `N` accounts with the largest balances (3 by default);
+equal balances are listed in id order:
+
+```
+> top 2
+1.	3	Cy	900.00
+2.	1	Ada Lovelace	69.75
+```
+
 ## Account types
 
 | Kind | Opened with | Behaviour |
