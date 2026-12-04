@@ -121,6 +121,23 @@ public:
         return true;
     }
 
+    // Removes and returns the entry put() would evict next (least frequently
+    // used, least recent among ties), or nullopt if empty. Like
+    // LRUCache::popLeastRecent() this is a deliberate removal: it is not
+    // counted as an eviction and does not invoke the eviction callback.
+    std::optional<std::pair<Key, Value>> popLeastFrequent() {
+        if (index_.empty()) return std::nullopt;
+        auto b = buckets_.find(minFreq_);
+        Node victim = std::move(b->second.back());
+        b->second.pop_back();
+        index_.erase(victim.key);
+        if (b->second.empty()) {
+            buckets_.erase(b);
+            recomputeMinFreq();
+        }
+        return std::make_pair(std::move(victim.key), std::move(victim.value));
+    }
+
     void clear() {
         index_.clear();
         buckets_.clear();

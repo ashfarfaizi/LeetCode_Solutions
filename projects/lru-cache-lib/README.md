@@ -90,6 +90,9 @@ An eviction callback can be passed to the constructor or set later with
 caused by `put` or by a shrinking `resize`, never for `erase`/`clear`.
 `getOrPut(k, make)` returns a reference to the cached value, calling
 `make()` only on a miss; a hit counts as a use, like `get`.
+`popLeastFrequent()` removes and returns the `(key, value)` pair that would
+be evicted next, without counting an eviction or firing the callback, which
+is handy for draining a cache into a slower tier.
 
 ```cpp
 lru::LFUCache<int, int> c(2);

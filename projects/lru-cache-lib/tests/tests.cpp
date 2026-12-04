@@ -427,6 +427,35 @@ static void testLFUGetOrPut() {
     CHECK(c.stats().evictions == 1);
 }
 
+static void testLFUPopLeastFrequent() {
+    int callbacks = 0;
+    lru::LFUCache<int, std::string> c(3, [&](const int&, const std::string&) { ++callbacks; });
+    CHECK(!c.popLeastFrequent());            // empty
+    c.put(1, "one");
+    c.put(2, "two");
+    c.put(3, "three");
+    c.get(1);
+    c.get(1);                                // 1: freq 3
+    c.get(3);                                // 3: freq 2, 2: freq 1
+    auto p = c.popLeastFrequent();
+    CHECK(p && p->first == 2 && p->second == "two");
+    p = c.popLeastFrequent();                // min bucket emptied: next is 3
+    CHECK(p && p->first == 3 && p->second == "three");
+    CHECK(c.size() == 1 && c.contains(1));
+    c.put(4, "four");                        // new entries start at freq 1
+    c.put(5, "five");
+    p = c.popLeastFrequent();                // tie at freq 1: least recent goes
+    CHECK(p && p->first == 4);
+    CHECK(c.stats().evictions == 0 && callbacks == 0);
+    c.put(6, "six");                         // still consistent: evicts 5, not 1
+    c.put(7, "seven");
+    CHECK(c.contains(1) && !c.contains(5) && callbacks == 1);
+    c.popLeastFrequent();
+    c.popLeastFrequent();
+    c.popLeastFrequent();
+    CHECK(c.empty() && !c.popLeastFrequent());
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -447,6 +476,7 @@ int main() {
     testLFUPeekAndResize();
     testLFUEvictionCallback();
     testLFUGetOrPut();
+    testLFUPopLeastFrequent();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
