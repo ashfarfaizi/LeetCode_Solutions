@@ -426,6 +426,33 @@ static void testColumnSpace() {
     CHECK(z.columnSpace().rows() == 3 && z.columnSpace().cols() == 0);
 }
 
+static void testStructuralPredicates() {
+    Matrix u{{1, 2, 3}, {0, 4, 5}, {0, 0, 6}};
+    CHECK(u.isUpperTriangular() && !u.isLowerTriangular() && !u.isDiagonal());
+    CHECK(u.transpose().isLowerTriangular() && !u.transpose().isUpperTriangular());
+    CHECK(Matrix::identity(3).isDiagonal());
+    CHECK((Matrix{{2, 0}, {0, -3}}).isDiagonal());
+    CHECK((Matrix{{1, 1e-14}, {0, 1}}).isDiagonal());          // within tolerance
+    CHECK(!(Matrix{{1, 1e-14}, {0, 1}}).isDiagonal(1e-15));
+    CHECK(!Matrix(2, 3).isDiagonal());                          // non-square
+    CHECK((Matrix{{1, 2}, {0, 3}, {0, 0}}).isUpperTriangular()); // trapezoidal
+    CHECK(!(Matrix{{1, 2}, {0, 3}, {0, 1}}).isUpperTriangular());
+    CHECK((Matrix{{1, 0, 0}, {2, 3, 0}}).isLowerTriangular());
+
+    const double c = std::cos(0.3), s = std::sin(0.3);
+    CHECK((Matrix{{c, -s}, {s, c}}).isOrthogonal());            // rotation
+    CHECK((Matrix{{0, 1}, {1, 0}}).isOrthogonal());             // permutation
+    CHECK(!(Matrix{{2, 0}, {0, 2}}).isOrthogonal());            // scaled
+    CHECK(!Matrix(3, 2).isOrthogonal());
+
+    // Fits the existing factorisations.
+    Matrix a{{12, -51, 4}, {6, 167, -68}, {-4, 24, -41}};
+    mat::QR f = a.qr();
+    CHECK(f.Q.isOrthogonal() && f.R.isUpperTriangular());
+    Matrix spd{{4, 12, -16}, {12, 37, -43}, {-16, -43, 98}};
+    CHECK(spd.cholesky().isLowerTriangular());
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -448,6 +475,7 @@ int main() {
     testRref();
     testNullSpace();
     testColumnSpace();
+    testStructuralPredicates();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
