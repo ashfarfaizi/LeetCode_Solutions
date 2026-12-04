@@ -82,6 +82,15 @@ mat::Matrix L = S.cholesky();    // lower-triangular, S == L * L.transpose()
                                  // throws std::domain_error if not positive definite
 ```
 
+Structural checks, all tolerance-based (the triangular ones also accept
+rectangular, trapezoidal shapes):
+
+```cpp
+L.isLowerTriangular();           // true
+mat::Matrix::identity(3).isDiagonal();  // true
+A.qr().Q.isOrthogonal();         // Q^T Q == I
+```
+
 Householder QR for any matrix with at least as many rows as columns:
 
 ```cpp

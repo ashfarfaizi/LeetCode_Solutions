@@ -313,6 +313,30 @@ public:
         return true;
     }
 
+    // Structural predicates. A non-square matrix is never diagonal or
+    // orthogonal; the triangular checks accept rectangular (trapezoidal)
+    // shapes, e.g. the R factor of a tall QR. All use an absolute tolerance.
+    bool isUpperTriangular(double eps = 1e-12) const {
+        for (std::size_t i = 1; i < rows_; ++i)
+            for (std::size_t j = 0; j < std::min(i, cols_); ++j)
+                if (std::fabs((*this)(i, j)) > eps) return false;
+        return true;
+    }
+    bool isLowerTriangular(double eps = 1e-12) const {
+        for (std::size_t i = 0; i < rows_; ++i)
+            for (std::size_t j = i + 1; j < cols_; ++j)
+                if (std::fabs((*this)(i, j)) > eps) return false;
+        return true;
+    }
+    bool isDiagonal(double eps = 1e-12) const {
+        return isSquare() && isUpperTriangular(eps) && isLowerTriangular(eps);
+    }
+    // True if Q^T Q == I within eps, i.e. the columns are orthonormal.
+    bool isOrthogonal(double eps = 1e-9) const {
+        if (!isSquare()) return false;
+        return (transpose() * (*this)).approxEqual(identity(rows_), eps);
+    }
+
     // Cholesky factorisation A = L L^T for a symmetric positive-definite A.
     // Returns the lower-triangular L. About half the work of LU and needs no
     // pivoting. Throws std::invalid_argument if A is not symmetric and
