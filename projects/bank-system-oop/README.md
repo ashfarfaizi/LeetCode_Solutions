@@ -78,6 +78,22 @@ deposit                   +50.00       50.00
 transfer to 2             -20.00       30.00
 ```
 
+`deposit` and `withdraw` take an optional memo after the amount, which is
+shown on the statement instead of the default label:
+
+```
+> deposit 1 50
+balance 50.00
+> deposit 1 12.5 gift from Bo
+balance 62.50
+> withdraw 1 2 coffee
+balance 60.50
+> statement 1
+deposit                   +50.00       50.00
+gift from Bo              +12.50       62.50
+coffee                     -2.00       60.50
+```
+
 ## Closing accounts
 
 `close ID` removes an account, but only when its balance is exactly `0.00`;

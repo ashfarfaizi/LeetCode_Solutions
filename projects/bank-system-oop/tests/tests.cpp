@@ -154,6 +154,13 @@ static void testHistory() {
     CHECK(hs.size() == 2);
     CHECK(hs[0].memo == "transfer from 1" && hs[0].amount == 400);
     CHECK(hs[1].memo == "interest" && hs[1].amount == 4 && hs[1].balanceAfter == 404);
+
+    // Custom memos label statement entries.
+    b.deposit(a, 250, "salary");
+    b.withdraw(a, 100, "rent");
+    CHECK(ha.size() == 4);
+    CHECK(ha[2].memo == "salary" && ha[2].amount == 250 && ha[2].balanceAfter == 850);
+    CHECK(ha[3].memo == "rent" && ha[3].amount == -100 && ha[3].balanceAfter == 750);
 }
 
 static void testClose() {
