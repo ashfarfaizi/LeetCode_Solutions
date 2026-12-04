@@ -55,7 +55,14 @@ or 2 (usage / I/O error). `--minify` prints the document on one line and
 of each kind of value and the deepest nesting level; `--paths` prints one
 `PATH = VALUE` line per leaf, handy for grepping or diffing configs. Only one mode may be
 given. `--comments` accepts JSONC input such as editor config files; error
-positions still refer to the original text.
+positions still refer to the original text. `--max-depth=N` rejects (exit
+status 1) any document nested more than `N` arrays/objects deep, in every
+mode, which is a cheap guard when feeding untrusted input to other tools:
+
+```console
+$ echo '[[[1]]]' | ./build/jtok --max-depth=2 --check
+<stdin>:1:3: error: nesting deeper than 2 at line 1, column 3
+```
 
 ```console
 $ echo '{"a": [1, true]}' | ./build/jtok

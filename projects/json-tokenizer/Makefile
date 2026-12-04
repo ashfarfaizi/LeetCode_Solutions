@@ -36,6 +36,11 @@ cli-test: build/jtok
 	@./build/jtok --help | head -1 | grep -q -- '--paths'
 	@test "$$(printf '{"a":[1,{"b c":null}]}' | ./build/jtok --paths | tr '\n' '|')" = '.a[0] = 1|.a[1]["b c"] = null|'
 	@! printf '{"a":}' | ./build/jtok --paths 2>/dev/null
+	@printf '[[1]]' | ./build/jtok --max-depth=2 --check
+	@printf '[[[1]]]' | ./build/jtok --max-depth=2 --minify 2>&1 | grep -q '^<stdin>:1:3: error: nesting deeper than 2'
+	@! printf '[[[1]]]' | ./build/jtok --max-depth=2 --stats >/dev/null 2>&1
+	@printf '1' | ./build/jtok --max-depth=0 2>/dev/null; test $$? -eq 2
+	@./build/jtok --help | head -1 | grep -q -- '--max-depth'
 	@echo "cli tests passed"
 
 clean:
