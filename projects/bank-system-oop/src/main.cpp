@@ -24,6 +24,7 @@ void printHelp() {
                  "  statement ID         show an account's transaction history\n"
                  "  list                 show all accounts\n"
                  "  find TEXT            list accounts whose owner contains TEXT\n"
+                 "  top [N]              N largest balances (default 3)\n"
                  "  help | quit\n";
 }
 
@@ -103,6 +104,14 @@ int main() {
                               << bank::formatMoney(a->balance()) << "\n";
                 }
                 std::cout << "total\t" << bank::formatMoney(total) << "\n";
+            } else if (cmd == "top") {
+                int n = 3;
+                if (!(in >> std::ws).eof() && (!(in >> n) || n <= 0))
+                    throw std::invalid_argument("usage: top [N], N > 0");
+                int rank = 0;
+                for (const auto* a : b.topByBalance(static_cast<std::size_t>(n)))
+                    std::cout << ++rank << ".\t" << a->id() << "\t" << a->owner() << "\t"
+                              << bank::formatMoney(a->balance()) << "\n";
             } else {
                 std::cout << "unknown command '" << cmd << "' (try help)\n";
             }

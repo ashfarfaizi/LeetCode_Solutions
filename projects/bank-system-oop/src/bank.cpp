@@ -89,6 +89,18 @@ std::vector<const Account*> Bank::findByOwner(const std::string& query) const {
     return out;
 }
 
+std::vector<const Account*> Bank::topByBalance(std::size_t n) const {
+    std::vector<const Account*> all = accounts();  // already in id order
+    n = std::min(n, all.size());
+    std::partial_sort(all.begin(), all.begin() + n, all.end(),
+                      [](const Account* a, const Account* b) {
+                          if (a->balance() != b->balance()) return a->balance() > b->balance();
+                          return a->id() < b->id();
+                      });
+    all.resize(n);
+    return all;
+}
+
 Cents Bank::totalDeposits() const {
     Cents total = 0;
     for (const auto& [id, acct] : accounts_) total += acct->balance();

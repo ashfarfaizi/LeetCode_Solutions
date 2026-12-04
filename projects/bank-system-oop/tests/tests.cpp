@@ -195,6 +195,25 @@ static void testFindByOwner() {
     CHECK(b.findByOwner("").size() == 3);
 }
 
+static void testTopByBalance() {
+    bank::Bank b;
+    int a = b.open("Ada");
+    int c = b.openChecking("Bo", 5000);
+    int d = b.open("Cy");
+    int e = b.open("Di");
+    b.deposit(a, 300);
+    b.withdraw(c, 100);   // overdrawn ranks last
+    b.deposit(d, 900);
+    b.deposit(e, 300);    // ties Ada; lower id first
+    auto top = b.topByBalance(3);
+    CHECK(top.size() == 3);
+    CHECK(top.size() == 3 && top[0]->id() == d && top[1]->id() == a && top[2]->id() == e);
+    auto all = b.topByBalance(10);  // n larger than the bank
+    CHECK(all.size() == 4 && all.back()->id() == c);
+    CHECK(b.topByBalance(0).empty());
+    CHECK(bank::Bank().topByBalance(3).empty());
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -206,6 +225,7 @@ int main() {
     testHistory();
     testClose();
     testFindByOwner();
+    testTopByBalance();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
