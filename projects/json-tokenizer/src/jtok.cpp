@@ -1,6 +1,6 @@
 // jtok: print the tokens of a JSON document, or just check that it is valid.
 //
-//   jtok [--comments] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]
+//   jtok [--comments] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]
 //
 // Reads FILE, or standard input when it is omitted or "-".
 //
@@ -24,7 +24,7 @@ namespace {
 
 void usage(std::FILE* out) {
     std::fprintf(out,
-                 "usage: jtok [--comments] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]\n"
+                 "usage: jtok [--comments] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]\n"
                  "  Prints one token per line as LINE:COL TYPE VALUE.\n"
                  "  --check       only validate; print nothing on success\n"
                  "  --minify      print the document without insignificant whitespace\n"
@@ -32,6 +32,7 @@ void usage(std::FILE* out) {
                  "  --stats       print counts of each kind of value and the maximum depth\n"
                  "  --paths       print every leaf value as PATH = VALUE (jq-style paths)\n"
                  "  --comments    allow // and /* */ comments (JSONC); they are dropped\n"
+                 "  --max-depth=N reject documents nested more than N levels deep\n"
                  "  -h, --help\n");
 }
 
@@ -42,6 +43,7 @@ int main(int argc, char** argv) {
     Mode mode = Mode::Tokens;
     unsigned indent = 2;
     bool allow_comments = false;
+    std::size_t max_depth = 0;  // 0 = unlimited
     auto set_mode = [&](Mode m, const std::string& arg) {
         if (mode != Mode::Tokens && mode != m) {
             std::fprintf(stderr, "jtok: '%s' conflicts with an earlier mode option\n", arg.c_str());
@@ -72,6 +74,14 @@ int main(int argc, char** argv) {
             }
             indent = static_cast<unsigned>(std::stoul(n));
             if (!set_mode(Mode::Pretty, arg)) return 2;
+        } else if (arg.rfind("--max-depth=", 0) == 0) {
+            std::string n = arg.substr(12);
+            if (n.empty() || n.size() > 6 || n.find_first_not_of("0123456789") != std::string::npos ||
+                std::stoul(n) == 0) {
+                std::fprintf(stderr, "jtok: invalid depth '%s' (expected 1-999999)\n", n.c_str());
+                return 2;
+            }
+            max_depth = std::stoul(n);
         } else if (arg == "-h" || arg == "--help") {
             usage(stdout);
             return 0;
@@ -105,6 +115,9 @@ int main(int argc, char** argv) {
 
     try {
         if (allow_comments) text = jt::strip_comments(text);
+        // Enforce the depth limit up front so every mode rejects the same
+        // documents with the same error position.
+        if (max_depth) jt::validate(text, max_depth);
         if (mode == Mode::Minify) {
             std::printf("%s\n", jt::minify(text).c_str());
             return 0;
