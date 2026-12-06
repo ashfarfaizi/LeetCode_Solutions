@@ -30,7 +30,8 @@ double x = expr::evaluate("(3 + 4) * 2 ^ 2");  // 28
 The constants `pi` and `e` are built in, along with the one-argument
 functions `sqrt cbrt abs sign exp ln log10 sin cos tan floor ceil round
 trunc`, the inverse trig functions `asin acos atan` and the hyperbolic
-`sinh cosh tanh` (angles in radians), the two-argument `pow hypot atan2`, `log(x, base)` and
+`sinh cosh tanh` (angles in radians; `deg(x)` and `rad(x)` convert
+radians to degrees and back, so `sin(rad(30))` is `0.5`), the two-argument `pow hypot atan2`, `log(x, base)` and
 `gcd lcm` (integers only, sign ignored), and the variadic
 `min` / `max` / `sum` / `avg` / `median`, e.g. `max(1, hypot(3, 4), 2)`
 is `5`, `avg(1, 2, 6)` is `3` and `median(4, 1, 3, 2)` is `2.5` (the mean
