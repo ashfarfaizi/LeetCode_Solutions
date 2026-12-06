@@ -47,6 +47,7 @@ void printHelp(std::ostream& out) {
            "numbers:    42  3.5  .5  1e3  2.5E-4  0xFF  0b1010\n"
            "constants:  pi  e\n"
            "functions:  sqrt cbrt abs sign exp ln log10 sin cos tan asin acos atan sinh cosh tanh floor ceil round trunc not\n"
+           "            deg rad (radians <-> degrees)\n"
            "            pow hypot atan2 log gcd lcm (2 args), if(cond, a, b), clamp(x, lo, hi),\n"
            "            min max sum avg median (1+ args)\n"
            "statements: name = expr   assigns; separate several with ';'\n"

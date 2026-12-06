@@ -335,6 +335,12 @@ static void testTrigAndHyperbolic() {
     CHECK(near(evaluate("sin(asin(0.3))"), 0.3));
     CHECK(near(evaluate("acos(0.5) * 3 - pi"), 0));
     CHECK(near(evaluate("sinh(0)"), 0));
+    CHECK(near(evaluate("deg(pi)"), 180));
+    CHECK(near(evaluate("rad(180)"), 3.14159265358979323846));
+    CHECK(near(evaluate("sin(rad(30))"), 0.5));
+    CHECK(near(evaluate("deg(atan(1))"), 45));
+    CHECK(near(evaluate("deg(rad(-123.5))"), -123.5));
+    CHECK(throwsEvalError([] { evaluate("deg(1, 2)"); }));
     CHECK(near(evaluate("cosh(0)"), 1));
     CHECK(near(evaluate("cosh(2)^2 - sinh(2)^2"), 1));
     CHECK(near(evaluate("tanh(1) - sinh(1) / cosh(1)"), 0));

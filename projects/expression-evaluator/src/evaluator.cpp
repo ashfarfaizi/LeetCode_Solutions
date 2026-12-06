@@ -37,6 +37,8 @@ double apply(char op, double a, double b) {
     throw EvalError("unknown operator '" + operatorText(op) + "'");
 }
 
+constexpr double kPi = 3.14159265358979323846;
+
 double factorial(double x) {
     // 170! is the largest factorial that fits in a double.
     if (x < 0 || x != std::floor(x)) throw EvalError("factorial of non-integer or negative number");
@@ -115,7 +117,7 @@ double call(const std::string& name, const std::vector<double>& args) {
                                         "exp",   "sin",  "cos",   "tan",   "floor",
                                         "ceil",  "round", "trunc", "sign", "not",
                                         "asin",  "acos", "atan",  "sinh",  "cosh",
-                                        "tanh"};
+                                        "tanh",  "deg",  "rad"};
     if (std::find(std::begin(unary), std::end(unary), name) == std::end(unary))
         throw EvalError("unknown function '" + name + "'");
     expectArgs(name, args.size(), 1);
@@ -142,6 +144,10 @@ double call(const std::string& name, const std::vector<double>& args) {
         return name == "asin" ? std::asin(x) : std::acos(x);
     }
     if (name == "atan") return std::atan(x);
+    // Angle conversions, so degree-based input works with the radian trig
+    // functions: sin(rad(30)) is 0.5 and deg(atan(1)) is 45.
+    if (name == "deg") return x * (180.0 / kPi);
+    if (name == "rad") return x * (kPi / 180.0);
     if (name == "sinh" || name == "cosh") {
         double r = name == "sinh" ? std::sinh(x) : std::cosh(x);
         if (!std::isfinite(r)) throw EvalError(name + " overflow");
