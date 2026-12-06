@@ -32,8 +32,9 @@ functions `sqrt cbrt abs sign exp ln log10 sin cos tan floor ceil round
 trunc`, the inverse trig functions `asin acos atan` and the hyperbolic
 `sinh cosh tanh` (angles in radians), the two-argument `pow hypot atan2`, `log(x, base)` and
 `gcd lcm` (integers only, sign ignored), and the variadic
-`min` / `max` / `sum` / `avg`, e.g. `max(1, hypot(3, 4), 2)` is `5` and
-`avg(1, 2, 6)` is `3`. For conditionals
+`min` / `max` / `sum` / `avg` / `median`, e.g. `max(1, hypot(3, 4), 2)`
+is `5`, `avg(1, 2, 6)` is `3` and `median(4, 1, 3, 2)` is `2.5` (the mean
+of the two middle values when the count is even). For conditionals
 there is `not(x)` (`1` when `x` is zero, else `0`) and
 `if(cond, a, b)`, which yields `a` when `cond` is non-zero and `b`
 otherwise, e.g. `if(x < 0, -x, x)`; like `&&`, every argument is
