@@ -10,6 +10,7 @@ todo [-f FILE] list [--pending | --done] [-p LEVEL]  # show tasks, highest prior
 todo [-f FILE] done ID...    # mark tasks as done
 todo [-f FILE] done --all    # mark every pending task as done
 todo [-f FILE] undo ID...    # mark done tasks as pending again
+todo [-f FILE] undo --all    # mark every done task as pending again
 todo [-f FILE] rm ID...      # delete tasks
 todo [-f FILE] edit ID TEXT  # replace a task's text
 todo [-f FILE] append ID TEXT  # add TEXT to the end of a task
@@ -65,7 +66,8 @@ nothing is pending it prints `nothing to do` and exits `1`.
 `done`, `undo` and `rm` accept several ids. Every id is checked first: if
 any is unknown nothing is changed and the command exits `1`.
 `done --all` marks every pending task done in one go and prints how many
-it changed.
+it changed. `undo --all` is its inverse: it reopens every completed task
+(handy for resetting a recurring checklist) and prints how many it changed.
 
 `export --md` writes the list, in `list` order, as a Markdown task list
 (`- [ ]` / `- [x]`) that renders as a checklist on GitHub. High-priority

@@ -127,6 +127,17 @@ int TodoList::completeAll() {
     return n;
 }
 
+int TodoList::reopenAll() {
+    int n = 0;
+    for (Task& t : tasks_) {
+        if (t.done) {
+            t.done = false;
+            ++n;
+        }
+    }
+    return n;
+}
+
 int TodoList::clearDone() {
     auto before = tasks_.size();
     tasks_.erase(std::remove_if(tasks_.begin(), tasks_.end(),

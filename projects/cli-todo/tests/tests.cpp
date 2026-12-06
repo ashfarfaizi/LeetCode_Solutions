@@ -289,6 +289,20 @@ static void testCompleteAll() {
     CHECK(l.completeAll() == 0);  // nothing left to change
 }
 
+static void testReopenAll() {
+    todo::TodoList l;
+    CHECK(l.reopenAll() == 0);
+    l.add("a");
+    l.add("b");
+    l.add("c");
+    l.complete(1);
+    l.complete(3);
+    CHECK(l.reopenAll() == 2);
+    CHECK(l.stats().pending == 3 && l.stats().done == 0);
+    CHECK(l.nextPending() && l.nextPending()->id == 1);
+    CHECK(l.reopenAll() == 0);  // nothing left to change
+}
+
 int main() {
     testAddAndComplete();
     testSanitizesNewlines();
@@ -302,6 +316,7 @@ int main() {
     testLoadsV1Files();
     testClearDone();
     testCompleteAll();
+    testReopenAll();
     testReopen();
     testSearch();
     testSaveFileIsAtomic();

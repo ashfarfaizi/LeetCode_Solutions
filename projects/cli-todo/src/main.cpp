@@ -13,7 +13,7 @@ const char* const kUsage =
     "usage: todo [-f FILE] add [-p LEVEL] TEXT...\n"
     "       todo [-f FILE] list [--pending | --done] [-p LEVEL]\n"
     "       todo [-f FILE] done ID... | --all\n"
-    "       todo [-f FILE] undo ID...\n"
+    "       todo [-f FILE] undo ID... | --all\n"
     "       todo [-f FILE] rm ID...\n"
     "       todo [-f FILE] edit ID TEXT...\n"
     "       todo [-f FILE] append ID TEXT...\n"
@@ -149,6 +149,10 @@ int main(int argc, char** argv) {
             int n = list.completeAll();
             if (n > 0) list.saveFile(path);
             std::cout << "completed " << n << (n == 1 ? " task\n" : " tasks\n");
+        } else if (cmd == "undo" && i + 1 == args.size() && args[i] == "--all") {
+            int n = list.reopenAll();
+            if (n > 0) list.saveFile(path);
+            std::cout << "reopened " << n << (n == 1 ? " task\n" : " tasks\n");
         } else if (cmd == "done" || cmd == "undo" || cmd == "rm") {
             // Several ids may be given; all are validated before any change.
             if (i >= args.size()) return usage();
