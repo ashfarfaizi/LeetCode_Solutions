@@ -121,5 +121,14 @@ expect "undo --all reopens every done task" "[ ] 1  a
 expect "undo --all with nothing done" "reopened 0 tasks" "$("$BIN" -f "$D" undo --all)"
 "$BIN" -f "$D" undo --all 2 2>/dev/null; expect "undo --all with ids is usage error" 2 $?
 
+G="$DIR/findflags.txt"
+"$BIN" -f "$G" add pay rent >/dev/null
+"$BIN" -f "$G" add pay gas bill >/dev/null
+"$BIN" -f "$G" done 1
+expect "find --pending skips done tasks" "[ ] 2  pay gas bill" "$("$BIN" -f "$G" find --pending pay)"
+expect "find --done skips pending tasks" "[x] 1  pay rent" "$("$BIN" -f "$G" find --done PAY)"
+"$BIN" -f "$G" find --done gas >/dev/null; expect "find --done with no done match exits 1" 1 $?
+"$BIN" -f "$G" find --pending 2>/dev/null; expect "find flag without text is usage error" 2 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail

@@ -15,7 +15,7 @@ todo [-f FILE] rm ID...      # delete tasks
 todo [-f FILE] edit ID TEXT  # replace a task's text
 todo [-f FILE] append ID TEXT  # add TEXT to the end of a task
 todo [-f FILE] pri ID LEVEL  # change a task's priority
-todo [-f FILE] find TEXT     # list tasks containing TEXT (any case)
+todo [-f FILE] find [--pending | --done] TEXT  # tasks containing TEXT (any case)
 todo [-f FILE] next          # show the task to work on next
 todo [-f FILE] stats         # counts of done/pending tasks by priority
 todo [-f FILE] clear         # delete all completed tasks
@@ -25,7 +25,9 @@ todo help                    # print usage (also --help, -h)
 ```
 
 `find` prints matching tasks in the same order as `list` and exits with
-status `1` when nothing matches, so it can be used in scripts.
+status `1` when nothing matches, so it can be used in scripts. As with
+`list`, `--pending` or `--done` (given before the text) restricts the
+search to unfinished or finished tasks: `todo find --pending invoice`.
 
 `list --pending` shows only unfinished tasks and `list --done` only
 finished ones. `-p LEVEL` keeps only tasks of that priority and can be

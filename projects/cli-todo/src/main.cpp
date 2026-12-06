@@ -18,7 +18,7 @@ const char* const kUsage =
     "       todo [-f FILE] edit ID TEXT...\n"
     "       todo [-f FILE] append ID TEXT...\n"
     "       todo [-f FILE] pri ID LEVEL\n"
-    "       todo [-f FILE] find TEXT...\n"
+    "       todo [-f FILE] find [--pending | --done] TEXT...\n"
     "       todo [-f FILE] next\n"
     "       todo [-f FILE] stats\n"
     "       todo [-f FILE] clear\n"
@@ -111,11 +111,23 @@ int main(int argc, char** argv) {
                 std::cout << todo::format(t) << '\n';
             }
         } else if (cmd == "find") {
+            enum { All, Pending, Done } show = All;
+            if (i < args.size() && args[i] == "--pending") {
+                show = Pending;
+                ++i;
+            } else if (i < args.size() && args[i] == "--done") {
+                show = Done;
+                ++i;
+            }
             std::string needle = joinArgs(args, i);
             if (needle.empty()) return usage();
-            auto hits = list.search(needle);
-            for (const auto& t : hits) std::cout << todo::format(t) << '\n';
-            if (hits.empty()) return 1;
+            int shown = 0;
+            for (const auto& t : list.search(needle)) {
+                if ((show == Pending && t.done) || (show == Done && !t.done)) continue;
+                std::cout << todo::format(t) << '\n';
+                ++shown;
+            }
+            if (shown == 0) return 1;
         } else if (cmd == "export") {
             if (i + 1 != args.size()) return usage();
             if (args[i] == "--md") std::cout << todo::toMarkdown(list);
