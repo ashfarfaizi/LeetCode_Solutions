@@ -56,6 +56,9 @@ public:
     // Marks every pending task done and returns how many changed.
     int completeAll();
 
+    // Marks every completed task pending again and returns how many changed.
+    int reopenAll();
+
     // Deletes every completed task and returns how many were removed.
     int clearDone();
 

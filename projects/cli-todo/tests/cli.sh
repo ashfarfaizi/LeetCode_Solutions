@@ -113,5 +113,13 @@ expect "done --all marks everything done" "[x] 1  a
 expect "done --all with nothing pending" "completed 0 tasks" "$("$BIN" -f "$D" done --all)"
 "$BIN" -f "$D" done --all 1 2>/dev/null; expect "done --all with ids is usage error" 2 $?
 
+"$BIN" -f "$D" add c >/dev/null
+expect "undo --all reports how many changed" "reopened 2 tasks" "$("$BIN" -f "$D" undo --all)"
+expect "undo --all reopens every done task" "[ ] 1  a
+[ ] 2  b
+[ ] 3  c" "$("$BIN" -f "$D" list)"
+expect "undo --all with nothing done" "reopened 0 tasks" "$("$BIN" -f "$D" undo --all)"
+"$BIN" -f "$D" undo --all 2 2>/dev/null; expect "undo --all with ids is usage error" 2 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail
