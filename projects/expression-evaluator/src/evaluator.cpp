@@ -63,6 +63,15 @@ double call(const std::string& name, const std::vector<double>& args) {
         double total = std::accumulate(args.begin(), args.end(), 0.0);
         return name == "sum" ? total : total / static_cast<double>(args.size());
     }
+    if (name == "median") {
+        // Middle value of the sorted arguments; the mean of the two middle
+        // values when there is an even number of them.
+        if (args.empty()) throw EvalError("median() needs at least one argument");
+        std::vector<double> v = args;
+        std::sort(v.begin(), v.end());
+        const std::size_t mid = v.size() / 2;
+        return v.size() % 2 == 1 ? v[mid] : (v[mid - 1] + v[mid]) / 2.0;
+    }
     if (name == "pow" || name == "hypot" || name == "atan2") {
         expectArgs(name, args.size(), 2);
         if (name == "pow") return std::pow(args[0], args[1]);
