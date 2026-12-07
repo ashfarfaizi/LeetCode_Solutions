@@ -15,6 +15,8 @@
 // --include=GLOB / --exclude=GLOB filter the files -r finds by base name, and
 // --exclude-dir=GLOB stops -r descending into matching directories.
 // --color[=always|never|auto] highlights matched text (auto: only on a tty).
+// --label=NAME is the name shown for standard input instead of
+// "(standard input)".
 // Exit status: 0 if any line matched, 1 if none did, 2 on usage or I/O error.
 
 #include "grep.hpp"
@@ -57,6 +59,7 @@ void help() {
                  "  --exclude=GLOB  with -r, skip files whose name matches GLOB\n"
                  "  --exclude-dir=GLOB  with -r, skip directories whose name matches GLOB\n"
                  "  --color[=WHEN]  highlight matches; WHEN is always, never or auto (default)\n"
+                 "  --label=NAME    show NAME instead of (standard input)\n"
                  "\nExit status: 0 if a line was selected, 1 if none, 2 on error.\n";
 }
 
@@ -165,6 +168,7 @@ int main(int argc, char** argv) {
     enum class Names { Auto, Always, Never } names = Names::Auto;
     std::vector<std::string> patterns;  // from -e and -f
     bool patternOption = false;         // -e or -f given: no positional pattern
+    std::string stdinName = "(standard input)";  // --label
     int i = 1;
     for (; i < argc; ++i) {
         std::string arg = argv[i];
@@ -207,6 +211,10 @@ int main(int argc, char** argv) {
                 usage();
                 return 2;
             }
+            continue;
+        }
+        if (arg.rfind("--label=", 0) == 0) {
+            stdinName = arg.substr(8);  // may be empty, like grep
             continue;
         }
         if (arg.size() > 2 && arg[0] == '-' && arg[1] == '-') {
@@ -314,7 +322,7 @@ int main(int argc, char** argv) {
                                           : names == Names::Always;
     bool anyMatch = false, hadError = false;
     for (const std::string& name : files) {
-        std::string label = showNames ? (name == "-" ? "(standard input)" : name) : "";
+        std::string label = showNames ? (name == "-" ? stdinName : name) : "";
         std::ifstream file;
         if (name != "-") {
             std::error_code ec;
@@ -341,7 +349,7 @@ int main(int argc, char** argv) {
             // -l succeeds when some file matched, -L when some file did not.
             bool found = mgrep::anyMatch(in, matcher);
             if (found == (list == ListMode::WithMatch)) {
-                std::cout << (name == "-" ? "(standard input)" : name) << '\n';
+                std::cout << (name == "-" ? stdinName : name) << '\n';
                 anyMatch = true;
             }
             continue;
