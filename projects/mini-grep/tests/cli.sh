@@ -80,6 +80,9 @@ out=$("$MGREP" --color=always ph "$tmp/a.txt"); check "--color=always" "al${esc}
 out=$("$MGREP" --colour=never ph "$tmp/a.txt"); check "--colour=never" "alpha" "$out"
 out=$("$MGREP" --color ph "$tmp/a.txt"); check "--color auto off when piped" "alpha" "$out"
 "$MGREP" --color=sometimes ph "$tmp/a.txt" 2> /dev/null; check "--color bad value" "2" "$?"
+out=$(printf 'alpha\n' | "$MGREP" -H --label=log.txt alpha); check "--label prefix" "log.txt:alpha" "$out"
+out=$(printf 'alpha\n' | "$MGREP" -l --label=log.txt alpha - "$tmp/a.txt" | tr '\n' '|'); check "--label with -l" "log.txt|$tmp/a.txt|" "$out"
+out=$(printf 'alpha\n' | "$MGREP" -c alpha - "$tmp/a.txt" | head -n 1); check "default stdin name" "(standard input):1" "$out"
 out=$("$MGREP" -- --help "$tmp/a.txt"); check "-- then --help is a pattern" "1" "$?"
 
 echo "$pass/$((pass + fail)) cli checks passed"

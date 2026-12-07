@@ -67,6 +67,11 @@ the results: `mgrep -rn --exclude-dir=.git --exclude-dir=build TODO .`.
 output is a terminal, so piping into another tool stays plain text. Context
 lines and `-v` output are never highlighted.
 
+`--label=NAME` sets the name used for standard input (in `name:` prefixes
+and in `-l`/`-L` output) instead of `(standard input)`, which helps when
+piping decompressed or generated text: `zcat app.log.gz | mgrep -H
+--label=app.log.gz panic`.
+
 Short options can be combined and `--` ends option parsing, so
 `mgrep -- --help notes.md` searches for the text `--help`. `mgrep --help`
 prints a summary of every option to standard output and exits `0`; any other
