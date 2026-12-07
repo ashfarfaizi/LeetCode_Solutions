@@ -28,6 +28,7 @@ Other operations:
 | `contains(k)`   | membership test, does not change recency            |
 | `peekPtr(k)`    | pointer to the stored value or `nullptr`, no copy   |
 | `erase(k)`      | removes `k`, returns whether it was present         |
+| `eraseIf(pred)` | removes entries where `pred(k, v)` holds, returns the count |
 | `popLeastRecent()` | removes and returns the LRU `(key, value)` pair  |
 | `clear()`       | removes everything                                  |
 | `resize(n)`     | changes capacity; shrinking evicts LRU entries      |
@@ -48,7 +49,7 @@ lru::LRUCache<std::string, Page> pages(64, [](const std::string& key, const Page
 ```
 
 The callback runs after the entry has been removed and is not called for
-`erase()`, `popLeastRecent()` or `clear()`.
+`erase()`, `eraseIf()`, `popLeastRecent()` or `clear()`.
 
 For use from several threads, `lru::ConcurrentLRUCache` (in
 `concurrent_lru_cache.hpp`) guards a cache with a single mutex. It offers
