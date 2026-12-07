@@ -4,7 +4,7 @@
 dependencies beyond the standard library.
 
 ```
-mgrep [-bicnovwxlLqrsHh] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
+mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
       {PATTERN | -e PATTERN... | -f FILE...} [FILE...]
 ```
 
@@ -31,6 +31,7 @@ leaves it off even for several; whichever comes last wins.
 | `-C N` | same as `-A N -B N`        |
 | `-l`   | list files that match      |
 | `-L`   | list files that don't      |
+| `-Z`   | NUL after `-l`/`-L` names  |
 | `-q`   | quiet: exit status only    |
 | `-s`   | no "cannot open" messages  |
 | `-r`   | search directories too     |
@@ -152,6 +153,11 @@ the last match is still printed. Context is ignored with `-c` and `-o`.
 `-L` prints the files where none was. For example `mgrep -L '#pragma once'
 src/*.hpp` finds headers missing a guard. With `-l` or `-L` the exit status
 is `0` when at least one name was printed.
+
+`-Z` (or `--null`) ends each name printed by `-l` or `-L` with a NUL byte
+instead of a newline, so file names containing spaces or newlines survive a
+pipe into `xargs -0`: `mgrep -rlZ TODO src | xargs -0 wc -l`. It has no
+effect on ordinary line output.
 
 ## Layout
 

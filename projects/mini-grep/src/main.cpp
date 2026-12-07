@@ -1,6 +1,6 @@
 // mgrep: print lines that contain a pattern.
 //
-//   mgrep [-bicnovwxlLqrsHh] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
+//   mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
 //         {PATTERN | -e PATTERN... | -f FILE...} [FILE...]
 //
 // With no FILE (or FILE "-") standard input is read. When more than one file
@@ -15,6 +15,8 @@
 // --include=GLOB / --exclude=GLOB filter the files -r finds by base name, and
 // --exclude-dir=GLOB stops -r descending into matching directories.
 // --color[=always|never|auto] highlights matched text (auto: only on a tty).
+// -Z / --null ends each file name printed by -l / -L with a NUL byte
+// instead of a newline, for xargs -0.
 // --label=NAME is the name shown for standard input instead of
 // "(standard input)".
 // Exit status: 0 if any line matched, 1 if none did, 2 on usage or I/O error.
@@ -36,7 +38,7 @@ namespace {
 enum class ListMode { None, WithMatch, WithoutMatch };
 
 constexpr const char* kUsage =
-    "usage: mgrep [-bicnovwxlLqrsHh] [-m NUM] [-A NUM] [-B NUM] [-C NUM]\n"
+    "usage: mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]\n"
     "             {PATTERN | -e PATTERN... | -f FILE...} [FILE...]\n";
 
 void usage() { std::cerr << kUsage; }
@@ -52,6 +54,7 @@ void help() {
                  "  -c      print match counts             -o      print only the matched text\n"
                  "  -m NUM  stop after NUM matches         -A/-B/-C NUM  context after/before/both\n"
                  "  -l / -L list files with / without a match\n"
+                 "  -Z, --null  end -l / -L file names with NUL, not newline\n"
                  "  -H / -h always / never prefix file names\n"
                  "  -r      search directories recursively -q      quiet, exit status only\n"
                  "  -s      hide file error messages       --help  show this help\n"
@@ -169,6 +172,7 @@ int main(int argc, char** argv) {
     std::vector<std::string> patterns;  // from -e and -f
     bool patternOption = false;         // -e or -f given: no positional pattern
     std::string stdinName = "(standard input)";  // --label
+    char nameEnd = '\n';                         // -Z / --null: '\0'
     int i = 1;
     for (; i < argc; ++i) {
         std::string arg = argv[i];
@@ -213,6 +217,10 @@ int main(int argc, char** argv) {
             }
             continue;
         }
+        if (arg == "--null") {
+            nameEnd = '\0';
+            continue;
+        }
         if (arg.rfind("--label=", 0) == 0) {
             stdinName = arg.substr(8);  // may be empty, like grep
             continue;
@@ -240,6 +248,7 @@ int main(int argc, char** argv) {
                 case 'r': recursive = true; break;
                 case 'H': names = Names::Always; break;
                 case 'h': names = Names::Never; break;
+                case 'Z': nameEnd = '\0'; break;
                 case 'e':
                 case 'f': {
                     // Like -m, the value is the rest of the argument or the next one.
@@ -349,7 +358,7 @@ int main(int argc, char** argv) {
             // -l succeeds when some file matched, -L when some file did not.
             bool found = mgrep::anyMatch(in, matcher);
             if (found == (list == ListMode::WithMatch)) {
-                std::cout << (name == "-" ? stdinName : name) << '\n';
+                std::cout << (name == "-" ? stdinName : name) << nameEnd;
                 anyMatch = true;
             }
             continue;
