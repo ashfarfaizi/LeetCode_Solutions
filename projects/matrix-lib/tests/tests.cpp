@@ -169,6 +169,25 @@ static void testReshape() {
     CHECK(Matrix().reshape(0, 5).rows() == 0);
 }
 
+static void testCofactorsAndAdjugate() {
+    Matrix a{{1, 2, 3}, {0, 4, 5}, {1, 0, 6}};
+    CHECK(std::fabs(a.minor(0, 0) - 24) < 1e-9);
+    CHECK(std::fabs(a.minor(1, 2) - (-2)) < 1e-9);
+    CHECK(a.cofactorMatrix().approxEqual(Matrix{{24, 5, -4}, {-12, 3, 2}, {-2, -5, 4}}));
+    Matrix adj = a.adjugate();
+    CHECK(adj.approxEqual(Matrix{{24, -12, -2}, {5, 3, -5}, {-4, 2, 4}}));
+    CHECK((a * adj).approxEqual(Matrix::identity(3) * a.determinant()));
+    CHECK(adj.approxEqual(a.inverse() * a.determinant()));
+
+    // Defined for singular matrices, where inverse() throws.
+    Matrix s{{1, 2}, {2, 4}};
+    CHECK(s.adjugate() == (Matrix{{4, -2}, {-2, 1}}));
+    CHECK((s * s.adjugate()).approxEqual(Matrix(2, 2)));
+    CHECK((Matrix{{7}}).adjugate() == (Matrix{{1}}));
+    CHECK_THROWS(Matrix(2, 3).adjugate(), std::invalid_argument);
+    CHECK_THROWS(a.minor(3, 0), std::out_of_range);
+}
+
 static void testSlicing() {
     Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
     CHECK(m.row(1) == (Matrix{{4, 5, 6}}));
@@ -474,6 +493,7 @@ int main() {
     testSolveAndPrint();
     testSlicing();
     testReshape();
+    testCofactorsAndAdjugate();
     testStacking();
     testElementwiseAndKronecker();
     testRank();

@@ -33,6 +33,9 @@ a.nullSpace();                   // columns span {x : A x = 0}; cols() - rank() 
 a.columnSpace();                 // A's pivot columns: a basis of the range, rank() of them
 a.frobeniusNorm();               // sqrt(30); also norm1() (max col sum) and normInf() (max row sum)
 a.inverse();                     // Gauss-Jordan; throws std::domain_error if singular
+a.minor(0, 1);                   // 3: det of a with row 0 and column 1 removed
+a.cofactorMatrix();              // [[4, -3], [-2, 1]]
+a.adjugate();                    // [[4, -2], [-3, 1]]; a * adj(a) == det(a) * I, even if singular
 a.conditionNumber1();            // ||A||_1 * ||A^-1||_1 = 21; large means ill-conditioned
 
 // Solve A x = b (b may have several columns). Prefer this over inverse() * b.
