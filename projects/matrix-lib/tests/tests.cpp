@@ -159,6 +159,16 @@ static void testSolveAndPrint() {
     CHECK(os.str() == "[1, 2.5]\n[-3, 0]\n");
 }
 
+static void testReshape() {
+    Matrix m{{1, 2, 3}, {4, 5, 6}};
+    CHECK(m.reshape(3, 2) == (Matrix{{1, 2}, {3, 4}, {5, 6}}));
+    CHECK(m.reshape(1, 6) == (Matrix{{1, 2, 3, 4, 5, 6}}));
+    CHECK(m.reshape(6, 1).transpose() == m.reshape(1, 6));
+    CHECK(m.reshape(3, 2).reshape(2, 3) == m);
+    CHECK_THROWS(m.reshape(4, 2), std::invalid_argument);
+    CHECK(Matrix().reshape(0, 5).rows() == 0);
+}
+
 static void testSlicing() {
     Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
     CHECK(m.row(1) == (Matrix{{4, 5, 6}}));
@@ -463,6 +473,7 @@ int main() {
     testInverse();
     testSolveAndPrint();
     testSlicing();
+    testReshape();
     testStacking();
     testElementwiseAndKronecker();
     testRank();
