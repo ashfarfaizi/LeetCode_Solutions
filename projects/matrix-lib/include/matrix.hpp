@@ -485,6 +485,31 @@ public:
         return out;
     }
 
+    // Reductions. sum() adds every element; rowSums() is a rows() x 1 column
+    // of per-row totals and colSums() a 1 x cols() row of per-column totals;
+    // mean() divides sum() by the element count (throws on an empty matrix).
+    double sum() const {
+        double s = 0.0;
+        for (double x : data_) s += x;
+        return s;
+    }
+    Matrix rowSums() const {
+        Matrix out(rows_, 1);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c) out(r, 0) += (*this)(r, c);
+        return out;
+    }
+    Matrix colSums() const {
+        Matrix out(1, cols_);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c) out(0, c) += (*this)(r, c);
+        return out;
+    }
+    double mean() const {
+        if (data_.empty()) throw std::domain_error("mean of an empty matrix");
+        return sum() / static_cast<double>(data_.size());
+    }
+
     // Same elements read in row-major order, laid out as rows x cols.
     // Throws std::invalid_argument unless rows * cols == this->rows() * this->cols().
     Matrix reshape(std::size_t rows, std::size_t cols) const {

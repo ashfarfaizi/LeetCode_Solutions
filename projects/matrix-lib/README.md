@@ -51,6 +51,9 @@ mat::Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
 m.row(1);                        // [4, 5, 6]
 m.col(2);                        // 3x1 column [3; 6; 9]
 m.submatrix(1, 1, 2, 2);         // [[5, 6], [8, 9]]; throws std::out_of_range if it doesn't fit
+m.sum();                         // 45; m.mean() is 5
+m.rowSums();                     // 3x1 [6; 15; 24]
+m.colSums();                     // 1x3 [12, 15, 18]
 m.reshape(1, 9);                 // [1, 2, ..., 9]: same row-major order, new shape
 ```
 

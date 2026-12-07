@@ -188,6 +188,20 @@ static void testCofactorsAndAdjugate() {
     CHECK_THROWS(a.minor(3, 0), std::out_of_range);
 }
 
+static void testReductions() {
+    Matrix m{{1, 2, 3}, {4, 5, 6}};
+    CHECK(m.sum() == 21);
+    CHECK(m.rowSums() == (Matrix{{6}, {15}}));
+    CHECK(m.colSums() == (Matrix{{5, 7, 9}}));
+    CHECK(m.mean() == 3.5);
+    CHECK(m.rowSums().sum() == m.colSums().sum());
+    // rowSums is A * ones, colSums is ones^T * A.
+    CHECK(m.rowSums() == m * Matrix(3, 1, 1.0));
+    CHECK(m.colSums() == Matrix(1, 2, 1.0) * m);
+    CHECK(Matrix().sum() == 0);
+    CHECK_THROWS(Matrix().mean(), std::domain_error);
+}
+
 static void testSlicing() {
     Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
     CHECK(m.row(1) == (Matrix{{4, 5, 6}}));
@@ -494,6 +508,7 @@ int main() {
     testSlicing();
     testReshape();
     testCofactorsAndAdjugate();
+    testReductions();
     testStacking();
     testElementwiseAndKronecker();
     testRank();
