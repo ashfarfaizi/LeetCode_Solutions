@@ -248,6 +248,22 @@ static void testPutIfAbsent() {
     CHECK(c.stats().hits == 0 && c.stats().misses == 0);
 }
 
+static void testEraseIf() {
+    int evicted = 0;
+    lru::LRUCache<int, int> c(5, [&](const int&, const int&) { ++evicted; });
+    for (int i = 1; i <= 5; ++i) c.put(i, i * 10);
+    c.get(2);  // order is now 2, 5, 4, 3, 1
+    CHECK(c.eraseIf([](const int& k, const int&) { return k % 2 == 1; }) == 3);
+    CHECK((c.keys() == std::vector<int>{2, 4}));
+    CHECK(c.size() == 2 && !c.contains(1) && !c.contains(5));
+    CHECK(c.eraseIf([](const int&, const int& v) { return v > 100; }) == 0);
+    CHECK(evicted == 0 && c.stats().evictions == 0);
+    c.put(7, 70);  // index stays consistent
+    CHECK(c.get(7) == 70 && c.get(4) == 40);
+    CHECK(c.eraseIf([](const int&, const int&) { return true; }) == 3);
+    CHECK(c.empty());
+}
+
 static void testGetOrPut() {
     lru::LRUCache<int, int> c(2);
     int calls = 0;
@@ -484,6 +500,7 @@ int main() {
     testPopLeastRecent();
     testGetOrPut();
     testPutIfAbsent();
+    testEraseIf();
     testConcurrentCache();
     testConcurrentForwarding();
     testTTLCache();

@@ -126,6 +126,24 @@ public:
         return true;
     }
 
+    // Removes every entry for which pred(key, value) is true and returns how
+    // many were removed. Like erase(), this is not counted as an eviction and
+    // does not invoke the eviction callback. Recency of the rest is unchanged.
+    template <typename Pred>
+    std::size_t eraseIf(Pred pred) {
+        std::size_t removed = 0;
+        for (auto it = items_.begin(); it != items_.end();) {
+            if (pred(static_cast<const Key&>(it->first), static_cast<const Value&>(it->second))) {
+                index_.erase(it->first);
+                it = items_.erase(it);
+                ++removed;
+            } else {
+                ++it;
+            }
+        }
+        return removed;
+    }
+
     // Changes the capacity. Shrinking below size() evicts least recently used
     // entries (counted in stats and passed to the eviction callback).
     void resize(std::size_t newCapacity) {
