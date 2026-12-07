@@ -337,6 +337,18 @@ public:
         return (transpose() * (*this)).approxEqual(identity(rows_), eps);
     }
 
+    // True if the matrix is symmetric and x^T A x > 0 for every non-zero x,
+    // tested by attempting a Cholesky factorisation (no eigenvalues needed).
+    bool isPositiveDefinite(double eps = 1e-12) const {
+        if (!isSymmetric(eps)) return false;
+        try {
+            (void)cholesky(eps);
+            return true;
+        } catch (const std::domain_error&) {
+            return false;
+        }
+    }
+
     // Cholesky factorisation A = L L^T for a symmetric positive-definite A.
     // Returns the lower-triangular L. About half the work of LU and needs no
     // pivoting. Throws std::invalid_argument if A is not symmetric and

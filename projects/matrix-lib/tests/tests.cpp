@@ -202,6 +202,19 @@ static void testReductions() {
     CHECK_THROWS(Matrix().mean(), std::domain_error);
 }
 
+static void testPositiveDefinite() {
+    CHECK((Matrix{{4, 12, -16}, {12, 37, -43}, {-16, -43, 98}}).isPositiveDefinite());
+    CHECK((Matrix{{2, -1, 0}, {-1, 2, -1}, {0, -1, 2}}).isPositiveDefinite());
+    CHECK(Matrix::identity(4).isPositiveDefinite());
+    CHECK(!(Matrix{{1, 2}, {2, 1}}).isPositiveDefinite());   // eigenvalues 3 and -1
+    CHECK(!(Matrix{{1, 1}, {1, 1}}).isPositiveDefinite());   // only semi-definite
+    CHECK(!(Matrix{{2, 1}, {0, 2}}).isPositiveDefinite());   // not symmetric
+    CHECK(!Matrix(2, 3).isPositiveDefinite());
+    // B^T B is positive definite whenever B has full column rank.
+    Matrix b{{1, 2}, {3, 4}, {5, 7}};
+    CHECK((b.transpose() * b).isPositiveDefinite());
+}
+
 static void testSlicing() {
     Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
     CHECK(m.row(1) == (Matrix{{4, 5, 6}}));
@@ -509,6 +522,7 @@ int main() {
     testReshape();
     testCofactorsAndAdjugate();
     testReductions();
+    testPositiveDefinite();
     testStacking();
     testElementwiseAndKronecker();
     testRank();
