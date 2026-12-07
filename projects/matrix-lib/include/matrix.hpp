@@ -495,6 +495,38 @@ public:
         return out;
     }
 
+    // Determinant of the (n-1) x (n-1) matrix left after deleting row r and
+    // column c. Square matrices only; throws std::out_of_range on a bad index.
+    double minor(std::size_t r, std::size_t c) const {
+        if (!isSquare()) throw std::invalid_argument("minor requires a square matrix");
+        check(r, c);
+        if (rows_ == 1) return 1.0;  // determinant of the empty matrix
+        Matrix sub(rows_ - 1, cols_ - 1);
+        for (std::size_t i = 0, si = 0; i < rows_; ++i) {
+            if (i == r) continue;
+            for (std::size_t j = 0, sj = 0; j < cols_; ++j) {
+                if (j == c) continue;
+                sub(si, sj++) = (*this)(i, j);
+            }
+            ++si;
+        }
+        return sub.determinant();
+    }
+
+    // Matrix of cofactors C(i, j) = (-1)^(i+j) * minor(i, j).
+    Matrix cofactorMatrix() const {
+        if (!isSquare()) throw std::invalid_argument("cofactorMatrix requires a square matrix");
+        Matrix out(rows_, cols_);
+        for (std::size_t i = 0; i < rows_; ++i)
+            for (std::size_t j = 0; j < cols_; ++j)
+                out(i, j) = ((i + j) % 2 ? -1.0 : 1.0) * minor(i, j);
+        return out;
+    }
+
+    // Classical adjoint: the transposed cofactor matrix, so A * adj(A) =
+    // det(A) * I. Unlike inverse() it is defined for singular matrices too.
+    Matrix adjugate() const { return cofactorMatrix().transpose(); }
+
     void swapRows(std::size_t a, std::size_t b) {
         check(a, 0);
         check(b, 0);
