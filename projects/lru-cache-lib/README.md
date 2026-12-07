@@ -23,6 +23,7 @@ Other operations:
 | call            | effect                                              |
 |-----------------|-----------------------------------------------------|
 | `getOrPut(k, f)` | value for `k`, inserting `f()` first if missing  |
+| `putIfAbsent(k, v)` | inserts only if `k` is missing; returns whether it did, never touches an existing entry |
 | `peek(k)`       | like `get` but does not change recency              |
 | `contains(k)`   | membership test, does not change recency            |
 | `peekPtr(k)`    | pointer to the stored value or `nullptr`, no copy   |

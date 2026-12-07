@@ -234,6 +234,20 @@ static void testPopLeastRecent() {
     CHECK(c.get(1) == std::string("one"));
 }
 
+static void testPutIfAbsent() {
+    int evicted = 0;
+    lru::LRUCache<int, std::string> c(2, [&](const int&, const std::string&) { ++evicted; });
+    CHECK(c.putIfAbsent(1, "one"));
+    CHECK(c.putIfAbsent(2, "two"));
+    CHECK(!c.putIfAbsent(1, "uno"));           // existing value is kept
+    CHECK(c.peek(1) == std::string("one"));
+    CHECK((c.keys() == std::vector<int>{2, 1}));  // and so is its recency
+    CHECK(c.putIfAbsent(3, "three"));          // evicts 1, the least recent
+    CHECK(!c.contains(1) && evicted == 1);
+    CHECK((c.keys() == std::vector<int>{3, 2}));
+    CHECK(c.stats().hits == 0 && c.stats().misses == 0);
+}
+
 static void testGetOrPut() {
     lru::LRUCache<int, int> c(2);
     int calls = 0;
@@ -469,6 +483,7 @@ int main() {
     testKeysAndForEach();
     testPopLeastRecent();
     testGetOrPut();
+    testPutIfAbsent();
     testConcurrentCache();
     testConcurrentForwarding();
     testTTLCache();

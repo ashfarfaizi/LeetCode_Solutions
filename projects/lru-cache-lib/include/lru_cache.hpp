@@ -70,6 +70,17 @@ public:
         index_[key] = items_.begin();
     }
 
+    // Inserts key only if it is not cached yet (evicting the least recently
+    // used entry when full) and returns true. An existing entry keeps its
+    // value and its recency, and false is returned. Not counted in stats.
+    bool putIfAbsent(const Key& key, Value value) {
+        if (index_.count(key)) return false;
+        if (items_.size() == capacity_) evictLeastRecent();
+        items_.emplace_front(key, std::move(value));
+        index_[key] = items_.begin();
+        return true;
+    }
+
     // Returns a reference to the cached value for key, inserting make() first
     // if it is missing. Counts as a hit or a miss like get(). The reference is
     // valid until the entry is removed or evicted.
