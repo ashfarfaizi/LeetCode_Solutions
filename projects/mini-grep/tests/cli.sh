@@ -71,7 +71,7 @@ err=$("$MGREP" -r --exclude-dir= alpha "$tmp/d" 2>&1 > /dev/null); check "--excl
 check "--exclude-dir= message" "mgrep: --exclude-dir needs a pattern" "$(echo "$err" | head -n 1)"
 
 out=$("$MGREP" --help 2> /dev/null | head -n 1); check "--help exit" "0" "$?"
-check "--help on stdout" "usage: mgrep [-bicnovwxlLqrsHh] [-m NUM] [-A NUM] [-B NUM] [-C NUM]" "$out"
+check "--help on stdout" "usage: mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]" "$out"
 err=$("$MGREP" --frobnicate x "$tmp/a.txt" 2>&1 > /dev/null); check "unknown long option exit" "2" "$?"
 check "unknown long option message" "mgrep: unknown option --frobnicate" "$(echo "$err" | head -n 1)"
 
@@ -83,6 +83,10 @@ out=$("$MGREP" --color ph "$tmp/a.txt"); check "--color auto off when piped" "al
 out=$(printf 'alpha\n' | "$MGREP" -H --label=log.txt alpha); check "--label prefix" "log.txt:alpha" "$out"
 out=$(printf 'alpha\n' | "$MGREP" -l --label=log.txt alpha - "$tmp/a.txt" | tr '\n' '|'); check "--label with -l" "log.txt|$tmp/a.txt|" "$out"
 out=$(printf 'alpha\n' | "$MGREP" -c alpha - "$tmp/a.txt" | head -n 1); check "default stdin name" "(standard input):1" "$out"
+printf 'alpha\n' > "$tmp/b c.txt"
+out=$("$MGREP" -lZ alpha "$tmp/a.txt" "$tmp/b c.txt" | od -An -c | tr -s ' \n' ' '); check "-lZ NUL-terminates names" "$(printf '%s\0%s\0' "$tmp/a.txt" "$tmp/b c.txt" | od -An -c | tr -s ' \n' ' ')" "$out"
+out=$("$MGREP" -L --null gamma "$tmp/a.txt" | tr '\0' '|'); check "-L --null" "$tmp/a.txt|" "$out"
+out=$("$MGREP" -Z alpha "$tmp/a.txt"); check "-Z without -l leaves lines alone" "alpha" "$out"
 out=$("$MGREP" -- --help "$tmp/a.txt"); check "-- then --help is a pattern" "1" "$?"
 
 echo "$pass/$((pass + fail)) cli checks passed"
