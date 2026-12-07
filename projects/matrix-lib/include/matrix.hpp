@@ -485,6 +485,16 @@ public:
         return out;
     }
 
+    // Same elements read in row-major order, laid out as rows x cols.
+    // Throws std::invalid_argument unless rows * cols == this->rows() * this->cols().
+    Matrix reshape(std::size_t rows, std::size_t cols) const {
+        if (rows * cols != data_.size()) throw std::invalid_argument("reshape changes element count");
+        Matrix out = *this;
+        out.rows_ = rows;
+        out.cols_ = cols;
+        return out;
+    }
+
     void swapRows(std::size_t a, std::size_t b) {
         check(a, 0);
         check(b, 0);
