@@ -9,7 +9,9 @@
 #include "euler.hpp"
 #include "matching.hpp"
 #include "cores.hpp"
+#include "tree.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
@@ -803,6 +805,56 @@ static void test_girth() {
     CHECK(throws([] { ga::girth(ga::Graph(2, true)); }));
 }
 
+static void test_tree_diameter_and_centers() {
+    // Edges: 0-1, 0-2, 0-3, 1-4, 3-5 (weight 1) and 5-6 (weight 10).
+    ga::Graph t(7);
+    t.add_edge(0, 1);
+    t.add_edge(0, 2);
+    t.add_edge(0, 3);
+    t.add_edge(1, 4);
+    t.add_edge(3, 5);
+    t.add_edge(5, 6, 10);
+    ga::TreeDiameter d = ga::tree_diameter(t);
+    CHECK(d.length == 14);
+    CHECK(d.vertices.size() == 6);
+    std::vector<int> ends{d.vertices.front(), d.vertices.back()};
+    std::sort(ends.begin(), ends.end());
+    CHECK((ends == std::vector<int>{4, 6}));
+    // Hop-count centers ignore weights: path 4-1-0-3-5-6 has 5 edges.
+    CHECK((ga::tree_centers(t) == std::vector<int>{0, 3}));
+
+    ga::Graph path(5);
+    for (int i = 0; i < 4; ++i) path.add_edge(i, i + 1);
+    CHECK((ga::tree_centers(path) == std::vector<int>{2}));
+    CHECK(ga::tree_diameter(path).length == 4);
+
+    ga::Graph single(1);
+    CHECK(ga::tree_diameter(single).length == 0);
+    CHECK((ga::tree_diameter(single).vertices == std::vector<int>{0}));
+    CHECK((ga::tree_centers(single) == std::vector<int>{0}));
+
+    ga::Graph pair(2);
+    pair.add_edge(1, 0, 3);
+    CHECK(ga::tree_diameter(pair).length == 3);
+    CHECK((ga::tree_centers(pair) == std::vector<int>{0, 1}));
+
+    ga::Graph forest(4);
+    forest.add_edge(0, 1);
+    forest.add_edge(2, 3);
+    forest.add_edge(0, 1);  // right edge count, but disconnected
+    CHECK(throws([&] { ga::tree_centers(forest); }));
+    ga::Graph cyc(3);
+    cyc.add_edge(0, 1);
+    cyc.add_edge(1, 2);
+    cyc.add_edge(2, 0);
+    CHECK(throws([&] { ga::tree_diameter(cyc); }));
+    ga::Graph neg(2);
+    neg.add_edge(0, 1, -1);
+    CHECK(throws([&] { ga::tree_diameter(neg); }));
+    CHECK(throws([] { ga::tree_centers(ga::Graph(0)); }));
+    CHECK(throws([] { ga::tree_centers(ga::Graph(1, true)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -827,6 +879,7 @@ int main() {
     test_core_decomposition();
     test_count_paths_dag();
     test_girth();
+    test_tree_diameter_and_centers();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

@@ -48,6 +48,8 @@ easy to read and easy to drop into a contest or side project.
 - `core_decomposition` k-core numbers, degeneracy and a peeling order for
   undirected graphs, plus `k_core(g, k)` to list a core's vertices
   (`cores.hpp`)
+- `tree_diameter` (weighted double sweep, returning the path) and
+  `tree_centers` (leaf peeling) for undirected trees (`tree.hpp`)
 
 ## Build and test
 
