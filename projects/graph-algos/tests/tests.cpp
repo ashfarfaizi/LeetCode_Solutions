@@ -10,6 +10,7 @@
 #include "matching.hpp"
 #include "cores.hpp"
 #include "tree.hpp"
+#include "coloring.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -855,6 +856,54 @@ static void test_tree_diameter_and_centers() {
     CHECK(throws([] { ga::tree_centers(ga::Graph(1, true)); }));
 }
 
+static void test_dsatur_coloring() {
+    // Even cycle: 2 colours; odd cycle: 3.
+    ga::Graph c6(6), c7(7);
+    for (int i = 0; i < 6; ++i) c6.add_edge(i, (i + 1) % 6);
+    for (int i = 0; i < 7; ++i) c7.add_edge(i, (i + 1) % 7);
+    ga::Coloring a = ga::dsatur_coloring(c6);
+    CHECK(a.count == 2);
+    CHECK(ga::is_proper_coloring(c6, a.color));
+    ga::Coloring b = ga::dsatur_coloring(c7);
+    CHECK(b.count == 3);
+    CHECK(ga::is_proper_coloring(c7, b.color));
+
+    // K5 needs 5 colours; a wheel with an odd rim (hub + 5-cycle) needs 4.
+    ga::Graph k5(5);
+    for (int i = 0; i < 5; ++i)
+        for (int j = i + 1; j < 5; ++j) k5.add_edge(i, j);
+    CHECK(ga::dsatur_coloring(k5).count == 5);
+    ga::Graph wheel(6);
+    for (int i = 0; i < 5; ++i) {
+        wheel.add_edge(5, i);
+        wheel.add_edge(i, (i + 1) % 5);
+    }
+    ga::Coloring w = ga::dsatur_coloring(wheel);
+    CHECK(w.count == 4);
+    CHECK(ga::is_proper_coloring(wheel, w.color));
+
+    // Crown graph (K4,4 minus a perfect matching) fools plain greedy in id
+    // order into using 4 colours; DSatur finds the bipartition.
+    ga::Graph crown(8);
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            if (i != j) crown.add_edge(2 * i, 2 * j + 1);
+    ga::Coloring cr = ga::dsatur_coloring(crown);
+    CHECK(cr.count == 2);
+    CHECK(ga::is_proper_coloring(crown, cr.color));
+
+    // Isolated vertices and the empty graph.
+    CHECK(ga::dsatur_coloring(ga::Graph(3)).count == 1);
+    CHECK(ga::dsatur_coloring(ga::Graph(0)).count == 0);
+
+    CHECK(!ga::is_proper_coloring(c6, std::vector<int>(6, 0)));
+    CHECK(!ga::is_proper_coloring(c6, std::vector<int>{0, 1}));
+    ga::Graph loop(2);
+    loop.add_edge(1, 1);
+    CHECK(throws([&] { ga::dsatur_coloring(loop); }));
+    CHECK(throws([] { ga::dsatur_coloring(ga::Graph(2, true)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -880,6 +929,7 @@ int main() {
     test_count_paths_dag();
     test_girth();
     test_tree_diameter_and_centers();
+    test_dsatur_coloring();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
