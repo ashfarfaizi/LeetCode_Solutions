@@ -50,6 +50,8 @@ easy to read and easy to drop into a contest or side project.
   (`cores.hpp`)
 - `tree_diameter` (weighted double sweep, returning the path) and
   `tree_centers` (leaf peeling) for undirected trees (`tree.hpp`)
+- `dsatur_coloring` vertex colouring heuristic (exact on bipartite graphs,
+  cycles and wheels) and an `is_proper_coloring` checker (`coloring.hpp`)
 
 ## Build and test
 
