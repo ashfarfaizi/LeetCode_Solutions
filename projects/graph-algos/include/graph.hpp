@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <queue>
 #include <stdexcept>
@@ -158,6 +159,55 @@ inline bool is_bipartite(const Graph& g, std::vector<int>& side) {
         }
     }
     return true;
+}
+
+// Girth: length of the shortest cycle of an undirected graph, or -1 if the
+// graph is a forest. A self-loop is a cycle of length 1 and a pair of
+// parallel edges a cycle of length 2. Otherwise runs a BFS from every vertex,
+// O(V * (V + E)); a non-tree edge u-v closes a cycle of length
+// dist[u] + dist[v] + 1, and the minimum over all roots is exact.
+inline int girth(const Graph& g) {
+    if (g.directed()) throw std::invalid_argument("girth: graph must be undirected");
+    int n = g.size();
+    bool parallel = false;
+    for (int u = 0; u < n; ++u) {
+        std::vector<int> nb;
+        for (const auto& e : g.neighbors(u)) {
+            if (e.to == u) return 1;
+            nb.push_back(e.to);
+        }
+        std::sort(nb.begin(), nb.end());
+        if (std::adjacent_find(nb.begin(), nb.end()) != nb.end()) parallel = true;
+    }
+    if (parallel) return 2;
+
+    int best = -1;
+    std::vector<int> dist(n), parent(n);
+    std::queue<int> q;
+    for (int s = 0; s < n; ++s) {
+        std::fill(dist.begin(), dist.end(), -1);
+        dist[s] = 0;
+        parent[s] = -1;
+        q = {};
+        q.push(s);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            if (best != -1 && 2 * dist[u] >= best) break;  // cannot improve
+            for (const auto& e : g.neighbors(u)) {
+                int v = e.to;
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    parent[v] = u;
+                    q.push(v);
+                } else if (v != parent[u]) {
+                    int len = dist[u] + dist[v] + 1;
+                    if (best == -1 || len < best) best = len;
+                }
+            }
+        }
+    }
+    return best;
 }
 
 }  // namespace ga
