@@ -729,6 +729,39 @@ static void test_core_decomposition() {
     CHECK(threw);
 }
 
+static void test_count_paths_dag() {
+    // 0 -> 1 -> 3, 0 -> 2 -> 3, 0 -> 3, plus a parallel 1 -> 3 and an
+    // unreachable vertex 4 feeding into 3.
+    ga::Graph g(5, true);
+    g.add_edge(0, 1);
+    g.add_edge(0, 2);
+    g.add_edge(1, 3);
+    g.add_edge(1, 3);
+    g.add_edge(2, 3);
+    g.add_edge(0, 3);
+    g.add_edge(4, 3);
+    auto ways = ga::count_paths_dag(g, 0);
+    CHECK(ways.has_value());
+    CHECK((*ways == std::vector<unsigned long long>{1, 1, 1, 4, 0}));
+    CHECK((*ga::count_paths_dag(g, 4) == std::vector<unsigned long long>{0, 0, 0, 1, 1}));
+
+    // A ladder of 40 diamonds has 2^40 source-to-sink paths.
+    ga::Graph ladder(81, true);
+    for (int i = 0; i < 40; ++i) {
+        ladder.add_edge(2 * i, 2 * i + 1);
+        ladder.add_edge(2 * i, 2 * i + 2);
+        ladder.add_edge(2 * i + 1, 2 * i + 2);
+    }
+    CHECK((*ga::count_paths_dag(ladder, 0))[80] == (1ULL << 40));
+
+    ga::Graph cyc(2, true);
+    cyc.add_edge(0, 1);
+    cyc.add_edge(1, 0);
+    CHECK(!ga::count_paths_dag(cyc, 0).has_value());
+    CHECK(throws([&] { ga::count_paths_dag(g, 5); }));
+    CHECK(throws([] { ga::count_paths_dag(ga::Graph(2), 0); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -751,6 +784,7 @@ int main() {
     test_longest_path_dag();
     test_hopcroft_karp();
     test_core_decomposition();
+    test_count_paths_dag();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

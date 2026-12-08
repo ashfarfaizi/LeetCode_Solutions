@@ -71,4 +71,22 @@ inline std::optional<LongestPath> longest_path_dag(const Graph& g) {
     return best;
 }
 
+// Number of distinct directed paths from src to every vertex of a DAG, by
+// dynamic programming over a topological order in O(V + E). Parallel edges
+// give distinct paths; src itself is reached by the single empty path.
+// Counts wrap modulo 2^64 if they overflow. Returns std::nullopt if g has a
+// cycle (the count would be infinite).
+inline std::optional<std::vector<unsigned long long>> count_paths_dag(const Graph& g, int src) {
+    auto order = topological_sort(g);  // also rejects undirected graphs
+    g.neighbors(src);                  // validates src
+    if (!order) return std::nullopt;
+    std::vector<unsigned long long> ways(g.size(), 0);
+    ways[src] = 1;
+    for (int u : *order) {
+        if (ways[u] == 0) continue;
+        for (const auto& e : g.neighbors(u)) ways[e.to] += ways[u];
+    }
+    return ways;
+}
+
 }  // namespace ga
