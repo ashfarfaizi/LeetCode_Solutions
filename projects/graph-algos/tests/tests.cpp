@@ -762,6 +762,47 @@ static void test_count_paths_dag() {
     CHECK(throws([] { ga::count_paths_dag(ga::Graph(2), 0); }));
 }
 
+static void test_girth() {
+    ga::Graph tree(5);
+    tree.add_edge(0, 1);
+    tree.add_edge(1, 2);
+    tree.add_edge(1, 3);
+    CHECK(ga::girth(tree) == -1);
+    CHECK(ga::girth(ga::Graph(0)) == -1);
+
+    // Square 0-1-2-3 with a pendant triangle 3-4-5 hanging off it.
+    ga::Graph g(6);
+    for (int i = 0; i < 4; ++i) g.add_edge(i, (i + 1) % 4);
+    CHECK(ga::girth(g) == 4);
+    g.add_edge(3, 4);
+    g.add_edge(4, 5);
+    g.add_edge(5, 3);
+    CHECK(ga::girth(g) == 3);
+
+    // Odd cycle only: pentagon.
+    ga::Graph c5(5);
+    for (int i = 0; i < 5; ++i) c5.add_edge(i, (i + 1) % 5);
+    CHECK(ga::girth(c5) == 5);
+
+    // Petersen graph has girth 5.
+    ga::Graph pet(10);
+    for (int i = 0; i < 5; ++i) {
+        pet.add_edge(i, (i + 1) % 5);
+        pet.add_edge(i, i + 5);
+        pet.add_edge(i + 5, (i + 2) % 5 + 5);
+    }
+    CHECK(ga::girth(pet) == 5);
+
+    ga::Graph multi(3);
+    multi.add_edge(0, 1);
+    multi.add_edge(1, 0);
+    CHECK(ga::girth(multi) == 2);
+    multi.add_edge(2, 2);
+    CHECK(ga::girth(multi) == 1);
+
+    CHECK(throws([] { ga::girth(ga::Graph(2, true)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -785,6 +826,7 @@ int main() {
     test_hopcroft_karp();
     test_core_decomposition();
     test_count_paths_dag();
+    test_girth();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
