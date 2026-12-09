@@ -1,5 +1,6 @@
 // Interactive front end: reads one command per line from stdin.
 #include "bank.hpp"
+#include "csv.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -24,6 +25,7 @@ void printHelp() {
                  "  close ID             close an account (balance must be 0.00)\n"
                  "  balance ID           show one account\n"
                  "  statement ID [N]     show an account's history (last N entries)\n"
+                 "  csv ID               print an account's history as CSV\n"
                  "  list                 show all accounts\n"
                  "  find TEXT            list accounts whose owner contains TEXT\n"
                  "  top [N]              N largest balances (default 3)\n"
@@ -103,6 +105,10 @@ int main() {
                     throw std::invalid_argument("usage: rename ID NAME");
                 b.rename(id, name);
                 std::cout << "renamed account " << id << " to " << name << "\n";
+            } else if (cmd == "csv") {
+                int id;
+                if (!(in >> id)) throw std::invalid_argument("usage: csv ID");
+                std::cout << bank::statementCsv(b.get(id));
             } else if (cmd == "close") {
                 int id;
                 if (!(in >> id)) throw std::invalid_argument("usage: close ID");
