@@ -3,6 +3,8 @@
 
 #include "money.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -50,6 +52,12 @@ public:
 
     // Every successful balance change, oldest first.
     const std::vector<Transaction>& history() const { return history_; }
+    // The last `n` entries of history(), oldest first (all of them when the
+    // account has fewer than `n`).
+    std::vector<Transaction> recentHistory(std::size_t n) const {
+        auto first = history_.end() - static_cast<std::ptrdiff_t>(std::min(n, history_.size()));
+        return {first, history_.end()};
+    }
 
 protected:
     // Lowest balance the account may reach. Overridden by account types

@@ -248,6 +248,19 @@ static void testSetOverdraftLimit() {
     CHECK_THROWS(b.setOverdraftLimit(42, 100), std::out_of_range);
 }
 
+static void testRecentHistory() {
+    bank::Account a(1, "Ada");
+    CHECK(a.recentHistory(3).empty());
+    a.deposit(100, "one");
+    a.deposit(200, "two");
+    a.withdraw(50, "three");
+    auto last2 = a.recentHistory(2);
+    CHECK(last2.size() == 2 && last2[0].memo == "two" && last2[1].memo == "three");
+    CHECK(last2.size() == 2 && last2[1].balanceAfter == 250);
+    CHECK(a.recentHistory(10).size() == 3);   // fewer entries than asked for
+    CHECK(a.recentHistory(0).empty());
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -262,6 +275,7 @@ int main() {
     testTopByBalance();
     testRename();
     testSetOverdraftLimit();
+    testRecentHistory();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
