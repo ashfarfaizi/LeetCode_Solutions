@@ -8,6 +8,11 @@ Account::Account(int id, std::string owner) : id_(id), owner_(std::move(owner)) 
     if (owner_.empty()) throw std::invalid_argument("owner name must not be empty");
 }
 
+void Account::setOwner(std::string owner) {
+    if (owner.empty()) throw std::invalid_argument("owner name must not be empty");
+    owner_ = std::move(owner);
+}
+
 void Account::deposit(Cents amount, const std::string& memo) {
     if (amount <= 0) throw std::invalid_argument("deposit amount must be positive");
     adjust(amount, memo);

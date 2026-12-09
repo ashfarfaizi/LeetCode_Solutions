@@ -103,6 +103,16 @@ gift from Bo              +12.50       62.50
 coffee                     -2.00       60.50
 ```
 
+## Renaming
+
+`rename ID NAME` changes an account holder's name (for example after a
+marriage). The id, balance and statement are kept as they are:
+
+```
+> rename 1 Ada King
+renamed account 1 to Ada King
+```
+
 ## Closing accounts
 
 `close ID` removes an account, but only when its balance is exactly `0.00`;

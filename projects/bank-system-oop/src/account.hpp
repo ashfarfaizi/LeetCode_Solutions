@@ -30,6 +30,9 @@ public:
 
     int id() const { return id_; }
     const std::string& owner() const { return owner_; }
+    // Changes the account holder's name; throws std::invalid_argument if
+    // `owner` is empty. The id, balance and history are unaffected.
+    void setOwner(std::string owner);
     Cents balance() const { return balance_; }
 
     // Short human-readable kind, e.g. "basic".
