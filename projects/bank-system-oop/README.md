@@ -11,6 +11,7 @@ suffer floating-point rounding.
 | `src/money.hpp/.cpp` | `Cents` type plus `parseMoney("12.34")` / `formatMoney(1234)` |
 | `src/account.hpp/.cpp` | `Account` base class plus `CheckingAccount` (overdraft) and `SavingsAccount` (monthly interest) |
 | `src/bank.hpp/.cpp` | `Bank`: opens accounts with sequential ids, looks them up, transfers, totals |
+| `src/csv.hpp/.cpp` | CSV quoting and statement export |
 | `src/main.cpp` | `bank`, an interactive command loop over a `Bank` |
 | `tests/tests.cpp` | Self-contained unit tests (no framework needed) |
 
@@ -118,6 +119,19 @@ balance 60.50
 deposit                   +50.00       50.00
 gift from Bo              +12.50       62.50
 coffee                     -2.00       60.50
+```
+
+## CSV export
+
+`csv ID` prints the full statement as CSV, ready to redirect into a
+spreadsheet. Memos containing commas, quotes or newlines are quoted the way
+RFC 4180 expects:
+
+```
+> csv 1
+memo,amount,balance
+deposit,50.00,50.00
+"gift, from Bo",12.50,62.50
 ```
 
 ## Renaming

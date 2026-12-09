@@ -1,5 +1,6 @@
 // Minimal self-contained test runner for bank-system-oop.
 #include "bank.hpp"
+#include "csv.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -261,6 +262,24 @@ static void testRecentHistory() {
     CHECK(a.recentHistory(0).empty());
 }
 
+static void testCsv() {
+    using bank::csvField;
+    CHECK(csvField("plain") == "plain");
+    CHECK(csvField("") == "");
+    CHECK(csvField("a,b") == "\"a,b\"");
+    CHECK(csvField("say \"hi\"") == "\"say \"\"hi\"\"\"");
+    CHECK(csvField("two\nlines") == "\"two\nlines\"");
+
+    bank::Account a(1, "Ada");
+    CHECK(bank::statementCsv(a) == "memo,amount,balance\n");
+    a.deposit(1050, "salary, March");
+    a.withdraw(5, "coffee");
+    CHECK(bank::statementCsv(a) ==
+          "memo,amount,balance\n"
+          "\"salary, March\",10.50,10.50\n"
+          "coffee,-0.05,10.45\n");
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -276,6 +295,7 @@ int main() {
     testRename();
     testSetOverdraftLimit();
     testRecentHistory();
+    testCsv();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
