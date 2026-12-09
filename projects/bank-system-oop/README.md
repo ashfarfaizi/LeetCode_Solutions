@@ -96,6 +96,14 @@ deposit                   +50.00       50.00
 transfer to 2             -20.00       30.00
 ```
 
+`statement ID N` shows only the last `N` entries, which keeps long-lived
+accounts readable:
+
+```
+> statement 1 1
+transfer to 2             -20.00       30.00
+```
+
 `deposit` and `withdraw` take an optional memo after the amount, which is
 shown on the statement instead of the default label:
 

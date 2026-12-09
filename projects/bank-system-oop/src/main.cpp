@@ -23,7 +23,7 @@ void printHelp() {
                  "  rename ID NAME       change an account's owner name\n"
                  "  close ID             close an account (balance must be 0.00)\n"
                  "  balance ID           show one account\n"
-                 "  statement ID         show an account's transaction history\n"
+                 "  statement ID [N]     show an account's history (last N entries)\n"
                  "  list                 show all accounts\n"
                  "  find TEXT            list accounts whose owner contains TEXT\n"
                  "  top [N]              N largest balances (default 3)\n"
@@ -85,9 +85,13 @@ int main() {
                 b.transfer(from, to, bank::parseMoney(amount));
                 std::cout << "ok: " << from << " -> " << to << "\n";
             } else if (cmd == "statement") {
-                int id;
-                if (!(in >> id)) throw std::invalid_argument("usage: statement ID");
-                for (const auto& t : b.get(id).history()) {
+                int id, n = -1;  // -1: whole history
+                if (!(in >> id)) throw std::invalid_argument("usage: statement ID [N]");
+                if (!(in >> std::ws).eof() && (!(in >> n) || n < 0))
+                    throw std::invalid_argument("usage: statement ID [N], N >= 0");
+                const bank::Account& acct = b.get(id);
+                auto entries = n < 0 ? acct.history() : acct.recentHistory(static_cast<std::size_t>(n));
+                for (const auto& t : entries) {
                     std::string amt = (t.amount > 0 ? "+" : "") + bank::formatMoney(t.amount);
                     std::cout << std::left << std::setw(20) << t.memo << std::right << std::setw(12)
                               << amt << std::setw(12) << bank::formatMoney(t.balanceAfter) << "\n";
