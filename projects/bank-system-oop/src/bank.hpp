@@ -34,6 +34,10 @@ public:
         get(id).withdraw(amount, memo);
     }
 
+    // Renames the holder of account `id` (throws for unknown ids or an
+    // empty name).
+    void rename(int id, const std::string& owner) { get(id).setOwner(owner); }
+
     // Moves money between two different accounts. Either both sides are
     // updated or (on any exception) neither is.
     void transfer(int from, int to, Cents amount);

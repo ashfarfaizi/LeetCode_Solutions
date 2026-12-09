@@ -214,6 +214,21 @@ static void testTopByBalance() {
     CHECK(bank::Bank().topByBalance(3).empty());
 }
 
+static void testRename() {
+    bank::Bank b;
+    int a = b.open("Ada Byron");
+    b.deposit(a, 1000);
+    b.rename(a, "Ada Lovelace");
+    CHECK(b.get(a).owner() == "Ada Lovelace");
+    CHECK(b.get(a).balance() == 1000);           // balance untouched
+    CHECK(b.get(a).history().size() == 1);       // no statement entry
+    CHECK(b.findByOwner("lovelace").size() == 1);
+    CHECK(b.findByOwner("byron").empty());
+    CHECK_THROWS(b.rename(a, ""), std::invalid_argument);
+    CHECK(b.get(a).owner() == "Ada Lovelace");   // failed rename keeps old name
+    CHECK_THROWS(b.rename(99, "Nobody"), std::out_of_range);
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -226,6 +241,7 @@ int main() {
     testClose();
     testFindByOwner();
     testTopByBalance();
+    testRename();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

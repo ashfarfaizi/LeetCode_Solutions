@@ -19,6 +19,7 @@ void printHelp() {
                  "  deposit ID AMOUNT [MEMO]   add money (e.g. 12.50)\n"
                  "  withdraw ID AMOUNT [MEMO]  take money out\n"
                  "  transfer FROM TO AMOUNT    move money between accounts\n"
+                 "  rename ID NAME       change an account's owner name\n"
                  "  close ID             close an account (balance must be 0.00)\n"
                  "  balance ID           show one account\n"
                  "  statement ID         show an account's transaction history\n"
@@ -83,6 +84,13 @@ int main() {
                     std::cout << std::left << std::setw(20) << t.memo << std::right << std::setw(12)
                               << amt << std::setw(12) << bank::formatMoney(t.balanceAfter) << "\n";
                 }
+            } else if (cmd == "rename") {
+                int id;
+                std::string name;
+                if (!(in >> id) || !std::getline(in >> std::ws, name))
+                    throw std::invalid_argument("usage: rename ID NAME");
+                b.rename(id, name);
+                std::cout << "renamed account " << id << " to " << name << "\n";
             } else if (cmd == "close") {
                 int id;
                 if (!(in >> id)) throw std::invalid_argument("usage: close ID");
