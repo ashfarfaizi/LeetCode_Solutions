@@ -38,6 +38,11 @@ public:
     // empty name).
     void rename(int id, const std::string& owner) { get(id).setOwner(owner); }
 
+    // Changes the overdraft limit of checking account `id`. Throws
+    // std::invalid_argument if the account is not a checking account (see
+    // CheckingAccount::setOverdraftLimit for the other errors).
+    void setOverdraftLimit(int id, Cents limit);
+
     // Moves money between two different accounts. Either both sides are
     // updated or (on any exception) neither is.
     void transfer(int from, int to, Cents amount);
