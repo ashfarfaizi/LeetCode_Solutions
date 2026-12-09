@@ -10,6 +10,13 @@
 
 namespace bank {
 
+// Aggregate figures for one kind of account (see Bank::summaryByKind).
+struct KindSummary {
+    std::size_t count = 0;
+    Cents total = 0;       // sum of balances, may be negative
+    Cents overdrawn = 0;   // sum of negative balances only (<= 0)
+};
+
 class Bank {
 public:
     // Opens a basic account and returns its id.
@@ -60,6 +67,9 @@ public:
     // Up to `n` accounts with the highest balances, largest first; ties are
     // broken by id so the order is stable.
     std::vector<const Account*> topByBalance(std::size_t n) const;
+    // Per-kind totals keyed by Account::kind(), in alphabetical order.
+    // Kinds with no open accounts are omitted.
+    std::map<std::string, KindSummary> summaryByKind() const;
     // Sum of all balances.
     Cents totalDeposits() const;
 
