@@ -63,6 +63,17 @@ equal balances are listed in id order:
 2.	1	Ada Lovelace	69.75
 ```
 
+`summary` totals the bank per account type, showing how much of each total
+is overdraft debt:
+
+```
+> summary
+basic	1	25.00
+checking	2	-30.00	(overdrawn 40.00)
+savings	1	0.00
+all	4	-5.00
+```
+
 ## Account types
 
 | Kind | Opened with | Behaviour |

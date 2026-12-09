@@ -108,6 +108,17 @@ std::vector<const Account*> Bank::topByBalance(std::size_t n) const {
     return all;
 }
 
+std::map<std::string, KindSummary> Bank::summaryByKind() const {
+    std::map<std::string, KindSummary> out;
+    for (const auto& [id, acct] : accounts_) {
+        KindSummary& k = out[acct->kind()];
+        ++k.count;
+        k.total += acct->balance();
+        if (acct->balance() < 0) k.overdrawn += acct->balance();
+    }
+    return out;
+}
+
 Cents Bank::totalDeposits() const {
     Cents total = 0;
     for (const auto& [id, acct] : accounts_) total += acct->balance();

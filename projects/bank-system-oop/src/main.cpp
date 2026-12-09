@@ -28,6 +28,7 @@ void printHelp() {
                  "  csv ID               print an account's history as CSV\n"
                  "  list                 show all accounts\n"
                  "  find TEXT            list accounts whose owner contains TEXT\n"
+                 "  summary              account count and balances per account type\n"
                  "  top [N]              N largest balances (default 3)\n"
                  "  help | quit\n";
 }
@@ -130,6 +131,15 @@ int main() {
                               << bank::formatMoney(a->balance()) << "\n";
                 }
                 std::cout << "total\t" << bank::formatMoney(total) << "\n";
+            } else if (cmd == "summary") {
+                std::size_t count = 0;
+                for (const auto& [kind, k] : b.summaryByKind()) {
+                    count += k.count;
+                    std::cout << kind << "\t" << k.count << "\t" << bank::formatMoney(k.total);
+                    if (k.overdrawn < 0) std::cout << "\t(overdrawn " << bank::formatMoney(-k.overdrawn) << ")";
+                    std::cout << "\n";
+                }
+                std::cout << "all\t" << count << "\t" << bank::formatMoney(b.totalDeposits()) << "\n";
             } else if (cmd == "top") {
                 int n = 3;
                 if (!(in >> std::ws).eof() && (!(in >> n) || n <= 0))

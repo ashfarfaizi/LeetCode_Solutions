@@ -280,6 +280,27 @@ static void testCsv() {
           "coffee,-0.05,10.45\n");
 }
 
+static void testSummaryByKind() {
+    bank::Bank b;
+    CHECK(b.summaryByKind().empty());
+    int a = b.open("Ada");
+    int c1 = b.openChecking("Bo", 10000);
+    int c2 = b.openChecking("Cy", 10000);
+    b.openSavings("Di", 400);
+    b.deposit(a, 2500);
+    b.withdraw(c1, 4000);
+    b.deposit(c2, 1000);
+    auto s = b.summaryByKind();
+    CHECK(s.size() == 3);
+    CHECK(s["basic"].count == 1 && s["basic"].total == 2500 && s["basic"].overdrawn == 0);
+    CHECK(s["checking"].count == 2 && s["checking"].total == -3000);
+    CHECK(s["checking"].overdrawn == -4000);
+    CHECK(s["savings"].count == 1 && s["savings"].total == 0);
+    CHECK(s.begin()->first == "basic");   // alphabetical order
+    b.close(b.findByOwner("Di").front()->id());
+    CHECK(b.summaryByKind().count("savings") == 0);
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -296,6 +317,7 @@ int main() {
     testSetOverdraftLimit();
     testRecentHistory();
     testCsv();
+    testSummaryByKind();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
