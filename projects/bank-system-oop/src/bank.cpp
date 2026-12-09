@@ -61,6 +61,13 @@ void Bank::transfer(int from, int to, Cents amount) {
     dst.deposit(amount, "transfer from " + std::to_string(from));
 }
 
+void Bank::setOverdraftLimit(int id, Cents limit) {
+    auto* checking = dynamic_cast<CheckingAccount*>(&get(id));
+    if (!checking)
+        throw std::invalid_argument("account " + std::to_string(id) + " is not a checking account");
+    checking->setOverdraftLimit(limit);
+}
+
 void Bank::close(int id) {
     const Account& a = get(id);
     if (a.balance() != 0)

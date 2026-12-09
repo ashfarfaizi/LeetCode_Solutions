@@ -73,6 +73,10 @@ public:
     CheckingAccount(int id, std::string owner, Cents overdraftLimit);
     std::string kind() const override { return "checking"; }
     Cents overdraftLimit() const { return overdraftLimit_; }
+    // Changes the overdraft limit. Throws std::invalid_argument for a
+    // negative limit and std::logic_error if the account is already
+    // overdrawn by more than the new limit allows.
+    void setOverdraftLimit(Cents limit);
 
 protected:
     Cents minimumBalance() const override { return -overdraftLimit_; }

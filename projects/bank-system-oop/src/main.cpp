@@ -15,6 +15,7 @@ void printHelp() {
                  "  open NAME            open a basic account, prints its id\n"
                  "  open-checking LIMIT NAME   checking account, overdraft up to LIMIT\n"
                  "  open-savings RATE NAME     savings account, RATE = annual % (e.g. 4.5)\n"
+                 "  set-limit ID LIMIT   change a checking account's overdraft limit\n"
                  "  interest             pay one month of interest to savings accounts\n"
                  "  deposit ID AMOUNT [MEMO]   add money (e.g. 12.50)\n"
                  "  withdraw ID AMOUNT [MEMO]  take money out\n"
@@ -57,6 +58,13 @@ int main() {
                 int id = cmd == "open-checking" ? b.openChecking(name, v)
                                                 : b.openSavings(name, static_cast<int>(v));
                 std::cout << "opened account " << id << "\n";
+            } else if (cmd == "set-limit") {
+                int id;
+                std::string limit;
+                if (!(in >> id >> limit)) throw std::invalid_argument("usage: set-limit ID LIMIT");
+                bank::Cents c = bank::parseMoney(limit);
+                b.setOverdraftLimit(id, c);
+                std::cout << "overdraft limit of account " << id << " is now " << bank::formatMoney(c) << "\n";
             } else if (cmd == "interest") {
                 std::cout << "paid " << bank::formatMoney(b.applyMonthlyInterest()) << " interest\n";
             } else if (cmd == "deposit" || cmd == "withdraw") {

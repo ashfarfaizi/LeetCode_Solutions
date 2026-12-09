@@ -229,6 +229,25 @@ static void testRename() {
     CHECK_THROWS(b.rename(99, "Nobody"), std::out_of_range);
 }
 
+static void testSetOverdraftLimit() {
+    bank::Bank b;
+    int c = b.openChecking("Bo", 5000);
+    int plain = b.open("Ada");
+    b.withdraw(c, 3000);                                   // balance -30.00
+    b.setOverdraftLimit(c, 10000);
+    b.withdraw(c, 6000);                                   // now allowed: -90.00
+    CHECK(b.get(c).balance() == -9000);
+    CHECK_THROWS(b.setOverdraftLimit(c, 8999), std::logic_error);  // below current debt
+    CHECK_THROWS(b.setOverdraftLimit(c, -1), std::invalid_argument);
+    b.setOverdraftLimit(c, 9000);                          // exactly the debt is fine
+    CHECK(!b.get(c).canWithdraw(1));
+    b.deposit(c, 9000);
+    b.setOverdraftLimit(c, 0);                             // behaves like a basic account
+    CHECK_THROWS(b.withdraw(c, 1), bank::InsufficientFunds);
+    CHECK_THROWS(b.setOverdraftLimit(plain, 100), std::invalid_argument);
+    CHECK_THROWS(b.setOverdraftLimit(42, 100), std::out_of_range);
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -242,6 +261,7 @@ int main() {
     testFindByOwner();
     testTopByBalance();
     testRename();
+    testSetOverdraftLimit();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

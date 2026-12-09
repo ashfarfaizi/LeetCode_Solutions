@@ -30,6 +30,14 @@ CheckingAccount::CheckingAccount(int id, std::string owner, Cents overdraftLimit
     if (overdraftLimit_ < 0) throw std::invalid_argument("overdraft limit must not be negative");
 }
 
+void CheckingAccount::setOverdraftLimit(Cents limit) {
+    if (limit < 0) throw std::invalid_argument("overdraft limit must not be negative");
+    if (balance() < -limit)
+        throw std::logic_error("account " + std::to_string(id()) + " is overdrawn by " +
+                               formatMoney(-balance()) + ", more than the new limit");
+    overdraftLimit_ = limit;
+}
+
 SavingsAccount::SavingsAccount(int id, std::string owner, int annualRateBps)
     : Account(id, std::move(owner)), annualRateBps_(annualRateBps) {
     if (annualRateBps_ < 0 || annualRateBps_ > 10000)

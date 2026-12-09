@@ -70,6 +70,15 @@ equal balances are listed in id order:
 | checking | `open-checking LIMIT NAME` | may be overdrawn down to `-LIMIT` |
 | savings | `open-savings RATE NAME` | no overdraft; `interest` credits `RATE / 12` percent per month, rounded half up to the cent |
 
+A checking account's limit can be changed later with `set-limit ID LIMIT`.
+Lowering it is refused while the account is overdrawn by more than the new
+limit, so an existing debt never silently breaks the rules:
+
+```
+> set-limit 2 50
+error: account 2 is overdrawn by 80.00, more than the new limit
+```
+
 Account types share the `Account` interface; each subclass only overrides
 `kind()` and, for overdrafts, the protected `minimumBalance()` hook, so
 `withdraw()` validation lives in one place.
