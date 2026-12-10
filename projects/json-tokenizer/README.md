@@ -60,11 +60,15 @@ of each kind of value and the deepest nesting level; `--paths` prints one
 given. `--comments` accepts JSONC input such as editor config files; error
 positions still refer to the original text. `--max-depth=N` rejects (exit
 status 1) any document nested more than `N` arrays/objects deep, in every
-mode, which is a cheap guard when feeding untrusted input to other tools:
+mode, which is a cheap guard when feeding untrusted input to other tools.
+`--strict` also rejects (exit status 1) objects that repeat a key, listing
+every repeat; without it duplicates are accepted as RFC 8259 allows:
 
 ```console
 $ echo '[[[1]]]' | ./build/jtok --max-depth=2 --check
 <stdin>:1:3: error: nesting deeper than 2 at line 1, column 3
+$ echo '{"port": 80, "port": 8080}' | ./build/jtok --strict --check
+<stdin>:1:14: error: duplicate key "port" at .port (first defined at line 1, column 2)
 ```
 
 ```console
