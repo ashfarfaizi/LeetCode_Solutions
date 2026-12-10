@@ -317,6 +317,39 @@ static void test_duplicate_keys() {
     CHECK(threw);
 }
 
+static std::string sel(const std::string& src, const std::string& path) {
+    auto v = jt::select(src, path);
+    return v ? *v : "<none>";
+}
+
+static void test_select() {
+    const std::string doc = R"({"a": {"b": [10, {"c": "x y"}, []]}, "my key": null, "n": 1.5e3})";
+    CHECK(sel(doc, ".") == jt::minify(doc));
+    CHECK(sel(doc, ".a.b[0]") == "10");
+    CHECK(sel(doc, ".a.b[1]") == R"({"c":"x y"})");
+    CHECK(sel(doc, ".a.b[1].c") == R"("x y")");
+    CHECK(sel(doc, ".a.b[2]") == "[]");
+    CHECK(sel(doc, R"(.["my key"])") == "null");
+    CHECK(sel(doc, ".n") == "1.5e3");
+    CHECK(sel(doc, ".a.b[3]") == "<none>");
+    CHECK(sel(doc, ".missing") == "<none>");
+    CHECK(sel(doc, "a") == "<none>");
+    CHECK(sel("[[1, 2], 3]", ".[0][1]") == "2");
+    CHECK(sel("[[1, 2], 3]", ".[1]") == "3");
+    CHECK(sel("42", ".") == "42");
+    // Every path that flatten() prints can be selected back.
+    for (const auto& e : jt::flatten(doc)) CHECK(sel(doc, e.path) == e.value);
+    // With a repeated key the last occurrence wins.
+    CHECK(sel(R"({"k": {"x": 1}, "k": {"x": 2}})", ".k.x") == "2");
+    bool threw = false;
+    try {
+        jt::select("[1 2]", ".");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -331,6 +364,7 @@ int main() {
     test_strip_comments();
     test_flatten();
     test_duplicate_keys();
+    test_select();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

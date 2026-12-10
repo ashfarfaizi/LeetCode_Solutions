@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -93,6 +94,80 @@ inline std::vector<PathEntry> flatten(std::string_view src) {
         }
     }
     return out;
+}
+
+// Returns the value at `path` (written exactly as flatten() prints paths,
+// e.g. ".", ".a.b", ".a[0]", ".[\"odd key\"]") as compact JSON text, or
+// std::nullopt when the document has no such value. Containers come back
+// minified, so select(doc, ".") == minify(doc). If an object repeats a key,
+// the last occurrence wins, as in most JSON parsers. Throws on invalid JSON.
+inline std::optional<std::string> select(std::string_view src, std::string_view path) {
+    validate(src);
+    std::vector<Token> toks = tokenize(src);
+    struct Frame {
+        std::string prefix;
+        bool is_array;
+        std::size_t next_index = 0;
+    };
+    std::vector<Frame> stack;
+    std::string pending_key;
+    std::optional<std::string> found;
+
+    auto here = [&]() -> std::string {
+        if (stack.empty()) return ".";
+        Frame& f = stack.back();
+        std::string part = f.is_array ? "[" + std::to_string(f.next_index++) + "]"
+                                      : key_component(pending_key);
+        if (f.prefix.empty() && part[0] == '[') return "." + part;
+        return f.prefix + part;
+    };
+    // Compact text of the value starting at toks[i]; leaves i on its last token.
+    auto take = [&](std::size_t& i) {
+        std::string out;
+        int depth = 0;
+        do {
+            TokenType ty = toks[i].type;
+            if (ty == TokenType::LBrace || ty == TokenType::LBracket) ++depth;
+            if (ty == TokenType::RBrace || ty == TokenType::RBracket) --depth;
+            out += token_text(toks[i]);
+        } while (depth > 0 && ++i < toks.size());
+        return out;
+    };
+
+    for (std::size_t i = 0; i + 1 < toks.size(); ++i) {
+        const Token& t = toks[i];
+        switch (t.type) {
+            case TokenType::RBrace:
+            case TokenType::RBracket:
+                stack.pop_back();
+                break;
+            case TokenType::Comma:
+            case TokenType::Colon:
+                break;
+            case TokenType::String:
+                if (toks[i + 1].type == TokenType::Colon) {
+                    pending_key = t.value;
+                    break;
+                }
+                [[fallthrough]];
+            default: {
+                std::string p = here();
+                bool container = t.type == TokenType::LBrace || t.type == TokenType::LBracket;
+                if (p == path) {
+                    // Copy the value, then rewind so its contents are still walked
+                    // (a later duplicate key may hold a deeper match).
+                    std::size_t j = i;
+                    found = take(j);
+                }
+                if (container) {
+                    // Root-level children are written ".a" / ".[0]", so keep the
+                    // root prefix empty as flatten() does.
+                    stack.push_back({p == "." ? "" : p, t.type == TokenType::LBracket});
+                }
+            }
+        }
+    }
+    return found;
 }
 
 }  // namespace jt
