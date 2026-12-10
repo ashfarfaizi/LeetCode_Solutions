@@ -113,6 +113,23 @@ double call(const std::string& name, const std::vector<double>& args) {
         return static_cast<double>(a / g) * static_cast<double>(b);
     }
 
+    if (name == "ncr" || name == "npr") {
+        // ncr(n, k): ways to choose k of n items; npr(n, k): ordered
+        // arrangements of k of n items. Both need integers 0 <= k <= n.
+        expectArgs(name, args.size(), 2);
+        double n = args[0], k = args[1];
+        if (n != std::floor(n) || k != std::floor(k) || k < 0 || n < k)
+            throw EvalError(name + "() needs integers with 0 <= k <= n");
+        if (name == "ncr") k = std::min(k, n - k);  // C(n, k) == C(n, n - k)
+        double result = 1.0;
+        for (double i = 1; i <= k; ++i) {
+            // Multiplying before dividing keeps every partial ncr result an
+            // exact integer while it fits in 53 bits.
+            result = name == "ncr" ? result * (n - k + i) / i : result * (n - k + i);
+            if (std::isinf(result)) throw EvalError(name + "() overflow");
+        }
+        return result;
+    }
     static const char* const unary[] = {"sqrt",  "cbrt", "ln",    "log10", "abs",
                                         "exp",   "sin",  "cos",   "tan",   "floor",
                                         "ceil",  "round", "trunc", "sign", "not",

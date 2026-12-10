@@ -32,7 +32,9 @@ functions `sqrt cbrt abs sign exp ln log10 sin cos tan floor ceil round
 trunc`, the inverse trig functions `asin acos atan` and the hyperbolic
 `sinh cosh tanh` (angles in radians; `deg(x)` and `rad(x)` convert
 radians to degrees and back, so `sin(rad(30))` is `0.5`), the two-argument `pow hypot atan2`, `log(x, base)` and
-`gcd lcm` (integers only, sign ignored), and the variadic
+`gcd lcm` (integers only, sign ignored), `ncr(n, k)` and `npr(n, k)` for
+combinations and permutations (integers with `0 <= k <= n`, so
+`ncr(52, 5)` is `2598960`), and the variadic
 `min` / `max` / `sum` / `avg` / `median`, e.g. `max(1, hypot(3, 4), 2)`
 is `5`, `avg(1, 2, 6)` is `3` and `median(4, 1, 3, 2)` is `2.5` (the mean
 of the two middle values when the count is even). For conditionals

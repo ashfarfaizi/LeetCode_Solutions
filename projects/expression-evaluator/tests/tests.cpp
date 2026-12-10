@@ -352,12 +352,30 @@ static void testTrigAndHyperbolic() {
     CHECK(throwsEvalError([] { evaluate("atan(1, 2)"); }));
 }
 
+static void testCombinatorics() {
+    CHECK(near(evaluate("ncr(5, 2)"), 10));
+    CHECK(near(evaluate("ncr(52, 5)"), 2598960));
+    CHECK(near(evaluate("ncr(7, 0) + ncr(7, 7)"), 2));
+    CHECK(near(evaluate("ncr(0, 0)"), 1));
+    CHECK(near(evaluate("ncr(60, 30)"), 118264581564861424.0));
+    CHECK(near(evaluate("npr(5, 2)"), 20));
+    CHECK(near(evaluate("npr(6, 6) == 6!"), 1));
+    CHECK(near(evaluate("npr(9, 0)"), 1));
+    CHECK(near(evaluate("ncr(10, 3) * 3! == npr(10, 3)"), 1));
+    CHECK(throwsEvalError([] { evaluate("ncr(3, 4)"); }));
+    CHECK(throwsEvalError([] { evaluate("ncr(5, -1)"); }));
+    CHECK(throwsEvalError([] { evaluate("npr(4.5, 2)"); }));
+    CHECK(throwsEvalError([] { evaluate("ncr(5)"); }));
+    CHECK(throwsEvalError([] { evaluate("npr(1000, 400)"); }));
+}
+
 int main() {
     testLexer();
     testParser();
     testEvaluator();
     testVariables();
     testTrigAndHyperbolic();
+    testCombinatorics();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
