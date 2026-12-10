@@ -28,6 +28,9 @@ stage of a parser, a pretty-printer or a syntax highlighter.
   numbers, booleans and nulls and reports the maximum nesting depth
 - `jt::flatten` (`json_paths.hpp`) lists every leaf value with its
   jq-style path (`.a.b[0]`, `.["odd key"]`), including empty `{}` / `[]`
+- `jt::find_duplicate_keys` (`json_lint.hpp`) reports every key repeated
+  within one object, with its path and the positions of both occurrences
+  (keys are compared after decoding escapes)
 - `jt::strip_comments` (`json_comments.hpp`) blanks out `//` and `/* */`
   comments (JSONC) while keeping every byte's line and column, so the
   result can be fed to any of the functions above

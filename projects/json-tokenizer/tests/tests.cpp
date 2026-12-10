@@ -1,5 +1,6 @@
 #include "json_comments.hpp"
 #include "json_format.hpp"
+#include "json_lint.hpp"
 #include "json_paths.hpp"
 #include "json_stats.hpp"
 #include "json_tokenizer.hpp"
@@ -285,6 +286,37 @@ static void test_flatten() {
     CHECK(threw);
 }
 
+static std::string dups(const std::string& src) {
+    std::string s;
+    for (const auto& d : jt::find_duplicate_keys(src))
+        s += d.path + "@" + std::to_string(d.line) + ":" + std::to_string(d.column) + "<" +
+             std::to_string(d.first_line) + ":" + std::to_string(d.first_column) + ";";
+    return s;
+}
+
+static void test_duplicate_keys() {
+    CHECK(dups(R"({"a": 1, "b": 2})").empty());
+    CHECK(dups("[1, 2, 1]").empty());
+    CHECK(dups(R"({"a": 1, "a": 2})") == ".a@1:10<1:2;");
+    // The same key in different objects is fine; nesting is tracked per object.
+    CHECK(dups(R"({"x": {"a": 1}, "y": {"a": 2}})").empty());
+    CHECK(dups("{\"o\": [{\"k\": 1,\n \"k\": 2}]}") == ".o[0].k@2:2<1:9;");
+    // Keys are compared after decoding escapes.
+    CHECK(dups(R"({"a": 1, "a": 2})") == ".a@1:10<1:2;");
+    // Every extra occurrence is reported against the first one.
+    CHECK(dups(R"({"my key": 1, "my key": 2, "my key": 3})") ==
+          R"(.["my key"]@1:15<1:2;.["my key"]@1:28<1:2;)");
+    // A key whose value is a container still counts as a member.
+    CHECK(dups(R"({"a": {}, "a": []})") == ".a@1:11<1:2;");
+    bool threw = false;
+    try {
+        jt::find_duplicate_keys(R"({"a": 1,})");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -298,6 +330,7 @@ int main() {
     test_stats();
     test_strip_comments();
     test_flatten();
+    test_duplicate_keys();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
