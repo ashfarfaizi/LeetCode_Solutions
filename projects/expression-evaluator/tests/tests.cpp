@@ -352,6 +352,18 @@ static void testTrigAndHyperbolic() {
     CHECK(throwsEvalError([] { evaluate("atan(1, 2)"); }));
 }
 
+static void testSpread() {
+    CHECK(near(evaluate("var(2, 4, 4, 4, 5, 5, 7, 9)"), 4));
+    CHECK(near(evaluate("stddev(2, 4, 4, 4, 5, 5, 7, 9)"), 2));
+    CHECK(near(evaluate("var(3)"), 0));
+    CHECK(near(evaluate("stddev(-1, 1)"), 1));
+    CHECK(near(evaluate("stddev(1, 2, 3, 4) ^ 2 - var(1, 2, 3, 4)"), 0));
+    // Large offsets do not lose precision.
+    CHECK(near(evaluate("var(1e9 + 1, 1e9 + 2, 1e9 + 3)"), 2.0 / 3.0));
+    CHECK(throwsEvalError([] { evaluate("var()"); }));
+    CHECK(throwsEvalError([] { evaluate("stddev()"); }));
+}
+
 static void testCombinatorics() {
     CHECK(near(evaluate("ncr(5, 2)"), 10));
     CHECK(near(evaluate("ncr(52, 5)"), 2598960));
@@ -376,6 +388,7 @@ int main() {
     testVariables();
     testTrigAndHyperbolic();
     testCombinatorics();
+    testSpread();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

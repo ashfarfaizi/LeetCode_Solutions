@@ -74,6 +74,16 @@ double call(const std::string& name, const std::vector<double>& args) {
         const std::size_t mid = v.size() / 2;
         return v.size() % 2 == 1 ? v[mid] : (v[mid - 1] + v[mid]) / 2.0;
     }
+    if (name == "var" || name == "stddev") {
+        // Population variance / standard deviation, computed around the
+        // mean in two passes to avoid cancellation for large values.
+        if (args.empty()) throw EvalError(name + "() needs at least one argument");
+        const double n = static_cast<double>(args.size());
+        const double mean = std::accumulate(args.begin(), args.end(), 0.0) / n;
+        double squares = 0.0;
+        for (double v : args) squares += (v - mean) * (v - mean);
+        return name == "var" ? squares / n : std::sqrt(squares / n);
+    }
     if (name == "pow" || name == "hypot" || name == "atan2") {
         expectArgs(name, args.size(), 2);
         if (name == "pow") return std::pow(args[0], args[1]);

@@ -49,7 +49,7 @@ void printHelp(std::ostream& out) {
            "functions:  sqrt cbrt abs sign exp ln log10 sin cos tan asin acos atan sinh cosh tanh floor ceil round trunc not\n"
            "            deg rad (radians <-> degrees)\n"
            "            pow hypot atan2 log gcd lcm ncr npr (2 args), if(cond, a, b), clamp(x, lo, hi),\n"
-           "            min max sum avg median (1+ args)\n"
+           "            min max sum avg median var stddev (1+ args)\n"
            "statements: name = expr   assigns; separate several with ';'\n"
            "\n"
            "REPL commands: vars, del NAME..., clear, help, exit/quit; 'ans' is the last result\n";
