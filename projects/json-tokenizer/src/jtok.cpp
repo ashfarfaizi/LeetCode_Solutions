@@ -1,6 +1,6 @@
 // jtok: print the tokens of a JSON document, or just check that it is valid.
 //
-//   jtok [--comments] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]
+//   jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]
 //
 // Reads FILE, or standard input when it is omitted or "-".
 //
@@ -8,6 +8,7 @@
 
 #include "json_comments.hpp"
 #include "json_format.hpp"
+#include "json_lint.hpp"
 #include "json_paths.hpp"
 #include "json_stats.hpp"
 #include "json_tokenizer.hpp"
@@ -24,7 +25,7 @@ namespace {
 
 void usage(std::FILE* out) {
     std::fprintf(out,
-                 "usage: jtok [--comments] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]\n"
+                 "usage: jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths] [FILE]\n"
                  "  Prints one token per line as LINE:COL TYPE VALUE.\n"
                  "  --check       only validate; print nothing on success\n"
                  "  --minify      print the document without insignificant whitespace\n"
@@ -32,6 +33,7 @@ void usage(std::FILE* out) {
                  "  --stats       print counts of each kind of value and the maximum depth\n"
                  "  --paths       print every leaf value as PATH = VALUE (jq-style paths)\n"
                  "  --comments    allow // and /* */ comments (JSONC); they are dropped\n"
+                 "  --strict      reject objects that repeat a key\n"
                  "  --max-depth=N reject documents nested more than N levels deep\n"
                  "  -h, --help\n");
 }
@@ -43,6 +45,7 @@ int main(int argc, char** argv) {
     Mode mode = Mode::Tokens;
     unsigned indent = 2;
     bool allow_comments = false;
+    bool strict = false;
     std::size_t max_depth = 0;  // 0 = unlimited
     auto set_mode = [&](Mode m, const std::string& arg) {
         if (mode != Mode::Tokens && mode != m) {
@@ -66,6 +69,8 @@ int main(int argc, char** argv) {
             if (!set_mode(m, arg)) return 2;
         } else if (arg == "--comments") {
             allow_comments = true;
+        } else if (arg == "--strict") {
+            strict = true;
         } else if (arg.rfind("--pretty=", 0) == 0) {
             std::string n = arg.substr(9);
             if (n.empty() || n.size() > 2 || n.find_first_not_of("0123456789") != std::string::npos) {
@@ -118,6 +123,15 @@ int main(int argc, char** argv) {
         // Enforce the depth limit up front so every mode rejects the same
         // documents with the same error position.
         if (max_depth) jt::validate(text, max_depth);
+        if (strict) {
+            auto dups = jt::find_duplicate_keys(text);
+            for (const auto& d : dups)
+                std::fprintf(stderr,
+                             "%s:%zu:%zu: error: duplicate key %s at %s (first defined at line %zu, column %zu)\n",
+                             name, d.line, d.column, jt::escape_string(d.key).c_str(), d.path.c_str(),
+                             d.first_line, d.first_column);
+            if (!dups.empty()) return 1;
+        }
         if (mode == Mode::Minify) {
             std::printf("%s\n", jt::minify(text).c_str());
             return 0;

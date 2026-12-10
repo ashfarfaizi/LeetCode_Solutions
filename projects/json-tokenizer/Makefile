@@ -41,6 +41,11 @@ cli-test: build/jtok
 	@! printf '[[[1]]]' | ./build/jtok --max-depth=2 --stats >/dev/null 2>&1
 	@printf '1' | ./build/jtok --max-depth=0 2>/dev/null; test $$? -eq 2
 	@./build/jtok --help | head -1 | grep -q -- '--max-depth'
+	@printf '{"a":1,"b":{"a":2}}' | ./build/jtok --strict --check
+	@! printf '{"a":1,"a":2}' | ./build/jtok --strict --check 2>/dev/null
+	@printf '{"a":1,\n "a":2}' | ./build/jtok --strict --minify 2>&1 | grep -q '^<stdin>:2:2: error: duplicate key "a" at .a (first defined at line 1, column 2)'
+	@test "$$(printf '{"a":1,"a":2}' | ./build/jtok --minify)" = '{"a":1,"a":2}'
+	@./build/jtok --help | head -1 | grep -q -- '--strict'
 	@echo "cli tests passed"
 
 clean:
