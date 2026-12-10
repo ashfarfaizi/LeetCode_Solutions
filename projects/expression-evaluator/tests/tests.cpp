@@ -364,6 +364,19 @@ static void testSpread() {
     CHECK(throwsEvalError([] { evaluate("stddev()"); }));
 }
 
+static void testFlooredMod() {
+    CHECK(near(evaluate("mod(7, 3)"), 1));
+    CHECK(near(evaluate("mod(-7, 3)"), 2));
+    CHECK(near(evaluate("-7 % 3"), -1));  // % keeps the sign of the dividend
+    CHECK(near(evaluate("mod(7, -3)"), -2));
+    CHECK(near(evaluate("mod(-7, -3)"), -1));
+    CHECK(near(evaluate("mod(-6, 3)"), 0));
+    CHECK(near(evaluate("mod(5.5, 2)"), 1.5));
+    CHECK(near(evaluate("mod(-450, 360)"), 270));
+    CHECK(throwsEvalError([] { evaluate("mod(1, 0)"); }));
+    CHECK(throwsEvalError([] { evaluate("mod(1)"); }));
+}
+
 static void testCombinatorics() {
     CHECK(near(evaluate("ncr(5, 2)"), 10));
     CHECK(near(evaluate("ncr(52, 5)"), 2598960));
@@ -389,6 +402,7 @@ int main() {
     testTrigAndHyperbolic();
     testCombinatorics();
     testSpread();
+    testFlooredMod();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

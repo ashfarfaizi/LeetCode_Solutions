@@ -20,7 +20,9 @@ A small arithmetic expression evaluator written in C++17, built in stages:
    `0 && 1 / 0` is still a division-by-zero error.
 3. **Evaluator** – computes the RPN result with a value stack and reports
    errors such as division or modulo by zero. `%` is the
-   floating-point remainder (`fmod`), so `-7 % 3 = -1` and `5.5 % 2 = 1.5`.
+   floating-point remainder (`fmod`), so `-7 % 3 = -1` and `5.5 % 2 = 1.5`;
+   `mod(a, b)` is the floored modulo whose sign follows `b`, so
+   `mod(-7, 3) = 2`, which is handy for wrapping angles or indices.
 
 ```cpp
 #include "evaluator.hpp"

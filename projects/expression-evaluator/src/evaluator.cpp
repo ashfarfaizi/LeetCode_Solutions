@@ -98,6 +98,16 @@ double call(const std::string& name, const std::vector<double>& args) {
         if (base <= 0 || base == 1.0) throw EvalError("log() base must be positive and not 1");
         return std::log(x) / std::log(base);
     }
+    if (name == "mod") {
+        // mod(a, b): floored modulo, whose result takes the sign of b (like
+        // Python's %), so mod(-7, 3) is 2 where -7 % 3 is -1. Handy for
+        // wrapping indices and angles into a range.
+        expectArgs(name, args.size(), 2);
+        if (args[1] == 0.0) throw EvalError("modulo by zero");
+        double r = std::fmod(args[0], args[1]);
+        if (r != 0.0 && (r < 0) != (args[1] < 0)) r += args[1];
+        return r;
+    }
     if (name == "if") {
         // if(cond, a, b): a when cond is non-zero, else b. All three
         // arguments are evaluated before the call.
