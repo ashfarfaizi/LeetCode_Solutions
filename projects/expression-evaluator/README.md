@@ -35,7 +35,9 @@ radians to degrees and back, so `sin(rad(30))` is `0.5`), the two-argument `pow 
 `gcd lcm` (integers only, sign ignored), `ncr(n, k)` and `npr(n, k)` for
 combinations and permutations (integers with `0 <= k <= n`, so
 `ncr(52, 5)` is `2598960`), and the variadic
-`min` / `max` / `sum` / `avg` / `median`, e.g. `max(1, hypot(3, 4), 2)`
+`min` / `max` / `sum` / `avg` / `median` / `var` / `stddev` (population
+variance and standard deviation, so `stddev(2, 4, 4, 4, 5, 5, 7, 9)` is
+`2`), e.g. `max(1, hypot(3, 4), 2)`
 is `5`, `avg(1, 2, 6)` is `3` and `median(4, 1, 3, 2)` is `2.5` (the mean
 of the two middle values when the count is even). For conditionals
 there is `not(x)` (`1` when `x` is zero, else `0`) and
