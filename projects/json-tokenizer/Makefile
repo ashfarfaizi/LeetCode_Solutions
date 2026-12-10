@@ -46,6 +46,14 @@ cli-test: build/jtok
 	@printf '{"a":1,\n "a":2}' | ./build/jtok --strict --minify 2>&1 | grep -q '^<stdin>:2:2: error: duplicate key "a" at .a (first defined at line 1, column 2)'
 	@test "$$(printf '{"a":1,"a":2}' | ./build/jtok --minify)" = '{"a":1,"a":2}'
 	@./build/jtok --help | head -1 | grep -q -- '--strict'
+	@test "$$(printf '{"a":{"b":[1, {"c" : 2}]}}' | ./build/jtok --get=.a.b[1])" = '{"c":2}'
+	@test "$$(printf '{"my key":"v"}' | ./build/jtok --get='.["my key"]')" = '"v"'
+	@printf '{"a":1}' | ./build/jtok --get=.b 2>/dev/null; test $$? -eq 3
+	@printf '{"a":1}' | ./build/jtok --get=.b 2>&1 | grep -q '^<stdin>: no value at .b'
+	@printf '{"a":}' | ./build/jtok --get=.a 2>/dev/null; test $$? -eq 1
+	@printf '1' | ./build/jtok --get=a 2>/dev/null; test $$? -eq 2
+	@printf '1' | ./build/jtok --get=. --stats 2>/dev/null; test $$? -eq 2
+	@./build/jtok --help | head -1 | grep -q -- '--get=PATH'
 	@echo "cli tests passed"
 
 clean:
