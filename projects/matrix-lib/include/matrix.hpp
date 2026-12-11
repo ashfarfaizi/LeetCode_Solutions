@@ -41,6 +41,13 @@ public:
         return m;
     }
 
+    // Square matrix with `values` on the main diagonal and zeros elsewhere.
+    static Matrix diag(const std::vector<double>& values) {
+        Matrix m(values.size(), values.size());
+        for (std::size_t i = 0; i < values.size(); ++i) m(i, i) = values[i];
+        return m;
+    }
+
     // Places b to the right of a: [a | b]. Row counts must match.
     static Matrix hstack(const Matrix& a, const Matrix& b) {
         if (a.rows_ != b.rows_) throw std::invalid_argument("shape mismatch in hstack");
@@ -486,6 +493,15 @@ public:
             for (std::size_t r = 0; r < rows_; ++r) basis(r, k) = (*this)(r, pivots[k]);
         }
         return basis;
+    }
+
+    // Main diagonal as a column vector of min(rows(), cols()) entries.
+    // Works for rectangular matrices; diag(m.diagonal()) rebuilds a diagonal m.
+    Matrix diagonal() const {
+        const std::size_t n = std::min(rows_, cols_);
+        Matrix out(n, 1);
+        for (std::size_t i = 0; i < n; ++i) out(i, 0) = (*this)(i, i);
+        return out;
     }
 
     // Copies row r as a 1 x cols() matrix. Throws std::out_of_range.

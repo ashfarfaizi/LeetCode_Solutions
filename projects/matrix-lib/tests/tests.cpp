@@ -202,6 +202,25 @@ static void testReductions() {
     CHECK_THROWS(Matrix().mean(), std::domain_error);
 }
 
+static void testDiag() {
+    Matrix d = Matrix::diag({2, -1, 5});
+    CHECK(d == (Matrix{{2, 0, 0}, {0, -1, 0}, {0, 0, 5}}));
+    CHECK(d.isDiagonal());
+    CHECK(d.determinant() == -10);
+    CHECK(Matrix::diag({1, 1, 1, 1}) == Matrix::identity(4));
+    CHECK(Matrix::diag({}) == Matrix());
+
+    Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    CHECK(m.diagonal() == (Matrix{{1}, {5}, {9}}));
+    CHECK(m.diagonal().sum() == m.trace());
+    CHECK((Matrix{{1, 2, 3}, {4, 5, 6}}).diagonal() == (Matrix{{1}, {5}}));   // wide
+    CHECK((Matrix{{1, 2}, {3, 4}, {5, 6}}).diagonal() == (Matrix{{1}, {4}})); // tall
+    CHECK(Matrix().diagonal().rows() == 0);
+    // Round trip: diag(diagonal()) keeps only the diagonal part.
+    Matrix dv = m.diagonal();
+    CHECK(Matrix::diag({dv(0, 0), dv(1, 0), dv(2, 0)}) == (Matrix{{1, 0, 0}, {0, 5, 0}, {0, 0, 9}}));
+}
+
 static void testMap() {
     Matrix m{{1, -2}, {3, -4}};
     CHECK(m.map([](double x) { return x * x; }) == (Matrix{{1, 4}, {9, 16}}));
@@ -536,6 +555,7 @@ int main() {
     testReshape();
     testCofactorsAndAdjugate();
     testReductions();
+    testDiag();
     testMap();
     testPositiveDefinite();
     testStacking();
