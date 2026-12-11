@@ -202,6 +202,30 @@ static void testReductions() {
     CHECK_THROWS(Matrix().mean(), std::domain_error);
 }
 
+static void testOuterAndDot() {
+    Matrix col{{1}, {2}, {3}};
+    Matrix row{{4, 5}};
+    CHECK(col.isVector() && row.isVector());
+    CHECK(!(Matrix{{1, 2}, {3, 4}}).isVector());
+    CHECK(!Matrix().isVector());
+    CHECK(Matrix::outer(col, row) == (Matrix{{4, 5}, {8, 10}, {12, 15}}));
+    // Orientation of the inputs doesn't matter.
+    CHECK(Matrix::outer(col.transpose(), row.transpose()) == Matrix::outer(col, row));
+    // outer(u, v) == u * v^T for column vectors, and has rank 1.
+    Matrix v{{4}, {5}};
+    CHECK(Matrix::outer(col, v) == col * v.transpose());
+    CHECK(Matrix::outer(col, v).rank() == 1);
+    CHECK_THROWS(Matrix::outer(Matrix{{1, 2}, {3, 4}}, row), std::invalid_argument);
+
+    CHECK(Matrix::dot(col, Matrix{{4}, {5}, {6}}) == 32);
+    CHECK(Matrix::dot(col, Matrix{{4, 5, 6}}) == 32);
+    CHECK(Matrix::dot(col, col) == 14);
+    CHECK(std::fabs(std::sqrt(Matrix::dot(col, col)) - col.frobeniusNorm()) < 1e-12);
+    CHECK(Matrix::dot(Matrix{{1, 0}}, Matrix{{0, 1}}) == 0);  // orthogonal
+    CHECK_THROWS(Matrix::dot(col, row), std::invalid_argument);
+    CHECK_THROWS(Matrix::dot(Matrix(), Matrix()), std::invalid_argument);
+}
+
 static void testDiag() {
     Matrix d = Matrix::diag({2, -1, 5});
     CHECK(d == (Matrix{{2, 0, 0}, {0, -1, 0}, {0, 0, 5}}));
@@ -555,6 +579,7 @@ int main() {
     testReshape();
     testCofactorsAndAdjugate();
     testReductions();
+    testOuterAndDot();
     testDiag();
     testMap();
     testPositiveDefinite();

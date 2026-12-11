@@ -72,6 +72,11 @@ Other products:
 a.hadamard(b);                   // element-wise product; shapes must match
 a.map([](double x) { return x * x; });  // apply a function to every element
 mat::Matrix::kronecker(a, b);    // block matrix [a(i,j) * b]; (ra*rb) x (ca*cb)
+
+mat::Matrix u{{1}, {2}, {3}}, w{{4, 5}};
+mat::Matrix::outer(u, w);        // 3x2 [[4, 5], [8, 10], [12, 15]]; rows or columns accepted
+mat::Matrix::dot(u, u);          // 14; vectors must have equal length
+u.isVector();                    // true for 1 x n or n x 1
 ```
 
 LU factorisation, for solving many systems with the same coefficient matrix:
