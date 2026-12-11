@@ -54,6 +54,8 @@ easy to read and easy to drop into a contest or side project.
   cycles and wheels) and an `is_proper_coloring` checker (`coloring.hpp`)
 - `transitive_closure` reachability matrix for directed or undirected
   graphs, one BFS per vertex in O(V (V + E)) (`reach.hpp`)
+- `transitive_reduction` of a DAG: the fewest edges with the same
+  reachability, e.g. to simplify a dependency graph (`reach.hpp`)
 
 ## Build and test
 
