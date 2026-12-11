@@ -93,6 +93,39 @@ inline std::vector<int> bfs_distances(const Graph& g, int src) {
     return dist;
 }
 
+// Hop eccentricity of every vertex: the largest BFS distance from it to any
+// other vertex, or -1 if some vertex cannot be reached from it. One BFS per
+// vertex, O(V * (V + E)); edge weights are ignored.
+inline std::vector<int> eccentricities(const Graph& g) {
+    const int n = g.size();
+    std::vector<int> ecc(n, 0);
+    for (int v = 0; v < n; ++v) {
+        for (int d : bfs_distances(g, v)) {
+            if (d == -1) {
+                ecc[v] = -1;
+                break;
+            }
+            ecc[v] = std::max(ecc[v], d);
+        }
+    }
+    return ecc;
+}
+
+// Largest and smallest eccentricity (graph diameter and radius in hops).
+// Both are -1 unless every vertex reaches every other (connected, or strongly
+// connected when directed); an empty graph has diameter and radius 0.
+inline int hop_diameter(const Graph& g) {
+    const auto ecc = eccentricities(g);
+    if (std::find(ecc.begin(), ecc.end(), -1) != ecc.end()) return -1;
+    return ecc.empty() ? 0 : *std::max_element(ecc.begin(), ecc.end());
+}
+
+inline int hop_radius(const Graph& g) {
+    const auto ecc = eccentricities(g);
+    if (std::find(ecc.begin(), ecc.end(), -1) != ecc.end()) return -1;
+    return ecc.empty() ? 0 : *std::min_element(ecc.begin(), ecc.end());
+}
+
 // Pre-order of an iterative depth-first search that visits neighbours in
 // insertion order (matching the recursive formulation).
 inline std::vector<int> dfs_order(const Graph& g, int src) {

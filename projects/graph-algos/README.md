@@ -8,6 +8,8 @@ easy to read and easy to drop into a contest or side project.
 - `ga::Graph` — weighted adjacency-list graph (directed or undirected)
 - `bfs_order`, `bfs_distances`, `dfs_order` traversals
 - `connected_components` labelling
+- `eccentricities`, `hop_diameter` and `hop_radius` in BFS hops, for
+  connected (or strongly connected) graphs (`graph.hpp`)
 - `dijkstra` single-source shortest paths with `path_to` reconstruction
   (`shortest_paths.hpp`)
 - `zero_one_bfs` for graphs with 0/1 edge weights in O(V + E)
