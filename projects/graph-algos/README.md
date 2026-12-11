@@ -52,6 +52,8 @@ easy to read and easy to drop into a contest or side project.
   `tree_centers` (leaf peeling) for undirected trees (`tree.hpp`)
 - `dsatur_coloring` vertex colouring heuristic (exact on bipartite graphs,
   cycles and wheels) and an `is_proper_coloring` checker (`coloring.hpp`)
+- `transitive_closure` reachability matrix for directed or undirected
+  graphs, one BFS per vertex in O(V (V + E)) (`reach.hpp`)
 
 ## Build and test
 

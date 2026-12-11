@@ -11,6 +11,7 @@
 #include "cores.hpp"
 #include "tree.hpp"
 #include "coloring.hpp"
+#include "reach.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -904,6 +905,41 @@ static void test_dsatur_coloring() {
     CHECK(throws([] { ga::dsatur_coloring(ga::Graph(2, true)); }));
 }
 
+static void test_transitive_closure() {
+    // 0 -> 1 -> 2, 3 -> 2, 4 isolated
+    ga::Graph d(5, true);
+    d.add_edge(0, 1);
+    d.add_edge(1, 2);
+    d.add_edge(3, 2);
+    auto r = ga::transitive_closure(d);
+    CHECK(r[0][0] && r[0][1] && r[0][2] && !r[0][3] && !r[0][4]);
+    CHECK(!r[1][0] && r[1][2]);
+    CHECK(!r[2][0] && !r[2][1] && r[2][2]);
+    CHECK(r[3][2] && !r[3][0]);
+    CHECK(r[4][4] && !r[4][0]);
+
+    // A directed cycle makes every member reach every other.
+    ga::Graph c(3, true);
+    c.add_edge(0, 1);
+    c.add_edge(1, 2);
+    c.add_edge(2, 0);
+    auto rc = ga::transitive_closure(c);
+    bool all = true;
+    for (int u = 0; u < 3; ++u)
+        for (int v = 0; v < 3; ++v) all = all && rc[u][v];
+    CHECK(all);
+
+    // Undirected: same-component relation, symmetric.
+    ga::Graph u(4);
+    u.add_edge(0, 1);
+    u.add_edge(2, 3);
+    auto ru = ga::transitive_closure(u);
+    CHECK(ru[0][1] && ru[1][0] && ru[2][3] && ru[3][2]);
+    CHECK(!ru[0][2] && !ru[3][1]);
+
+    CHECK(ga::transitive_closure(ga::Graph(0)).empty());
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -930,6 +966,7 @@ int main() {
     test_girth();
     test_tree_diameter_and_centers();
     test_dsatur_coloring();
+    test_transitive_closure();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
