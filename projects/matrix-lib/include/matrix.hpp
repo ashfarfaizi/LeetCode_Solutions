@@ -85,6 +85,16 @@ public:
         return out;
     }
 
+    // Applies f to every element and returns the result, e.g.
+    // m.map([](double x) { return x * x; }). f must be callable as f(double)
+    // and return something convertible to double.
+    template <class F>
+    Matrix map(F f) const {
+        Matrix out = *this;
+        for (double& x : out.data_) x = static_cast<double>(f(x));
+        return out;
+    }
+
     std::size_t rows() const { return rows_; }
     std::size_t cols() const { return cols_; }
     bool isSquare() const { return rows_ == cols_; }

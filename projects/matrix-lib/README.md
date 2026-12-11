@@ -68,6 +68,7 @@ Other products:
 
 ```cpp
 a.hadamard(b);                   // element-wise product; shapes must match
+a.map([](double x) { return x * x; });  // apply a function to every element
 mat::Matrix::kronecker(a, b);    // block matrix [a(i,j) * b]; (ra*rb) x (ca*cb)
 ```
 
