@@ -976,6 +976,41 @@ static void test_transitive_reduction() {
     CHECK(ga::transitive_reduction(ga::Graph(3, true)).edge_count() == 0);
 }
 
+static void test_eccentricities() {
+    // Path 0-1-2-3-4: ends have eccentricity 4, the middle 2.
+    ga::Graph p(5);
+    for (int i = 0; i + 1 < 5; ++i) p.add_edge(i, i + 1, 10);  // weights ignored
+    CHECK(ga::eccentricities(p) == std::vector<int>({4, 3, 2, 3, 4}));
+    CHECK(ga::hop_diameter(p) == 4);
+    CHECK(ga::hop_radius(p) == 2);
+
+    // Star: centre 0 has eccentricity 1, leaves 2.
+    ga::Graph s(4);
+    for (int i = 1; i < 4; ++i) s.add_edge(0, i);
+    CHECK(ga::eccentricities(s) == std::vector<int>({1, 2, 2, 2}));
+    CHECK(ga::hop_diameter(s) == 2 && ga::hop_radius(s) == 1);
+
+    // Disconnected graph: unreachable vertices give -1.
+    ga::Graph d(3);
+    d.add_edge(0, 1);
+    CHECK(ga::eccentricities(d) == std::vector<int>({-1, -1, -1}));
+    CHECK(ga::hop_diameter(d) == -1 && ga::hop_radius(d) == -1);
+
+    // Directed cycle 0->1->2->0 is strongly connected; a path is not.
+    ga::Graph c(3, true);
+    c.add_edge(0, 1);
+    c.add_edge(1, 2);
+    c.add_edge(2, 0);
+    CHECK(ga::eccentricities(c) == std::vector<int>({2, 2, 2}));
+    ga::Graph dp(2, true);
+    dp.add_edge(0, 1);
+    CHECK(ga::eccentricities(dp) == std::vector<int>({1, -1}));
+    CHECK(ga::hop_diameter(dp) == -1);
+
+    CHECK(ga::hop_diameter(ga::Graph(1)) == 0 && ga::hop_radius(ga::Graph(1)) == 0);
+    CHECK(ga::hop_diameter(ga::Graph(0)) == 0);
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1004,6 +1039,7 @@ int main() {
     test_dsatur_coloring();
     test_transitive_closure();
     test_transitive_reduction();
+    test_eccentricities();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
