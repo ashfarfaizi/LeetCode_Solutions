@@ -202,6 +202,20 @@ static void testReductions() {
     CHECK_THROWS(Matrix().mean(), std::domain_error);
 }
 
+static void testMap() {
+    Matrix m{{1, -2}, {3, -4}};
+    CHECK(m.map([](double x) { return x * x; }) == (Matrix{{1, 4}, {9, 16}}));
+    CHECK(m.map([](double x) { return std::fabs(x); }) == (Matrix{{1, 2}, {3, 4}}));
+    CHECK(m.map([](double x) { return x; }) == m);
+    CHECK(m == (Matrix{{1, -2}, {3, -4}}));  // original untouched
+    // Integer-returning callables are converted back to double.
+    CHECK((Matrix{{1.6, -1.6}}).map([](double x) { return static_cast<int>(x); }) == (Matrix{{1, -1}}));
+    Matrix wide(2, 3, 2.0);
+    Matrix sq = wide.map([](double x) { return x * 10; });
+    CHECK(sq.rows() == 2 && sq.cols() == 3 && sq.sum() == 120);
+    CHECK(Matrix().map([](double x) { return x + 1; }) == Matrix());
+}
+
 static void testPositiveDefinite() {
     CHECK((Matrix{{4, 12, -16}, {12, 37, -43}, {-16, -43, 98}}).isPositiveDefinite());
     CHECK((Matrix{{2, -1, 0}, {-1, 2, -1}, {0, -1, 2}}).isPositiveDefinite());
@@ -522,6 +536,7 @@ int main() {
     testReshape();
     testCofactorsAndAdjugate();
     testReductions();
+    testMap();
     testPositiveDefinite();
     testStacking();
     testElementwiseAndKronecker();
