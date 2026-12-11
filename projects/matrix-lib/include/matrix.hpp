@@ -84,6 +84,27 @@ public:
         return out;
     }
 
+    // Outer product of two vectors: (u.size() x v.size()) with entry u_i * v_j.
+    // Each argument may be a row or a column vector (one dimension equal to 1).
+    static Matrix outer(const Matrix& u, const Matrix& v) {
+        if (!u.isVector() || !v.isVector()) throw std::invalid_argument("outer requires two vectors");
+        Matrix out(u.data_.size(), v.data_.size());
+        for (std::size_t i = 0; i < u.data_.size(); ++i)
+            for (std::size_t j = 0; j < v.data_.size(); ++j) out(i, j) = u.data_[i] * v.data_[j];
+        return out;
+    }
+
+    // Dot product of two vectors with the same number of elements, either of
+    // which may be a row or a column.
+    static double dot(const Matrix& u, const Matrix& v) {
+        if (!u.isVector() || !v.isVector() || u.data_.size() != v.data_.size()) {
+            throw std::invalid_argument("dot requires two vectors of equal length");
+        }
+        double s = 0.0;
+        for (std::size_t i = 0; i < u.data_.size(); ++i) s += u.data_[i] * v.data_[i];
+        return s;
+    }
+
     // Element-wise (Hadamard) product. Shapes must match.
     Matrix hadamard(const Matrix& o) const {
         requireSameShape(o, "hadamard");
@@ -105,6 +126,8 @@ public:
     std::size_t rows() const { return rows_; }
     std::size_t cols() const { return cols_; }
     bool isSquare() const { return rows_ == cols_; }
+    // True for a 1 x n or n x 1 matrix (including 1 x 1); false when empty.
+    bool isVector() const { return !data_.empty() && (rows_ == 1 || cols_ == 1); }
 
     double& operator()(std::size_t r, std::size_t c) { return data_[r * cols_ + c]; }
     double operator()(std::size_t r, std::size_t c) const { return data_[r * cols_ + c]; }
