@@ -23,6 +23,8 @@ p *= a;                          // in-place product
 mat::Matrix t = p.transpose();
 
 auto id = mat::Matrix::identity(3);
+mat::Matrix::diag({1, 2, 3});     // 3x3 with 1, 2, 3 on the diagonal
+a.diagonal();                    // [1; 4]: main diagonal as a column, any shape
 mat::Matrix fib{{1, 1}, {1, 0}};
 fib.pow(10)(0, 1);               // 55: fast exponentiation by squaring
 a.trace();                       // sum of the diagonal (square only)
