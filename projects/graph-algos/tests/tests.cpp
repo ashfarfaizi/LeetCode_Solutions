@@ -940,6 +940,42 @@ static void test_transitive_closure() {
     CHECK(ga::transitive_closure(ga::Graph(0)).empty());
 }
 
+static void test_transitive_reduction() {
+    // 0->1->2->3 plus shortcuts 0->2, 0->3, 1->3 and a parallel 0->1.
+    ga::Graph d(4, true);
+    d.add_edge(0, 1, 5);
+    d.add_edge(0, 1, 9);
+    d.add_edge(1, 2);
+    d.add_edge(2, 3);
+    d.add_edge(0, 2);
+    d.add_edge(0, 3);
+    d.add_edge(1, 3);
+    ga::Graph r = ga::transitive_reduction(d);
+    CHECK(r.directed());
+    CHECK(r.edge_count() == 3);
+    CHECK(r.neighbors(0).size() == 1 && r.neighbors(0)[0].to == 1 && r.neighbors(0)[0].weight == 5);
+    CHECK(r.neighbors(1).size() == 1 && r.neighbors(1)[0].to == 2);
+    CHECK(r.neighbors(2).size() == 1 && r.neighbors(2)[0].to == 3);
+    CHECK(ga::transitive_closure(r) == ga::transitive_closure(d));
+
+    // Diamond 0->{1,2}->3 is already minimal.
+    ga::Graph m(4, true);
+    m.add_edge(0, 1);
+    m.add_edge(0, 2);
+    m.add_edge(1, 3);
+    m.add_edge(2, 3);
+    CHECK(ga::transitive_reduction(m).edge_count() == 4);
+    m.add_edge(0, 3);  // now redundant
+    CHECK(ga::transitive_reduction(m).edge_count() == 4);
+
+    ga::Graph cyc(2, true);
+    cyc.add_edge(0, 1);
+    cyc.add_edge(1, 0);
+    CHECK(throws([&] { ga::transitive_reduction(cyc); }));
+    CHECK(throws([&] { ga::transitive_reduction(ga::Graph(2)); }));
+    CHECK(ga::transitive_reduction(ga::Graph(3, true)).edge_count() == 0);
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -967,6 +1003,7 @@ int main() {
     test_tree_diameter_and_centers();
     test_dsatur_coloring();
     test_transitive_closure();
+    test_transitive_reduction();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
