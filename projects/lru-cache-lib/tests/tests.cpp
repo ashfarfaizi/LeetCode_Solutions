@@ -356,6 +356,28 @@ static void testTTLCache() {
     CHECK(threw);
 }
 
+static void testTTLTimeToLiveAndRefresh() {
+    using namespace std::chrono_literals;
+    lru::TTLLRUCache<std::string, int, std::hash<std::string>, FakeClock> c(2, 100ms);
+    CHECK(!c.timeToLive("a"));
+    CHECK(!c.refresh("a"));
+    c.put("a", 1);
+    FakeClock::advance(30);
+    CHECK(c.timeToLive("a") == std::chrono::milliseconds(70));
+    c.put("b", 2);                           // order: b, a
+    FakeClock::advance(50);                  // a: 20ms left, b: 50ms left
+    CHECK(c.refresh("a"));                   // a: 100ms left, order: a, b
+    CHECK(c.timeToLive("a") == std::chrono::milliseconds(100));
+    c.put("c", 3);                           // evicts b (least recent)
+    CHECK(c.contains("a") && !c.contains("b"));
+    FakeClock::advance(100);                 // everything expired
+    CHECK(!c.timeToLive("a"));
+    CHECK(c.size() == 2);
+    CHECK(!c.refresh("a"));                  // expired entry is dropped
+    CHECK(c.size() == 1);
+    CHECK(c.stats().hits == 0 && c.stats().misses == 0);
+}
+
 static void testLFUCache() {
     lru::LFUCache<int, int> c(2);
     c.put(1, 10);
@@ -518,6 +540,7 @@ int main() {
     testConcurrentCache();
     testConcurrentForwarding();
     testTTLCache();
+    testTTLTimeToLiveAndRefresh();
     testLFUCache();
     testLFUPeekAndResize();
     testLFUEvictionCallback();

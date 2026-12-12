@@ -81,6 +81,17 @@ Expired entries are removed lazily on lookup (counting as a miss) or by
 been touched yet. The clock is the last template parameter (default
 `std::chrono::steady_clock`), which lets tests substitute a fake one.
 
+`timeToLive(k)` reports how long a live entry has left (`nullopt` if it is
+missing or expired), and `refresh(k)` restarts its timer and marks it most
+recently used without rewriting the value, which suits sliding sessions:
+
+```cpp
+if (sessions.refresh(sessionId)) serve(request);  // extends by the full ttl
+else redirectToLogin();
+```
+
+Neither call counts towards hits or misses.
+
 When access frequency matters more than recency, `lru::LFUCache` (in
 `lfu_cache.hpp`) evicts the least frequently used entry instead, breaking
 ties by recency. `get`, `put`, `contains`, `erase` and `clear` mirror
