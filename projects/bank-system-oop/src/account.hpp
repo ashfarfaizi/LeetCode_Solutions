@@ -99,6 +99,9 @@ public:
     SavingsAccount(int id, std::string owner, int annualRateBps);
     std::string kind() const override { return "savings"; }
     int annualRateBps() const { return annualRateBps_; }
+    // Changes the annual rate for future interest payments; throws
+    // std::invalid_argument outside 0..10000 bps (0% to 100%).
+    void setAnnualRateBps(int annualRateBps);
 
     // Credits one month of interest (annual rate / 12), rounded half up to
     // the nearest cent, and returns the amount credited. Negative or zero

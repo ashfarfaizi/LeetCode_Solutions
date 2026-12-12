@@ -68,6 +68,13 @@ void Bank::setOverdraftLimit(int id, Cents limit) {
     checking->setOverdraftLimit(limit);
 }
 
+void Bank::setInterestRate(int id, int annualRateBps) {
+    auto* savings = dynamic_cast<SavingsAccount*>(&get(id));
+    if (!savings)
+        throw std::invalid_argument("account " + std::to_string(id) + " is not a savings account");
+    savings->setAnnualRateBps(annualRateBps);
+}
+
 void Bank::close(int id) {
     const Account& a = get(id);
     if (a.balance() != 0)

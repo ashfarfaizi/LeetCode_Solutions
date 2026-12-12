@@ -91,6 +91,15 @@ limit, so an existing debt never silently breaks the rules:
 error: account 2 is overdrawn by 80.00, more than the new limit
 ```
 
+A savings account's rate can be changed with `set-rate ID RATE` (an annual
+percentage, as for `open-savings`). The new rate applies from the next
+`interest` payment; interest already paid stays on the statement:
+
+```
+> set-rate 3 2.25
+interest rate of account 3 is now 2.25%
+```
+
 Account types share the `Account` interface; each subclass only overrides
 `kind()` and, for overdrafts, the protected `minimumBalance()` hook, so
 `withdraw()` validation lives in one place.

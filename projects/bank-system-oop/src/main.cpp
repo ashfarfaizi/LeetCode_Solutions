@@ -17,6 +17,7 @@ void printHelp() {
                  "  open-checking LIMIT NAME   checking account, overdraft up to LIMIT\n"
                  "  open-savings RATE NAME     savings account, RATE = annual % (e.g. 4.5)\n"
                  "  set-limit ID LIMIT   change a checking account's overdraft limit\n"
+                 "  set-rate ID RATE     change a savings account's annual % rate\n"
                  "  interest             pay one month of interest to savings accounts\n"
                  "  deposit ID AMOUNT [MEMO]   add money (e.g. 12.50)\n"
                  "  withdraw ID AMOUNT [MEMO]  take money out\n"
@@ -68,6 +69,15 @@ int main() {
                 bank::Cents c = bank::parseMoney(limit);
                 b.setOverdraftLimit(id, c);
                 std::cout << "overdraft limit of account " << id << " is now " << bank::formatMoney(c) << "\n";
+            } else if (cmd == "set-rate") {
+                int id;
+                std::string rate;
+                if (!(in >> id >> rate)) throw std::invalid_argument("usage: set-rate ID RATE");
+                // Same trick as open-savings: "4.5" parses as 450 basis points.
+                bank::Cents bps = bank::parseMoney(rate);
+                if (bps > 10000) throw std::invalid_argument("interest rate must be between 0% and 100%");
+                b.setInterestRate(id, static_cast<int>(bps));
+                std::cout << "interest rate of account " << id << " is now " << bank::formatMoney(bps) << "%\n";
             } else if (cmd == "interest") {
                 std::cout << "paid " << bank::formatMoney(b.applyMonthlyInterest()) << " interest\n";
             } else if (cmd == "deposit" || cmd == "withdraw") {

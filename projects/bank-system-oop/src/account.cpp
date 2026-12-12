@@ -38,10 +38,21 @@ void CheckingAccount::setOverdraftLimit(Cents limit) {
     overdraftLimit_ = limit;
 }
 
+namespace {
+void checkRate(int annualRateBps) {
+    if (annualRateBps < 0 || annualRateBps > 10000)
+        throw std::invalid_argument("interest rate must be between 0% and 100%");
+}
+}  // namespace
+
 SavingsAccount::SavingsAccount(int id, std::string owner, int annualRateBps)
     : Account(id, std::move(owner)), annualRateBps_(annualRateBps) {
-    if (annualRateBps_ < 0 || annualRateBps_ > 10000)
-        throw std::invalid_argument("interest rate must be between 0% and 100%");
+    checkRate(annualRateBps_);
+}
+
+void SavingsAccount::setAnnualRateBps(int annualRateBps) {
+    checkRate(annualRateBps);
+    annualRateBps_ = annualRateBps;
 }
 
 Cents SavingsAccount::applyMonthlyInterest() {
