@@ -47,8 +47,12 @@ public:
     // this account allows (zero for a basic account).
     void withdraw(Cents amount, const std::string& memo = "withdrawal");
 
+    // Most that can be withdrawn right now: the balance plus any unused
+    // overdraft. Never negative.
+    Cents available() const { return std::max<Cents>(0, balance_ - minimumBalance()); }
+
     // True if withdraw(amount) would succeed.
-    bool canWithdraw(Cents amount) const { return amount > 0 && balance_ - amount >= minimumBalance(); }
+    bool canWithdraw(Cents amount) const { return amount > 0 && amount <= available(); }
 
     // Every successful balance change, oldest first.
     const std::vector<Transaction>& history() const { return history_; }

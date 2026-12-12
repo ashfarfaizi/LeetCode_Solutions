@@ -267,6 +267,22 @@ static void testSetInterestRate() {
     CHECK_THROWS(b.setInterestRate(42, 100), std::out_of_range);
 }
 
+static void testAvailable() {
+    bank::Bank b;
+    int plain = b.open("Ada");
+    int c = b.openChecking("Bo", 5000);
+    CHECK(b.get(plain).available() == 0);
+    CHECK(b.get(c).available() == 5000);                 // overdraft only
+    b.deposit(plain, 1234);
+    CHECK(b.get(plain).available() == 1234);
+    b.withdraw(c, 2000);                                  // -20.00
+    CHECK(b.get(c).available() == 3000);
+    CHECK(b.get(c).canWithdraw(3000) && !b.get(c).canWithdraw(3001));
+    b.withdraw(c, b.get(c).available());                  // draw down to the limit
+    CHECK(b.get(c).balance() == -5000 && b.get(c).available() == 0);
+    CHECK(!b.get(c).canWithdraw(0));
+}
+
 static void testRecentHistory() {
     bank::Account a(1, "Ada");
     CHECK(a.recentHistory(3).empty());
@@ -334,6 +350,7 @@ int main() {
     testRename();
     testSetOverdraftLimit();
     testSetInterestRate();
+    testAvailable();
     testRecentHistory();
     testCsv();
     testSummaryByKind();
