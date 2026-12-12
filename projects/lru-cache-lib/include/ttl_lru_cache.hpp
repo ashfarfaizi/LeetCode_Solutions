@@ -42,6 +42,31 @@ public:
         return s && !expired(*s);
     }
 
+    // Time left before key expires, or nullopt if it is missing or already
+    // expired. Does not change recency or stats.
+    std::optional<Duration> timeToLive(const Key& key) const {
+        const Slot* s = cache_.peekPtr(key);
+        if (!s || expired(*s)) return std::nullopt;
+        return s->expiresAt - Clock::now();
+    }
+
+    // Restarts the expiry timer of a live entry without rewriting its value
+    // and marks it most recently used. Returns false (removing the entry if
+    // it had expired) when there was nothing live to refresh.
+    bool refresh(const Key& key) {
+        const Slot* s = cache_.peekPtr(key);
+        if (!s) return false;
+        if (expired(*s)) {
+            cache_.erase(key);
+            return false;
+        }
+        // The slot itself is not const (it lives in the cache's list), so
+        // updating it in place avoids copying the value through put().
+        const_cast<Slot*>(s)->expiresAt = Clock::now() + ttl_;
+        cache_.touch(key);
+        return true;
+    }
+
     bool erase(const Key& key) { return cache_.erase(key); }
     void clear() { cache_.clear(); }
 
