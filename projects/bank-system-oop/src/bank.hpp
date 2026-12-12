@@ -50,6 +50,11 @@ public:
     // CheckingAccount::setOverdraftLimit for the other errors).
     void setOverdraftLimit(int id, Cents limit);
 
+    // Changes the annual interest rate (basis points) of savings account
+    // `id`. Throws std::invalid_argument if the account is not a savings
+    // account or the rate is out of range. Already-paid interest is kept.
+    void setInterestRate(int id, int annualRateBps);
+
     // Moves money between two different accounts. Either both sides are
     // updated or (on any exception) neither is.
     void transfer(int from, int to, Cents amount);

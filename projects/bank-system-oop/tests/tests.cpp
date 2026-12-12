@@ -249,6 +249,24 @@ static void testSetOverdraftLimit() {
     CHECK_THROWS(b.setOverdraftLimit(42, 100), std::out_of_range);
 }
 
+static void testSetInterestRate() {
+    bank::Bank b;
+    int s = b.openSavings("Cy", 1200);                    // 12% a year = 1% a month
+    int plain = b.open("Ada");
+    b.deposit(s, 100000);
+    CHECK(b.applyMonthlyInterest() == 1000);
+    b.setInterestRate(s, 600);                            // 0.5% a month
+    CHECK(b.applyMonthlyInterest() == 505);               // 1010.00 * 0.5%
+    CHECK(b.get(s).balance() == 101505);
+    b.setInterestRate(s, 0);
+    CHECK(b.applyMonthlyInterest() == 0);
+    CHECK_THROWS(b.setInterestRate(s, -1), std::invalid_argument);
+    CHECK_THROWS(b.setInterestRate(s, 10001), std::invalid_argument);
+    CHECK(static_cast<const bank::SavingsAccount&>(b.get(s)).annualRateBps() == 0);
+    CHECK_THROWS(b.setInterestRate(plain, 100), std::invalid_argument);
+    CHECK_THROWS(b.setInterestRate(42, 100), std::out_of_range);
+}
+
 static void testRecentHistory() {
     bank::Account a(1, "Ada");
     CHECK(a.recentHistory(3).empty());
@@ -315,6 +333,7 @@ int main() {
     testTopByBalance();
     testRename();
     testSetOverdraftLimit();
+    testSetInterestRate();
     testRecentHistory();
     testCsv();
     testSummaryByKind();
