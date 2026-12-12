@@ -100,6 +100,15 @@ public:
         return items_.front().second;
     }
 
+    // Marks key as most recently used without reading it, e.g. to keep a
+    // hot entry alive. Returns whether key was cached. Not counted in stats.
+    bool touch(const Key& key) {
+        auto it = index_.find(key);
+        if (it == index_.end()) return false;
+        items_.splice(items_.begin(), items_, it->second);
+        return true;
+    }
+
     // True if key is cached; does not change recency.
     bool contains(const Key& key) const { return index_.count(key) != 0; }
 

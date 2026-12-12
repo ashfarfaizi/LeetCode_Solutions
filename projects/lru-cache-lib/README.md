@@ -26,6 +26,7 @@ Other operations:
 | `putIfAbsent(k, v)` | inserts only if `k` is missing; returns whether it did, never touches an existing entry |
 | `peek(k)`       | like `get` but does not change recency              |
 | `contains(k)`   | membership test, does not change recency            |
+| `touch(k)`      | marks `k` most recently used without reading it; returns whether it was cached |
 | `peekPtr(k)`    | pointer to the stored value or `nullptr`, no copy   |
 | `erase(k)`      | removes `k`, returns whether it was present         |
 | `eraseIf(pred)` | removes entries where `pred(k, v)` holds, returns the count |
