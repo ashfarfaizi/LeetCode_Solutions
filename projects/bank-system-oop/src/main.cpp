@@ -25,6 +25,7 @@ void printHelp() {
                  "  rename ID NAME       change an account's owner name\n"
                  "  close ID             close an account (balance must be 0.00)\n"
                  "  balance ID           show one account\n"
+                 "  available ID         how much can be withdrawn (incl. overdraft)\n"
                  "  statement ID [N]     show an account's history (last N entries)\n"
                  "  csv ID               print an account's history as CSV\n"
                  "  list                 show all accounts\n"
@@ -130,6 +131,11 @@ int main() {
                 if (!(in >> id)) throw std::invalid_argument("usage: balance ID");
                 const auto& a = b.get(id);
                 std::cout << a.id() << " " << a.owner() << " " << bank::formatMoney(a.balance()) << "\n";
+            } else if (cmd == "available") {
+                int id;
+                if (!(in >> id)) throw std::invalid_argument("usage: available ID");
+                bank::Cents avail = b.get(id).available();  // may throw: print nothing first
+                std::cout << "available " << bank::formatMoney(avail) << "\n";
             } else if (cmd == "list" || cmd == "find") {
                 std::string query;
                 if (cmd == "find" && !std::getline(in >> std::ws, query))

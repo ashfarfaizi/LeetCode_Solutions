@@ -100,6 +100,18 @@ percentage, as for `open-savings`). The new rate applies from the next
 interest rate of account 3 is now 2.25%
 ```
 
+`available ID` shows how much could be withdrawn right now: the balance plus
+whatever overdraft a checking account has left (never below zero):
+
+```
+> open-checking 100 Bo
+opened account 2
+> withdraw 2 30
+balance -30.00
+> available 2
+available 70.00
+```
+
 Account types share the `Account` interface; each subclass only overrides
 `kind()` and, for overdrafts, the protected `minimumBalance()` hook, so
 `withdraw()` validation lives in one place.
