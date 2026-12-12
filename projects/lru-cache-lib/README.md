@@ -147,6 +147,16 @@ lru capacity 2: 1 hits, 9 misses, 7 evictions, hit rate 10.0%
 lfu capacity 2: 2 hits, 8 misses, 6 evictions, hit rate 20.0%
 ```
 
+`--warmup=N` still replays the first `N` requests (so the cache starts
+full) but leaves them out of the counts, which keeps cold-start misses from
+dragging down the hit rate of long traces:
+
+```sh
+$ echo "a b c a d a b e a b" | ./build/cache_sim --warmup=3 3
+requests: 10 (3 warm-up, not counted)
+capacity 3: 4 hits, 3 misses, 3 evictions, hit rate 57.1%
+```
+
 Or without make:
 
 ```sh
