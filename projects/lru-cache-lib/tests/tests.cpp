@@ -185,6 +185,19 @@ static void testKeysAndForEach() {
     CHECK(c.stats().hits == 1);
 }
 
+static void testTouch() {
+    lru::LRUCache<int, int> c(2);
+    CHECK(!c.touch(1));                     // missing key
+    c.put(1, 10);
+    c.put(2, 20);                           // order: 2, 1
+    CHECK(c.touch(1));                      // order: 1, 2
+    CHECK((c.keys() == std::vector<int>{1, 2}));
+    c.put(3, 30);                           // evicts 2, not 1
+    CHECK(c.contains(1) && !c.contains(2));
+    CHECK(c.peek(1) == 10);                 // value untouched
+    CHECK(c.stats().hits == 0 && c.stats().misses == 0);
+}
+
 static void testConcurrentCache() {
     lru::ConcurrentLRUCache<int, int> c(64);
     std::atomic<int> computed{0};
@@ -497,6 +510,7 @@ int main() {
     testEvictionCallback();
     testResize();
     testKeysAndForEach();
+    testTouch();
     testPopLeastRecent();
     testGetOrPut();
     testPutIfAbsent();
