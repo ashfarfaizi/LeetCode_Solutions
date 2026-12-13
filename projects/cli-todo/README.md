@@ -15,6 +15,7 @@ todo [-f FILE] rm ID...      # delete tasks
 todo [-f FILE] edit ID TEXT  # replace a task's text
 todo [-f FILE] append ID TEXT  # add TEXT to the end of a task
 todo [-f FILE] prepend ID TEXT # add TEXT to the start of a task
+todo [-f FILE] dup ID        # copy a task as a new pending task
 todo [-f FILE] pri ID LEVEL  # change a task's priority
 todo [-f FILE] find [--pending | --done] TEXT  # tasks containing TEXT (any case)
 todo [-f FILE] next          # show the task to work on next
@@ -71,6 +72,10 @@ any is unknown nothing is changed and the command exits `1`.
 `done --all` marks every pending task done in one go and prints how many
 it changed. `undo --all` is its inverse: it reopens every completed task
 (handy for resetting a recurring checklist) and prints how many it changed.
+
+`dup ID` adds a new pending task with the same text and priority as task
+`ID` (done or not) and prints its id, like `add`. It is the quick way to
+repeat a recurring chore: `todo dup 4` after finishing "water plants".
 
 `export --md` writes the list, in `list` order, as a Markdown task list
 (`- [ ]` / `- [x]`) that renders as a checklist on GitHub. High-priority

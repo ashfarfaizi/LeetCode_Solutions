@@ -138,6 +138,20 @@ static void testPrepend() {
     CHECK(!l.prepend(99, "x"));
 }
 
+static void testDuplicate() {
+    todo::TodoList l;
+    int a = l.add("water plants", todo::Priority::Low);
+    l.complete(a);
+    auto copy = l.duplicate(a);
+    CHECK(copy && *copy == a + 1);
+    CHECK(l.find(*copy)->text == "water plants");
+    CHECK(l.find(*copy)->priority == todo::Priority::Low);
+    CHECK(!l.find(*copy)->done);   // the copy starts pending
+    CHECK(l.find(a)->done);        // the original is untouched
+    CHECK(!l.duplicate(99));
+    CHECK(l.tasks().size() == 2);  // failed duplicate adds nothing
+}
+
 static void testPriorities() {
     CHECK(todo::parsePriority("high") == todo::Priority::High);
     CHECK(todo::parsePriority("l") == todo::Priority::Low);
@@ -328,6 +342,7 @@ int main() {
     testRemoveAndEdit();
     testAppend();
     testPrepend();
+    testDuplicate();
     testPriorities();
     testLoadsV1Files();
     testClearDone();
