@@ -19,6 +19,7 @@ todo [-f FILE] dup ID        # copy a task as a new pending task
 todo [-f FILE] pri ID LEVEL  # change a task's priority
 todo [-f FILE] find [--pending | --done] TEXT  # tasks containing TEXT (any case)
 todo [-f FILE] next          # show the task to work on next
+todo [-f FILE] count [--pending | --done]  # print just the number of tasks
 todo [-f FILE] stats         # counts of done/pending tasks by priority
 todo [-f FILE] clear         # delete all completed tasks
 todo [-f FILE] export --md   # print the list as a Markdown checklist
@@ -73,6 +74,10 @@ any is unknown nothing is changed and the command exits `1`.
 `done --all` marks every pending task done in one go and prints how many
 it changed. `undo --all` is its inverse: it reopens every completed task
 (handy for resetting a recurring checklist) and prints how many it changed.
+
+`count` prints only a number (all tasks, or just pending or done ones), so
+it drops straight into a shell prompt or status bar:
+`PS1='[$(todo count --pending)] $ '`. It always exits `0`, even for `0`.
 
 `dup ID` adds a new pending task with the same text and priority as task
 `ID` (done or not) and prints its id, like `add`. It is the quick way to

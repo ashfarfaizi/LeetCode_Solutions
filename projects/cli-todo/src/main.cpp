@@ -22,6 +22,7 @@ const char* const kUsage =
     "       todo [-f FILE] pri ID LEVEL\n"
     "       todo [-f FILE] find [--pending | --done] TEXT...\n"
     "       todo [-f FILE] next\n"
+    "       todo [-f FILE] count [--pending | --done]\n"
     "       todo [-f FILE] stats\n"
     "       todo [-f FILE] clear\n"
     "       todo [-f FILE] export --md | --csv | --json\n"
@@ -144,6 +145,13 @@ int main(int argc, char** argv) {
                 return 1;
             }
             std::cout << todo::format(*t) << '\n';
+        } else if (cmd == "count") {
+            // A bare number, convenient for shell prompts and status bars.
+            const todo::Stats s = list.stats();
+            if (i == args.size()) std::cout << s.total << '\n';
+            else if (i + 1 == args.size() && args[i] == "--pending") std::cout << s.pending << '\n';
+            else if (i + 1 == args.size() && args[i] == "--done") std::cout << s.done << '\n';
+            else return usage();
         } else if (cmd == "stats") {
             if (i != args.size()) return usage();
             const todo::Stats s = list.stats();
