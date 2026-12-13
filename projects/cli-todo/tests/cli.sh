@@ -102,6 +102,10 @@ A="$DIR/append.txt"
 expect "append extends text and keeps priority" "[ ] 1  (high) email Bob about the invoice" "$("$BIN" -f "$A" list)"
 "$BIN" -f "$A" append 1 2>/dev/null; expect "append without text is usage error" 2 $?
 "$BIN" -f "$A" append 7 more 2>/dev/null; expect "append to unknown id exits 1" 1 $?
+"$BIN" -f "$A" prepend 1 re:
+expect "prepend adds text at the start" "[ ] 1  (high) re: email Bob about the invoice" "$("$BIN" -f "$A" list)"
+"$BIN" -f "$A" prepend 1 2>/dev/null; expect "prepend without text is usage error" 2 $?
+"$BIN" -f "$A" prepend 7 more 2>/dev/null; expect "prepend to unknown id exits 1" 1 $?
 
 D="$DIR/doneall.txt"
 "$BIN" -f "$D" add a >/dev/null

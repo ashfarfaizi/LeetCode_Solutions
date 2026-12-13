@@ -50,6 +50,10 @@ public:
     // space if the text was empty); returns false if no task has that id.
     bool append(int id, const std::string& more);
 
+    // Adds `more` to the start of a task's text, the mirror of append();
+    // returns false if no task has that id.
+    bool prepend(int id, const std::string& more);
+
     // Changes a task's priority; returns false if no task has that id.
     bool setPriority(int id, Priority p);
 

@@ -123,6 +123,21 @@ static void testAppend() {
     CHECK(!l.append(99, "x"));
 }
 
+static void testPrepend() {
+    todo::TodoList l;
+    int id = l.add("call mum");
+    CHECK(l.prepend(id, "URGENT:"));
+    CHECK(l.find(id)->text == "URGENT: call mum");
+    CHECK(l.prepend(id, ""));  // no-op, no leading space
+    CHECK(l.find(id)->text == "URGENT: call mum");
+    CHECK(l.prepend(id, "a\nb"));  // newlines sanitized like add/edit
+    CHECK(l.find(id)->text == "a b URGENT: call mum");
+    int empty = l.add("");
+    CHECK(l.prepend(empty, "x"));
+    CHECK(l.find(empty)->text == "x");
+    CHECK(!l.prepend(99, "x"));
+}
+
 static void testPriorities() {
     CHECK(todo::parsePriority("high") == todo::Priority::High);
     CHECK(todo::parsePriority("l") == todo::Priority::Low);
@@ -312,6 +327,7 @@ int main() {
     testRejectsMalformed();
     testRemoveAndEdit();
     testAppend();
+    testPrepend();
     testPriorities();
     testLoadsV1Files();
     testClearDone();

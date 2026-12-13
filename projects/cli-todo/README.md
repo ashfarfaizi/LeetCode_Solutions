@@ -14,6 +14,7 @@ todo [-f FILE] undo --all    # mark every done task as pending again
 todo [-f FILE] rm ID...      # delete tasks
 todo [-f FILE] edit ID TEXT  # replace a task's text
 todo [-f FILE] append ID TEXT  # add TEXT to the end of a task
+todo [-f FILE] prepend ID TEXT # add TEXT to the start of a task
 todo [-f FILE] pri ID LEVEL  # change a task's priority
 todo [-f FILE] find [--pending | --done] TEXT  # tasks containing TEXT (any case)
 todo [-f FILE] next          # show the task to work on next
