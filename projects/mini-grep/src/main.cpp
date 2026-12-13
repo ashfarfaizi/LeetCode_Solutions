@@ -63,7 +63,33 @@ void help() {
                  "  --exclude-dir=GLOB  with -r, skip directories whose name matches GLOB\n"
                  "  --color[=WHEN]  highlight matches; WHEN is always, never or auto (default)\n"
                  "  --label=NAME    show NAME instead of (standard input)\n"
+                 "\nLong forms: --ignore-case --line-number --byte-offset --count --invert-match\n"
+                 "  --word-regexp --line-regexp --only-matching --files-with-matches\n"
+                 "  --files-without-match --quiet/--silent --no-messages --recursive\n"
+                 "  --with-filename --no-filename\n"
                  "\nExit status: 0 if a line was selected, 1 if none, 2 on error.\n";
+}
+
+// GNU-style long names for the single-letter switches. main() rewrites a
+// matching argument to its short form before parsing it.
+struct LongFlag {
+    const char* name;
+    char letter;
+};
+constexpr LongFlag kLongFlags[] = {
+    {"--ignore-case", 'i'},      {"--line-number", 'n'},        {"--byte-offset", 'b'},
+    {"--count", 'c'},            {"--invert-match", 'v'},       {"--word-regexp", 'w'},
+    {"--line-regexp", 'x'},      {"--only-matching", 'o'},      {"--files-with-matches", 'l'},
+    {"--files-without-match", 'L'}, {"--quiet", 'q'},           {"--silent", 'q'},
+    {"--no-messages", 's'},      {"--recursive", 'r'},          {"--with-filename", 'H'},
+    {"--no-filename", 'h'},
+};
+
+// The short letter for a long switch name, or '\0' if there is none.
+char longFlagLetter(const std::string& arg) {
+    for (const auto& f : kLongFlags)
+        if (arg == f.name) return f.letter;
+    return '\0';
 }
 
 // Parses a non-negative decimal count; returns false on anything else.
@@ -225,6 +251,7 @@ int main(int argc, char** argv) {
             stdinName = arg.substr(8);  // may be empty, like grep
             continue;
         }
+        if (const char letter = longFlagLetter(arg)) arg = std::string("-") + letter;
         if (arg.size() > 2 && arg[0] == '-' && arg[1] == '-') {
             std::cerr << "mgrep: unknown option " << arg << '\n';
             usage();
