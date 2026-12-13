@@ -153,5 +153,17 @@ expect "export --json" '[
 ]' "$("$BIN" -f "$J" export --json)"
 "$BIN" -f "$J" export --xml 2>/dev/null; expect "unknown export format is usage error" 2 $?
 
+K="$DIR/count.txt"
+expect "count of empty list" "0" "$("$BIN" -f "$K" count)"
+"$BIN" -f "$K" add a >/dev/null
+"$BIN" -f "$K" add b >/dev/null
+"$BIN" -f "$K" add c >/dev/null
+"$BIN" -f "$K" done 2
+expect "count" "3" "$("$BIN" -f "$K" count)"
+expect "count --pending" "2" "$("$BIN" -f "$K" count --pending)"
+expect "count --done" "1" "$("$BIN" -f "$K" count --done)"
+"$BIN" -f "$K" count --all 2>/dev/null; expect "count bad flag is usage error" 2 $?
+"$BIN" -f "$K" count --done --pending 2>/dev/null; expect "count two flags is usage error" 2 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail
