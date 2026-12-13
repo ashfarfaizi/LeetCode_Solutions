@@ -104,5 +104,18 @@ err=$("$MGREP" --no-messages beta "$tmp/missing" 2>&1); check "--no-messages" "2
 out=$("$MGREP" --recursive --byte-offset --include=a.txt beta "$tmp"); check "--recursive --byte-offset" "$tmp/a.txt:6:beta" "$out"
 "$MGREP" --ignore beta "$tmp/a.txt" 2> /dev/null; check "abbreviated long option rejected" "2" "$?"
 
+printf 'a1\nb\nc\na2\nd\na3\n' > "$tmp/d.txt"
+out=$("$MGREP" --max-count=2 a "$tmp/d.txt" | tr '\n' '|'); check "--max-count" "a1|a2|" "$out"
+out=$("$MGREP" --after-context=1 a2 "$tmp/d.txt" | tr '\n' '|'); check "--after-context" "a2|d|" "$out"
+out=$("$MGREP" --before-context=1 a2 "$tmp/d.txt" | tr '\n' '|'); check "--before-context" "c|a2|" "$out"
+out=$("$MGREP" --context=1 c "$tmp/d.txt" | tr '\n' '|'); check "--context" "b|c|a2|" "$out"
+out=$("$MGREP" --regexp=b --regexp=d "$tmp/d.txt" | tr '\n' '|'); check "--regexp repeated" "b|d|" "$out"
+out=$("$MGREP" -c --regexp= "$tmp/d.txt"); check "--regexp= matches every line" "6" "$out"
+printf 'a3\nc\n' > "$tmp/pats"
+out=$("$MGREP" --file="$tmp/pats" "$tmp/d.txt" | tr '\n' '|'); check "--file" "c|a3|" "$out"
+"$MGREP" --max-count=0 a "$tmp/d.txt" 2> /dev/null; check "--max-count=0 rejected" "2" "$?"
+"$MGREP" --context=x a "$tmp/d.txt" 2> /dev/null; check "--context bad number" "2" "$?"
+err=$("$MGREP" --max-count= a "$tmp/d.txt" 2>&1 > /dev/null | head -n 1); check "--max-count= needs a value" "mgrep: --max-count= needs a value" "$err"
+
 echo "$pass/$((pass + fail)) cli checks passed"
 [ "$fail" -eq 0 ]

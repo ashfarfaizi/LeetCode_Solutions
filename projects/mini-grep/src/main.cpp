@@ -67,6 +67,8 @@ void help() {
                  "  --word-regexp --line-regexp --only-matching --files-with-matches\n"
                  "  --files-without-match --quiet/--silent --no-messages --recursive\n"
                  "  --with-filename --no-filename\n"
+                 "  --regexp=PAT --file=FILE --max-count=NUM\n"
+                 "  --after-context=NUM --before-context=NUM --context=NUM\n"
                  "\nExit status: 0 if a line was selected, 1 if none, 2 on error.\n";
 }
 
@@ -90,6 +92,26 @@ char longFlagLetter(const std::string& arg) {
     for (const auto& f : kLongFlags)
         if (arg == f.name) return f.letter;
     return '\0';
+}
+
+// Long options that take a value, written --name=VALUE, and the short option
+// they stand for.
+constexpr LongFlag kLongValues[] = {
+    {"--regexp=", 'e'},        {"--file=", 'f'},           {"--max-count=", 'm'},
+    {"--after-context=", 'A'}, {"--before-context=", 'B'}, {"--context=", 'C'},
+};
+
+// If arg is one of kLongValues, stores its letter and value and returns true.
+bool splitLongValue(const std::string& arg, char& letter, std::string& value) {
+    for (const auto& f : kLongValues) {
+        const std::string prefix = f.name;
+        if (arg.compare(0, prefix.size(), prefix) == 0) {
+            letter = f.letter;
+            value = arg.substr(prefix.size());
+            return true;
+        }
+    }
+    return false;
 }
 
 // Parses a non-negative decimal count; returns false on anything else.
@@ -252,6 +274,22 @@ int main(int argc, char** argv) {
             continue;
         }
         if (const char letter = longFlagLetter(arg)) arg = std::string("-") + letter;
+        char valueLetter = '\0';
+        std::string longValue;
+        if (splitLongValue(arg, valueLetter, longValue)) {
+            if (longValue.empty()) {
+                if (valueLetter == 'e') {
+                    patterns.push_back("");  // --regexp= is the empty pattern
+                    patternOption = true;
+                    continue;
+                }
+                std::cerr << "mgrep: " << arg << " needs a value\n";
+                usage();
+                return 2;
+            }
+            // "-mVALUE" etc.: the short parser takes the rest of the argument.
+            arg = std::string("-") + valueLetter + longValue;
+        }
         if (arg.size() > 2 && arg[0] == '-' && arg[1] == '-') {
             std::cerr << "mgrep: unknown option " << arg << '\n';
             usage();

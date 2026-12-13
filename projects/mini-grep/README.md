@@ -81,6 +81,13 @@ The switches also have GNU-style long names, so scripts written for
 `--silent` (`-q`), `--no-messages` (`-s`), `--recursive` (`-r`),
 `--with-filename` (`-H`) and `--no-filename` (`-h`).
 
+Options that take a value have long forms written with `=`:
+`--regexp=PAT` (`-e`), `--file=FILE` (`-f`), `--max-count=NUM` (`-m`),
+`--after-context=NUM` (`-A`), `--before-context=NUM` (`-B`) and
+`--context=NUM` (`-C`). The value is checked exactly like the short form's,
+and `--regexp=` with nothing after it is the empty pattern, which selects
+every line.
+
 Short options can be combined and `--` ends option parsing, so
 `mgrep -- --help notes.md` searches for the text `--help`. `mgrep --help`
 prints a summary of every option to standard output and exits `0`; any other
