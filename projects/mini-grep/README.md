@@ -73,6 +73,14 @@ and in `-l`/`-L` output) instead of `(standard input)`, which helps when
 piping decompressed or generated text: `zcat app.log.gz | mgrep -H
 --label=app.log.gz panic`.
 
+The switches also have GNU-style long names, so scripts written for
+`grep` read naturally: `--ignore-case` (`-i`), `--line-number` (`-n`),
+`--byte-offset` (`-b`), `--count` (`-c`), `--invert-match` (`-v`),
+`--word-regexp` (`-w`), `--line-regexp` (`-x`), `--only-matching` (`-o`),
+`--files-with-matches` (`-l`), `--files-without-match` (`-L`), `--quiet` or
+`--silent` (`-q`), `--no-messages` (`-s`), `--recursive` (`-r`),
+`--with-filename` (`-H`) and `--no-filename` (`-h`).
+
 Short options can be combined and `--` ends option parsing, so
 `mgrep -- --help notes.md` searches for the text `--help`. `mgrep --help`
 prints a summary of every option to standard output and exits `0`; any other

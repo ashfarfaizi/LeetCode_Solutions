@@ -89,5 +89,20 @@ out=$("$MGREP" -L --null gamma "$tmp/a.txt" | tr '\0' '|'); check "-L --null" "$
 out=$("$MGREP" -Z alpha "$tmp/a.txt"); check "-Z without -l leaves lines alone" "alpha" "$out"
 out=$("$MGREP" -- --help "$tmp/a.txt"); check "-- then --help is a pattern" "1" "$?"
 
+printf 'Alpha one\nbeta\nALPHA two\n' > "$tmp/c.txt"
+out=$("$MGREP" --ignore-case --line-number alpha "$tmp/c.txt" | tr '\n' '|'); check "--ignore-case --line-number" "1:Alpha one|3:ALPHA two|" "$out"
+out=$("$MGREP" --count --invert-match alpha "$tmp/c.txt"); check "--count --invert-match" "3" "$out"
+out=$("$MGREP" --files-with-matches beta "$tmp/a.txt" "$tmp/c.txt" | tr '\n' '|'); check "--files-with-matches" "$tmp/a.txt|$tmp/c.txt|" "$out"
+out=$("$MGREP" --files-without-match one "$tmp/a.txt" "$tmp/c.txt"); check "--files-without-match" "$tmp/a.txt" "$out"
+out=$("$MGREP" --only-matching --word-regexp --ignore-case alpha "$tmp/c.txt" | tr '\n' '|'); check "--only-matching --word-regexp" "Alpha|ALPHA|" "$out"
+out=$("$MGREP" --line-regexp beta "$tmp/c.txt"); check "--line-regexp" "beta" "$out"
+out=$("$MGREP" --with-filename beta "$tmp/a.txt"); check "--with-filename" "$tmp/a.txt:beta" "$out"
+out=$("$MGREP" --no-filename beta "$tmp/a.txt" "$tmp/c.txt" | tr '\n' '|'); check "--no-filename" "beta|beta|" "$out"
+out=$("$MGREP" --quiet beta "$tmp/a.txt"); check "--quiet exit" "0:" "$?:$out"
+"$MGREP" --silent gamma "$tmp/a.txt"; check "--silent no match" "1" "$?"
+err=$("$MGREP" --no-messages beta "$tmp/missing" 2>&1); check "--no-messages" "2:" "$?:$err"
+out=$("$MGREP" --recursive --byte-offset --include=a.txt beta "$tmp"); check "--recursive --byte-offset" "$tmp/a.txt:6:beta" "$out"
+"$MGREP" --ignore beta "$tmp/a.txt" 2> /dev/null; check "abbreviated long option rejected" "2" "$?"
+
 echo "$pass/$((pass + fail)) cli checks passed"
 [ "$fail" -eq 0 ]
