@@ -118,6 +118,12 @@ bool TodoList::prepend(int id, const std::string& more) {
     return true;
 }
 
+std::optional<int> TodoList::duplicate(int id) {
+    const std::optional<Task> src = find(id);
+    if (!src) return std::nullopt;
+    return add(src->text, src->priority);
+}
+
 bool TodoList::setPriority(int id, Priority p) {
     Task* t = findMut(id);
     if (!t) return false;

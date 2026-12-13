@@ -54,6 +54,11 @@ public:
     // returns false if no task has that id.
     bool prepend(int id, const std::string& more);
 
+    // Adds a new pending task with the same text and priority as task `id`
+    // and returns the new id, or nothing if no task has that id. Handy for
+    // recurring chores: duplicate the done task instead of retyping it.
+    std::optional<int> duplicate(int id);
+
     // Changes a task's priority; returns false if no task has that id.
     bool setPriority(int id, Priority p);
 

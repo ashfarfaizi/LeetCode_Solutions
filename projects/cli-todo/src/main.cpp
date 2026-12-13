@@ -18,6 +18,7 @@ const char* const kUsage =
     "       todo [-f FILE] edit ID TEXT...\n"
     "       todo [-f FILE] append ID TEXT...\n"
     "       todo [-f FILE] prepend ID TEXT...\n"
+    "       todo [-f FILE] dup ID\n"
     "       todo [-f FILE] pri ID LEVEL\n"
     "       todo [-f FILE] find [--pending | --done] TEXT...\n"
     "       todo [-f FILE] next\n"
@@ -193,6 +194,13 @@ int main(int argc, char** argv) {
                                               : list.prepend(id, text);
             if (!ok) return noTask(id);
             list.saveFile(path);
+        } else if (cmd == "dup") {
+            int id = 0;
+            if (i + 1 != args.size() || !parseId(args[i], id)) return usage();
+            const std::optional<int> copy = list.duplicate(id);
+            if (!copy) return noTask(id);
+            list.saveFile(path);
+            std::cout << "added " << *copy << '\n';
         } else if (cmd == "pri") {
             int id = 0;
             if (i + 2 != args.size() || !parseId(args[i], id)) return usage();

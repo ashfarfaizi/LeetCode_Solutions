@@ -134,5 +134,15 @@ expect "find --done skips pending tasks" "[x] 1  pay rent" "$("$BIN" -f "$G" fin
 "$BIN" -f "$G" find --done gas >/dev/null; expect "find --done with no done match exits 1" 1 $?
 "$BIN" -f "$G" find --pending 2>/dev/null; expect "find flag without text is usage error" 2 $?
 
+U="$DIR/dup.txt"
+"$BIN" -f "$U" add -p high water plants >/dev/null
+"$BIN" -f "$U" done 1
+expect "dup prints the new id" "added 2" "$("$BIN" -f "$U" dup 1)"
+expect "dup copies text and priority as pending" "[x] 1  (high) water plants
+[ ] 2  (high) water plants" "$("$BIN" -f "$U" list)"
+"$BIN" -f "$U" dup 9 2>/dev/null; expect "dup unknown id exits 1" 1 $?
+"$BIN" -f "$U" dup 2>/dev/null; expect "dup without id is usage error" 2 $?
+"$BIN" -f "$U" dup 1 2 2>/dev/null; expect "dup with two ids is usage error" 2 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail
