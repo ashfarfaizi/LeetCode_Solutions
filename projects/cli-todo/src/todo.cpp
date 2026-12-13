@@ -109,6 +109,15 @@ bool TodoList::append(int id, const std::string& more) {
     return true;
 }
 
+bool TodoList::prepend(int id, const std::string& more) {
+    Task* t = findMut(id);
+    if (!t) return false;
+    const std::string extra = sanitize(more);
+    if (extra.empty()) return true;
+    t->text = t->text.empty() ? extra : extra + ' ' + t->text;
+    return true;
+}
+
 bool TodoList::setPriority(int id, Priority p) {
     Task* t = findMut(id);
     if (!t) return false;

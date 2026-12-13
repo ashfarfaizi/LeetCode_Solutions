@@ -17,6 +17,7 @@ const char* const kUsage =
     "       todo [-f FILE] rm ID...\n"
     "       todo [-f FILE] edit ID TEXT...\n"
     "       todo [-f FILE] append ID TEXT...\n"
+    "       todo [-f FILE] prepend ID TEXT...\n"
     "       todo [-f FILE] pri ID LEVEL\n"
     "       todo [-f FILE] find [--pending | --done] TEXT...\n"
     "       todo [-f FILE] next\n"
@@ -182,12 +183,14 @@ int main(int argc, char** argv) {
                 else list.remove(id);
             }
             list.saveFile(path);
-        } else if (cmd == "edit" || cmd == "append") {
+        } else if (cmd == "edit" || cmd == "append" || cmd == "prepend") {
             int id = 0;
             if (i >= args.size() || !parseId(args[i], id)) return usage();
             std::string text = joinArgs(args, i + 1);
             if (text.empty()) return usage();
-            const bool ok = cmd == "edit" ? list.edit(id, text) : list.append(id, text);
+            const bool ok = cmd == "edit"     ? list.edit(id, text)
+                            : cmd == "append" ? list.append(id, text)
+                                              : list.prepend(id, text);
             if (!ok) return noTask(id);
             list.saveFile(path);
         } else if (cmd == "pri") {
