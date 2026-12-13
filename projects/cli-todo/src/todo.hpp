@@ -118,6 +118,11 @@ std::string toMarkdown(const TodoList& list);
 // quotes doubled.
 std::string toCsv(const TodoList& list);
 
+// The list as a JSON array in display order, one object per line:
+// {"id":1,"done":false,"priority":"normal","text":"buy milk"}. Quotes,
+// backslashes and control characters in the text are escaped.
+std::string toJson(const TodoList& list);
+
 // "[ ] 3  buy milk" / "[x] 4  call mum" / "[ ] 5  (high) pay rent"
 std::string format(const Task& t);
 

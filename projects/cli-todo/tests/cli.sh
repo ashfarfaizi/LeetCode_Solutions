@@ -144,5 +144,14 @@ expect "dup copies text and priority as pending" "[x] 1  (high) water plants
 "$BIN" -f "$U" dup 2>/dev/null; expect "dup without id is usage error" 2 $?
 "$BIN" -f "$U" dup 1 2 2>/dev/null; expect "dup with two ids is usage error" 2 $?
 
+J="$DIR/json.txt"
+expect "export --json of empty list" "[]" "$("$BIN" -f "$J" export --json)"
+"$BIN" -f "$J" add buy milk >/dev/null
+"$BIN" -f "$J" done 1
+expect "export --json" '[
+  {"id":1,"done":true,"priority":"normal","text":"buy milk"}
+]' "$("$BIN" -f "$J" export --json)"
+"$BIN" -f "$J" export --xml 2>/dev/null; expect "unknown export format is usage error" 2 $?
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail
