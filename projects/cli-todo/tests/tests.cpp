@@ -296,6 +296,23 @@ static void testToCsv() {
           "3,no,low,\"read \"\"SICP\"\"\"\r\n");
 }
 
+static void testToJson() {
+    todo::TodoList empty;
+    CHECK(todo::toJson(empty) == "[]\n");
+
+    todo::TodoList l;
+    l.add("say \"hi\" \\ bye");
+    l.add("pay rent", todo::Priority::High);
+    l.add("tab\there", todo::Priority::Low);
+    l.complete(1);
+    CHECK(todo::toJson(l) ==
+          "[\n"
+          "  {\"id\":2,\"done\":false,\"priority\":\"high\",\"text\":\"pay rent\"},\n"
+          "  {\"id\":1,\"done\":true,\"priority\":\"normal\",\"text\":\"say \\\"hi\\\" \\\\ bye\"},\n"
+          "  {\"id\":3,\"done\":false,\"priority\":\"low\",\"text\":\"tab\\u0009here\"}\n"
+          "]\n");
+}
+
 static void testFormat() {
     todo::Task t{3, "write tests", false};
     CHECK(todo::format(t) == "[ ] 3  write tests");
@@ -355,6 +372,7 @@ int main() {
     testNextPending();
     testToMarkdown();
     testToCsv();
+    testToJson();
     testFormat();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;

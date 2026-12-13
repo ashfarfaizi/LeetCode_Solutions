@@ -23,6 +23,7 @@ todo [-f FILE] stats         # counts of done/pending tasks by priority
 todo [-f FILE] clear         # delete all completed tasks
 todo [-f FILE] export --md   # print the list as a Markdown checklist
 todo [-f FILE] export --csv  # print the list as CSV for spreadsheets
+todo [-f FILE] export --json # print the list as a JSON array
 todo help                    # print usage (also --help, -h)
 ```
 
@@ -86,6 +87,10 @@ text is escaped.
 with an `id,done,priority,text` header, `done` as `yes`/`no` and the
 priority spelled out, ready to open in a spreadsheet. Text containing a
 comma or quote is quoted.
+
+`export --json` writes the same rows as a JSON array with one object per
+line, `{"id":3,"done":false,"priority":"high","text":"pay rent"}`, for use
+with `jq` or other tools. An empty list prints `[]`.
 
 `help` prints the usage summary to standard output and exits `0`; a usage
 error prints the same summary to standard error.

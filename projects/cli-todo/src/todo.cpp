@@ -324,6 +324,34 @@ std::string toCsv(const TodoList& list) {
     return out;
 }
 
+std::string toJson(const TodoList& list) {
+    static const char* const kHex = "0123456789abcdef";
+    std::string out = "[";
+    bool first = true;
+    for (const auto& t : list.sorted()) {
+        std::string text;
+        for (char ch : t.text) {
+            const unsigned char c = static_cast<unsigned char>(ch);
+            if (c == '"' || c == '\\') {
+                text += '\\';
+                text += ch;
+            } else if (c < 0x20) {
+                text += "\\u00";
+                text += kHex[c >> 4];
+                text += kHex[c & 0xF];
+            } else {
+                text += ch;
+            }
+        }
+        out += first ? "\n  " : ",\n  ";
+        first = false;
+        out += "{\"id\":" + std::to_string(t.id) + ",\"done\":" + (t.done ? "true" : "false") +
+               ",\"priority\":\"" + priorityName(t.priority) + "\",\"text\":\"" + text + "\"}";
+    }
+    out += first ? "]\n" : "\n]\n";
+    return out;
+}
+
 std::string toMarkdown(const TodoList& list) {
     std::string out;
     for (const auto& t : list.sorted()) {
