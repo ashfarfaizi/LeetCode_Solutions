@@ -202,6 +202,21 @@ static void testReductions() {
     CHECK_THROWS(Matrix().mean(), std::domain_error);
 }
 
+static void testMinMax() {
+    Matrix m{{3, -7, 2}, {5, 0, -1}};
+    CHECK(m.min() == -7);
+    CHECK(m.max() == 5);
+    CHECK(m.maxAbs() == 7);
+    CHECK((Matrix{{-2, -9}}).max() == -2);
+    CHECK((Matrix{{4}}).min() == 4 && (Matrix{{4}}).max() == 4);
+    // maxAbs agrees with negation and bounds every entry.
+    CHECK((-m).maxAbs() == m.maxAbs());
+    CHECK(m.maxAbs() <= m.frobeniusNorm());
+    CHECK_THROWS(Matrix().min(), std::domain_error);
+    CHECK_THROWS(Matrix().max(), std::domain_error);
+    CHECK_THROWS(Matrix().maxAbs(), std::domain_error);
+}
+
 static void testOuterAndDot() {
     Matrix col{{1}, {2}, {3}};
     Matrix row{{4, 5}};
@@ -579,6 +594,7 @@ int main() {
     testReshape();
     testCofactorsAndAdjugate();
     testReductions();
+    testMinMax();
     testOuterAndDot();
     testDiag();
     testMap();
