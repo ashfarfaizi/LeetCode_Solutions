@@ -154,7 +154,8 @@ double call(const std::string& name, const std::vector<double>& args) {
                                         "exp",   "sin",  "cos",   "tan",   "floor",
                                         "ceil",  "round", "trunc", "sign", "not",
                                         "asin",  "acos", "atan",  "sinh",  "cosh",
-                                        "tanh",  "deg",  "rad"};
+                                        "tanh",  "deg",  "rad",   "log2",  "asinh",
+                                        "acosh", "atanh"};
     if (std::find(std::begin(unary), std::end(unary), name) == std::end(unary))
         throw EvalError("unknown function '" + name + "'");
     expectArgs(name, args.size(), 1);
@@ -163,9 +164,10 @@ double call(const std::string& name, const std::vector<double>& args) {
         if (x < 0) throw EvalError("sqrt of negative number");
         return std::sqrt(x);
     }
-    if (name == "ln" || name == "log10") {
+    if (name == "ln" || name == "log10" || name == "log2") {
         if (x <= 0) throw EvalError(name + " of non-positive number");
-        return name == "ln" ? std::log(x) : std::log10(x);
+        if (name == "ln") return std::log(x);
+        return name == "log10" ? std::log10(x) : std::log2(x);
     }
     if (name == "cbrt") return std::cbrt(x);
     if (name == "abs") return std::fabs(x);
@@ -191,6 +193,16 @@ double call(const std::string& name, const std::vector<double>& args) {
         return r;
     }
     if (name == "tanh") return std::tanh(x);
+    // Inverse hyperbolics: acosh needs x >= 1, atanh needs -1 < x < 1.
+    if (name == "asinh") return std::asinh(x);
+    if (name == "acosh") {
+        if (x < 1.0) throw EvalError("acosh argument below 1");
+        return std::acosh(x);
+    }
+    if (name == "atanh") {
+        if (x <= -1.0 || x >= 1.0) throw EvalError("atanh argument outside (-1, 1)");
+        return std::atanh(x);
+    }
     if (name == "floor") return std::floor(x);
     if (name == "ceil") return std::ceil(x);
     return std::round(x);
