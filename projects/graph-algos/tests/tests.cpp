@@ -1011,6 +1011,51 @@ static void test_eccentricities() {
     CHECK(ga::hop_diameter(ga::Graph(0)) == 0);
 }
 
+static void test_count_shortest_paths() {
+    // Two diamonds in a row: 0 - {1,2} - 3 - {4,5} - 6, undirected.
+    ga::Graph g(8);
+    g.add_edge(0, 1);
+    g.add_edge(0, 2);
+    g.add_edge(1, 3);
+    g.add_edge(2, 3);
+    g.add_edge(3, 4);
+    g.add_edge(3, 5);
+    g.add_edge(4, 6);
+    g.add_edge(5, 6);
+    // Vertex 7 is isolated.
+    CHECK((ga::count_shortest_paths(g, 0) ==
+           std::vector<unsigned long long>{1, 1, 1, 2, 2, 2, 4, 0}));
+    CHECK(ga::count_shortest_paths(g, 6)[0] == 4);
+    CHECK(ga::count_shortest_paths(g, 7)[7] == 1);
+
+    // A longer route does not add to the count; a parallel edge does.
+    ga::Graph d(4, true);
+    d.add_edge(0, 1);
+    d.add_edge(1, 3);
+    d.add_edge(0, 2);
+    d.add_edge(2, 1);
+    d.add_edge(0, 3);
+    CHECK((ga::count_shortest_paths(d, 0) ==
+           std::vector<unsigned long long>{1, 1, 1, 1}));
+    d.add_edge(0, 3);
+    CHECK(ga::count_shortest_paths(d, 0)[3] == 2);
+    // Direction matters.
+    CHECK((ga::count_shortest_paths(d, 3) ==
+           std::vector<unsigned long long>{0, 0, 0, 1}));
+
+    // n x n grid graph: shortest corner-to-corner paths = C(2(n-1), n-1).
+    const int n = 5;
+    ga::Graph grid(n * n);
+    for (int r = 0; r < n; ++r)
+        for (int c = 0; c < n; ++c) {
+            if (r + 1 < n) grid.add_edge(r * n + c, (r + 1) * n + c);
+            if (c + 1 < n) grid.add_edge(r * n + c, r * n + c + 1);
+        }
+    CHECK(ga::count_shortest_paths(grid, 0)[n * n - 1] == 70);
+
+    CHECK(throws([&] { ga::count_shortest_paths(g, 8); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1040,6 +1085,7 @@ int main() {
     test_transitive_closure();
     test_transitive_reduction();
     test_eccentricities();
+    test_count_shortest_paths();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

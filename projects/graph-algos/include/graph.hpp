@@ -93,6 +93,32 @@ inline std::vector<int> bfs_distances(const Graph& g, int src) {
     return dist;
 }
 
+// Number of distinct shortest (fewest-hop) paths from src to each vertex,
+// in one BFS, O(V + E). Edge weights are ignored; parallel edges count as
+// different paths. src has 1 (the empty path), unreachable vertices 0.
+// Counts wrap modulo 2^64 if they overflow.
+inline std::vector<unsigned long long> count_shortest_paths(const Graph& g, int src) {
+    std::vector<int> dist(g.size(), -1);
+    std::vector<unsigned long long> ways(g.size(), 0);
+    std::queue<int> q;
+    g.neighbors(src);  // validates src
+    dist[src] = 0;
+    ways[src] = 1;
+    q.push(src);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (const auto& e : g.neighbors(u)) {
+            if (dist[e.to] == -1) {
+                dist[e.to] = dist[u] + 1;
+                q.push(e.to);
+            }
+            if (dist[e.to] == dist[u] + 1) ways[e.to] += ways[u];
+        }
+    }
+    return ways;
+}
+
 // Hop eccentricity of every vertex: the largest BFS distance from it to any
 // other vertex, or -1 if some vertex cannot be reached from it. One BFS per
 // vertex, O(V * (V + E)); edge weights are ignored.
