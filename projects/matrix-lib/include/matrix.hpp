@@ -571,6 +571,23 @@ public:
         return sum() / static_cast<double>(data_.size());
     }
 
+    // Smallest / largest element, and the largest absolute value (the
+    // element-wise max norm). All throw std::domain_error on an empty matrix.
+    double min() const {
+        if (data_.empty()) throw std::domain_error("min of an empty matrix");
+        return *std::min_element(data_.begin(), data_.end());
+    }
+    double max() const {
+        if (data_.empty()) throw std::domain_error("max of an empty matrix");
+        return *std::max_element(data_.begin(), data_.end());
+    }
+    double maxAbs() const {
+        if (data_.empty()) throw std::domain_error("maxAbs of an empty matrix");
+        double best = 0.0;
+        for (double x : data_) best = std::max(best, std::fabs(x));
+        return best;
+    }
+
     // Same elements read in row-major order, laid out as rows x cols.
     // Throws std::invalid_argument unless rows * cols == this->rows() * this->cols().
     Matrix reshape(std::size_t rows, std::size_t cols) const {
