@@ -196,6 +196,10 @@ static void testEvaluator() {
     CHECK(near(evaluate("abs(-3.5)"), 3.5));
     CHECK(near(evaluate("ln(e ^ 3)"), 3));
     CHECK(near(evaluate("log10(1000)"), 3));
+    CHECK(near(evaluate("log2(1024)"), 10));
+    CHECK(near(evaluate("log2(0.125)"), -3));
+    CHECK(near(evaluate("log2(10) - log(10, 2)"), 0));
+    CHECK(throwsEvalError([] { evaluate("log2(0)"); }));
     CHECK(near(evaluate("sin(pi / 2) + cos(0)"), 2));
     CHECK(near(evaluate("floor(2.7) + ceil(2.1) + round(2.5)"), 8));
     CHECK(near(evaluate("2 * sqrt(sqrt(16))"), 4));
@@ -348,6 +352,13 @@ static void testTrigAndHyperbolic() {
     CHECK(throwsEvalError([] { evaluate("asin(1.0001)"); }));
     CHECK(throwsEvalError([] { evaluate("acos(-2)"); }));
     CHECK(throwsEvalError([] { evaluate("cosh(1000)"); }));
+    CHECK(near(evaluate("asinh(sinh(1.5))"), 1.5));
+    CHECK(near(evaluate("acosh(cosh(2))"), 2));
+    CHECK(near(evaluate("atanh(tanh(-0.75))"), -0.75));
+    CHECK(near(evaluate("asinh(0) + acosh(1) + atanh(0)"), 0));
+    CHECK(throwsEvalError([] { evaluate("acosh(0.5)"); }));
+    CHECK(throwsEvalError([] { evaluate("atanh(1)"); }));
+    CHECK(throwsEvalError([] { evaluate("atanh(-1)"); }));
     CHECK(throwsEvalError([] { evaluate("sinh(-1000)"); }));
     CHECK(throwsEvalError([] { evaluate("atan(1, 2)"); }));
 }
