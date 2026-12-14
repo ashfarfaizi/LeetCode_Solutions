@@ -461,6 +461,36 @@ static void testLeastSquares() {
     CHECK_THROWS(Matrix(2, 3).leastSquares(Matrix(2, 1)), std::invalid_argument);
 }
 
+static void testPseudoInverse() {
+    // Tall, full column rank: left inverse.
+    Matrix A{{1, 0}, {1, 1}, {1, 2}, {1, 3}};
+    Matrix P = A.pseudoInverse();
+    CHECK(P.rows() == 2 && P.cols() == 4);
+    CHECK((P * A).approxEqual(Matrix::identity(2)));
+    // Matches the normal-equations formula and reproduces leastSquares().
+    Matrix At = A.transpose();
+    CHECK(P.approxEqual((At * A).inverse() * At));
+    Matrix y{{1}, {2}, {2}, {4}};
+    CHECK((P * y).approxEqual(A.leastSquares(y)));
+    // Penrose conditions A P A = A and P A P = P.
+    CHECK((A * P * A).approxEqual(A));
+    CHECK((P * A * P).approxEqual(P));
+
+    // Wide, full row rank: right inverse.
+    Matrix W{{1, 2, 3}, {0, 1, 4}};
+    Matrix Q = W.pseudoInverse();
+    CHECK(Q.rows() == 3 && Q.cols() == 2);
+    CHECK((W * Q).approxEqual(Matrix::identity(2)));
+    CHECK(Q.approxEqual(W.transpose().pseudoInverse().transpose()));
+
+    // Square, non-singular: the ordinary inverse.
+    Matrix s{{2, 1, -1}, {-3, -1, 2}, {-2, 1, 2}};
+    CHECK(s.pseudoInverse().approxEqual(s.inverse()));
+
+    CHECK_THROWS((Matrix{{1, 2}, {2, 4}, {3, 6}}).pseudoInverse(), std::domain_error);
+    CHECK_THROWS((Matrix{{1, 2, 3}, {2, 4, 6}}).pseudoInverse(), std::domain_error);
+}
+
 static void testDominantEigen() {
     Matrix a{{2, 1}, {1, 2}};  // eigenvalues 3 and 1
     mat::Eigenpair e = a.dominantEigen();
@@ -607,6 +637,7 @@ int main() {
     testCholesky();
     testQR();
     testLeastSquares();
+    testPseudoInverse();
     testDominantEigen();
     testRref();
     testNullSpace();

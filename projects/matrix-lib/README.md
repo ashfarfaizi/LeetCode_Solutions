@@ -117,6 +117,7 @@ mat::QR q = A.qr();              // A == q.Q * q.R; q.Q is orthogonal, q.R upper
 mat::Matrix X{{1, 0}, {1, 1}, {1, 2}, {1, 3}};
 mat::Matrix y{{1}, {2}, {2}, {4}};
 X.leastSquares(y);               // [0.9; 0.9]; throws std::domain_error if X is rank-deficient
+X.pseudoInverse() * y;           // same answer; pinv is a left inverse (tall) or right inverse (wide)
 ```
 
 Dominant eigenvalue by power iteration:

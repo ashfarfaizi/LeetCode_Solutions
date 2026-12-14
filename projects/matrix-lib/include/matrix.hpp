@@ -336,6 +336,16 @@ public:
     // std::invalid_argument / std::domain_error. Defined after the class.
     Matrix leastSquares(const Matrix& b, double eps = 1e-10) const;
 
+    // Moore-Penrose pseudo-inverse for a full-rank matrix. Tall (full column
+    // rank): the left inverse (A^T A)^-1 A^T, so pinv(A) * A == I. Wide (full
+    // row rank): the right inverse A^T (A A^T)^-1, so A * pinv(A) == I. Both
+    // go through leastSquares() (QR), never forming A^T A. Throws
+    // std::domain_error if the matrix is rank-deficient.
+    Matrix pseudoInverse(double eps = 1e-10) const {
+        if (rows_ >= cols_) return leastSquares(identity(rows_), eps);
+        return transpose().leastSquares(identity(cols_), eps).transpose();
+    }
+
     // Dominant eigenvalue (largest in magnitude) and a unit eigenvector by
     // power iteration. Converges when that eigenvalue is strictly dominant;
     // throws std::runtime_error if it has not settled after maxIter steps.
