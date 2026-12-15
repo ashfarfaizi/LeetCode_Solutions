@@ -25,6 +25,7 @@ todo [-f FILE] clear         # delete all completed tasks
 todo [-f FILE] export --md   # print the list as a Markdown checklist
 todo [-f FILE] export --csv  # print the list as CSV for spreadsheets
 todo [-f FILE] export --json # print the list as a JSON array
+todo [-f FILE] import --md < FILE  # add tasks from a Markdown checklist
 todo help                    # print usage (also --help, -h)
 ```
 
@@ -32,6 +33,12 @@ todo help                    # print usage (also --help, -h)
 status `1` when nothing matches, so it can be used in scripts. As with
 `list`, `--pending` or `--done` (given before the text) restricts the
 search to unfinished or finished tasks: `todo find --pending invoice`.
+
+`import --md` reads a Markdown task list from standard input and adds each
+`- [ ]` / `- [x]` item as a new task (ids are assigned fresh). Bold items
+become high priority and `_italic_` ones low, matching `export --md`, so
+`todo -f a.txt export --md | todo -f b.txt import --md` copies a list.
+Headings and other lines are ignored.
 
 `list --pending` shows only unfinished tasks and `list --done` only
 finished ones. `-p LEVEL` keeps only tasks of that priority and can be

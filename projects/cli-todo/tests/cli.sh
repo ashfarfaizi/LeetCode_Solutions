@@ -165,5 +165,14 @@ expect "count --done" "1" "$("$BIN" -f "$K" count --done)"
 "$BIN" -f "$K" count --all 2>/dev/null; expect "count bad flag is usage error" 2 $?
 "$BIN" -f "$K" count --done --pending 2>/dev/null; expect "count two flags is usage error" 2 $?
 
+M="$DIR/import.txt"
+expect "import --md" "imported 2 tasks" "$(printf -- '- [x] **ship it**\n- [ ] read \\*docs\\*\n' | "$BIN" -f "$M" import --md)"
+expect "list after import" "[x] 1  (high) ship it
+[ ] 2  read *docs*" "$("$BIN" -f "$M" list)"
+expect "import of no items" "imported 0 tasks" "$(printf '# nothing\n' | "$BIN" -f "$M" import --md)"
+"$BIN" -f "$M" import --csv </dev/null 2>/dev/null; expect "import unknown format is usage error" 2 $?
+"$BIN" -f "$M" export --md | "$BIN" -f "$DIR/copy.txt" import --md >/dev/null
+expect "export/import round trip" "$("$BIN" -f "$M" export --md)" "$("$BIN" -f "$DIR/copy.txt" export --md)"
+
 [ $fail -eq 0 ] && echo "cli: all smoke tests passed"
 exit $fail

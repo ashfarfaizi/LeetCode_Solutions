@@ -112,6 +112,14 @@ private:
 // backslash-escaped.
 std::string toMarkdown(const TodoList& list);
 
+// Parses a Markdown task list such as toMarkdown() produces and adds every
+// item to `list` as a new task, returning how many were added. Items start
+// with "- [ ] ", "- [x] " (or "* ", or an upper-case X); bold text becomes
+// high priority, "_text_" / "*text*" low priority, and backslash escapes are
+// undone, so export --md followed by import --md round-trips text,
+// done state and priority. Other lines (headings, prose) are ignored.
+int importMarkdown(TodoList& list, std::istream& in);
+
 // The list as RFC 4180 CSV in display order: an "id,done,priority,text"
 // header, then one row per task with done as "yes"/"no" and the priority
 // name. Text containing a comma, quote or CR/LF is quoted, with embedded
