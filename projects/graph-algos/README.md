@@ -31,6 +31,10 @@ easy to read and easy to drop into a contest or side project.
 - `prim` minimum spanning forest using a lazy heap (`mst.hpp`)
 - `floyd_warshall` all-pairs shortest paths with path reconstruction and
   negative-cycle detection (`shortest_paths.hpp`)
+- `johnson` all-pairs shortest paths for sparse graphs with negative edges
+  (Bellman-Ford potentials + Dijkstra from every vertex, O(V E log V)),
+  returning the same `AllPairs` result as `floyd_warshall`
+  (`shortest_paths.hpp`)
 - `strongly_connected_components` (iterative Tarjan) with per-component
   grouping (`scc.hpp`)
 - `condensation` builds the DAG of SCCs for reachability or DP over
