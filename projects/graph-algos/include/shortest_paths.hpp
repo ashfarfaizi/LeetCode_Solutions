@@ -209,4 +209,62 @@ inline AllPairs floyd_warshall(const Graph& g) {
     return ap;
 }
 
+// Johnson's algorithm: all-pairs shortest paths for sparse graphs with
+// negative edges, in O(V * E log V) instead of Floyd-Warshall's O(V^3).
+// Bellman-Ford from a virtual source gives potentials h with
+// w(u,v) + h[u] - h[v] >= 0; Dijkstra then runs from every vertex on the
+// reweighted graph and distances are shifted back. Returns the same AllPairs
+// shape as floyd_warshall. If a negative cycle exists anywhere,
+// has_negative_cycle is set and every distance is left at INF.
+inline AllPairs johnson(const Graph& g) {
+    int n = g.size();
+    AllPairs ap{std::vector<std::vector<long long>>(n, std::vector<long long>(n, INF)),
+                std::vector<std::vector<int>>(n, std::vector<int>(n, -1))};
+
+    // Potentials: every vertex starts at 0, as if joined by a 0-weight edge
+    // from a virtual source. A relaxation in round n means a negative cycle.
+    std::vector<long long> h(n, 0);
+    for (int round = 0; round <= n; ++round) {
+        bool changed = false;
+        for (int u = 0; u < n; ++u)
+            for (const auto& e : g.neighbors(u))
+                if (h[u] + e.weight < h[e.to]) {
+                    h[e.to] = h[u] + e.weight;
+                    changed = true;
+                }
+        if (!changed) break;
+        if (round == n) {
+            ap.has_negative_cycle = true;
+            return ap;
+        }
+    }
+
+    Graph reweighted(n, true);
+    for (int u = 0; u < n; ++u)
+        for (const auto& e : g.neighbors(u))
+            reweighted.add_edge(u, e.to, e.weight + h[u] - h[e.to]);
+
+    for (int s = 0; s < n; ++s) {
+        ShortestPaths sp = dijkstra(reweighted, s);
+        std::vector<int>& next = ap.next[s];
+        next[s] = s;
+        for (int v = 0; v < n; ++v) {
+            if (sp.dist[v] == INF) continue;
+            ap.dist[s][v] = sp.dist[v] - h[s] + h[v];
+            // First hop from s towards v: climb the Dijkstra tree until we
+            // reach s's child (or a vertex whose first hop is already known).
+            std::vector<int> chain;
+            int x = v;
+            while (next[x] == -1 && sp.parent[x] != s) {
+                chain.push_back(x);
+                x = sp.parent[x];
+            }
+            int hop = next[x] != -1 ? next[x] : x;
+            if (x != s) next[x] = hop;
+            for (int y : chain) next[y] = hop;
+        }
+    }
+    return ap;
+}
+
 }  // namespace ga

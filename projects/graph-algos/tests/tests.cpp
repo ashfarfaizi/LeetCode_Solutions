@@ -239,6 +239,66 @@ static void test_floyd_warshall() {
     CHECK(ga::floyd_warshall(split).has_negative_cycle);
 }
 
+static void test_johnson() {
+    // Same graph as the Floyd-Warshall test: results must match exactly.
+    ga::Graph g(4, true);
+    g.add_edge(0, 1, 3);
+    g.add_edge(0, 3, 7);
+    g.add_edge(1, 0, 8);
+    g.add_edge(1, 2, 2);
+    g.add_edge(2, 0, 5);
+    g.add_edge(2, 3, 1);
+    g.add_edge(3, 0, 2);
+    auto jp = ga::johnson(g);
+    auto fw = ga::floyd_warshall(g);
+    CHECK(!jp.has_negative_cycle);
+    CHECK(jp.dist == fw.dist);
+    CHECK((jp.path(0, 3) == std::vector<int>{0, 1, 2, 3}));
+    CHECK((jp.path(2, 2) == std::vector<int>{2}));
+
+    // Negative edges without a negative cycle.
+    ga::Graph neg(5, true);
+    neg.add_edge(0, 1, 4);
+    neg.add_edge(0, 2, 2);
+    neg.add_edge(2, 1, -3);
+    neg.add_edge(1, 3, 2);
+    neg.add_edge(3, 4, -1);
+    neg.add_edge(2, 4, 5);
+    auto jn = ga::johnson(neg);
+    auto fn = ga::floyd_warshall(neg);
+    CHECK(!jn.has_negative_cycle);
+    CHECK(jn.dist == fn.dist);
+    CHECK(jn.dist[0][4] == 0);  // 0 -> 2 -> 1 -> 3 -> 4 = 2 - 3 + 2 - 1
+    CHECK((jn.path(0, 4) == std::vector<int>{0, 2, 1, 3, 4}));
+    CHECK(jn.dist[4][0] == ga::INF);
+    CHECK(jn.path(4, 0).empty());
+    // every reconstructed path has the reported length
+    for (int u = 0; u < 5; ++u)
+        for (int v = 0; v < 5; ++v) {
+            auto p = jn.path(u, v);
+            if (p.empty()) continue;
+            long long len = 0;
+            for (std::size_t i = 0; i + 1 < p.size(); ++i) {
+                long long best = ga::INF;
+                for (const auto& e : neg.neighbors(p[i]))
+                    if (e.to == p[i + 1]) best = std::min(best, e.weight);
+                len += best;
+            }
+            CHECK(len == jn.dist[u][v]);
+        }
+
+    // Negative cycle unreachable from 0 is still detected.
+    ga::Graph cyc(4, true);
+    cyc.add_edge(0, 1, 1);
+    cyc.add_edge(2, 3, -2);
+    cyc.add_edge(3, 2, 1);
+    auto jc = ga::johnson(cyc);
+    CHECK(jc.has_negative_cycle);
+    CHECK(jc.path(0, 1).empty());
+
+    CHECK(ga::johnson(ga::Graph(0, true)).dist.empty());
+}
+
 static void test_scc() {
     // {0,1,2} cycle -> {3,4} cycle -> 5
     ga::Graph g(6, true);
@@ -1068,6 +1128,7 @@ int main() {
     test_kruskal();
     test_prim();
     test_floyd_warshall();
+    test_johnson();
     test_scc();
     test_condensation();
     test_cut_structure();
