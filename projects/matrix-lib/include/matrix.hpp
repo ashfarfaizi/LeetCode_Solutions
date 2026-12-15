@@ -192,6 +192,33 @@ public:
         return result;
     }
 
+    // Matrix exponential e^A by scaling and squaring: A is scaled by 2^-s so
+    // its 1-norm is at most 0.5, e^(A / 2^s) is summed as a Taylor series
+    // until the terms stop contributing, and the result is squared s times.
+    // Accurate to near double precision for well-conditioned inputs.
+    // Requires a square matrix; exp of the empty matrix is empty.
+    Matrix exp() const {
+        if (!isSquare()) throw std::invalid_argument("exp requires a square matrix");
+        int squarings = 0;
+        double n1 = norm1();
+        while (n1 > 0.5 && squarings < 1024) {
+            n1 *= 0.5;
+            ++squarings;
+        }
+        Matrix a = *this;
+        a *= std::ldexp(1.0, -squarings);
+        Matrix result = identity(rows_);
+        Matrix term = identity(rows_);
+        for (int k = 1; k <= 30; ++k) {
+            term = term * a;
+            term *= 1.0 / k;
+            result += term;
+            if (term.norm1() <= 1e-17 * result.norm1()) break;
+        }
+        for (int i = 0; i < squarings; ++i) result = result * result;
+        return result;
+    }
+
     double trace() const {
         if (!isSquare()) throw std::invalid_argument("trace requires a square matrix");
         double t = 0.0;
