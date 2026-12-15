@@ -369,4 +369,60 @@ std::string toMarkdown(const TodoList& list) {
     return out;
 }
 
+namespace {
+
+bool wrappedIn(const std::string& s, const std::string& mark) {
+    // The closing mark must not itself be backslash-escaped.
+    if (s.size() < 2 * mark.size() + 1) return false;
+    if (s.compare(0, mark.size(), mark) != 0) return false;
+    if (s.compare(s.size() - mark.size(), mark.size(), mark) != 0) return false;
+    std::size_t backslashes = 0;
+    for (std::size_t i = s.size() - mark.size(); i > 0 && s[i - 1] == '\\'; --i) ++backslashes;
+    return backslashes % 2 == 0;
+}
+
+std::string unescapeMarkdown(const std::string& s) {
+    std::string out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '\\' && i + 1 < s.size()) ++i;
+        out += s[i];
+    }
+    return out;
+}
+
+}  // namespace
+
+int importMarkdown(TodoList& list, std::istream& in) {
+    int added = 0;
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        std::size_t start = line.find_first_not_of(" \t");
+        if (start == std::string::npos) continue;
+        line = line.substr(start);
+        if (line.size() < 6 || (line[0] != '-' && line[0] != '*') || line[1] != ' ' ||
+            line[2] != '[' || line[4] != ']' || line[5] != ' ')
+            continue;
+        const char box = line[3];
+        if (box != ' ' && box != 'x' && box != 'X') continue;
+        std::string text = line.substr(6);
+        while (!text.empty() && (text.back() == ' ' || text.back() == '\t')) text.pop_back();
+
+        Priority prio = Priority::Normal;
+        if (wrappedIn(text, "**")) {
+            prio = Priority::High;
+            text = text.substr(2, text.size() - 4);
+        } else if (wrappedIn(text, "_") || wrappedIn(text, "*")) {
+            prio = Priority::Low;
+            text = text.substr(1, text.size() - 2);
+        }
+        text = unescapeMarkdown(text);
+        if (text.empty()) continue;
+        const int id = list.add(text, prio);
+        if (box != ' ') list.complete(id);
+        ++added;
+    }
+    return added;
+}
+
 }  // namespace todo

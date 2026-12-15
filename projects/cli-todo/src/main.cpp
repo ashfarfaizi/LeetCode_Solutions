@@ -26,6 +26,7 @@ const char* const kUsage =
     "       todo [-f FILE] stats\n"
     "       todo [-f FILE] clear\n"
     "       todo [-f FILE] export --md | --csv | --json\n"
+    "       todo [-f FILE] import --md < FILE.md\n"
     "       todo help\n"
     "LEVEL is high, normal or low (or h, n, l)\n";
 
@@ -137,6 +138,12 @@ int main(int argc, char** argv) {
             else if (args[i] == "--csv") std::cout << todo::toCsv(list);
             else if (args[i] == "--json") std::cout << todo::toJson(list);
             else return usage();
+        } else if (cmd == "import") {
+            // Reads a Markdown checklist from standard input.
+            if (i + 1 != args.size() || args[i] != "--md") return usage();
+            int n = todo::importMarkdown(list, std::cin);
+            if (n > 0) list.saveFile(path);
+            std::cout << "imported " << n << (n == 1 ? " task\n" : " tasks\n");
         } else if (cmd == "next") {
             if (i != args.size()) return usage();
             auto t = list.nextPending();

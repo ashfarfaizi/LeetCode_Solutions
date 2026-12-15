@@ -349,6 +349,45 @@ static void testReopenAll() {
     CHECK(l.reopenAll() == 0);  // nothing left to change
 }
 
+static void testImportMarkdown() {
+    // Round trip: export --md, then import into an empty list.
+    todo::TodoList src;
+    src.add("buy milk");
+    src.add("pay rent", todo::Priority::High);
+    src.add("fix *bold* [link] a_b\\", todo::Priority::Low);
+    src.complete(1);
+    std::istringstream md(todo::toMarkdown(src));
+    todo::TodoList dst;
+    CHECK(todo::importMarkdown(dst, md) == 3);
+    CHECK(todo::toMarkdown(dst) == todo::toMarkdown(src));
+    auto high = dst.search("rent");
+    CHECK(high.size() == 1 && high[0].priority == todo::Priority::High && !high[0].done);
+    auto low = dst.search("bold");
+    CHECK(low.size() == 1 && low[0].text == "fix *bold* [link] a_b\\" &&
+          low[0].priority == todo::Priority::Low);
+    auto milk = dst.search("milk");
+    CHECK(milk.size() == 1 && milk[0].done && milk[0].priority == todo::Priority::Normal);
+
+    // Hand-written lists: other bullets, upper-case X, CRLF, indentation,
+    // prose and malformed items are handled or skipped.
+    std::istringstream hand(
+        "# Groceries\r\n"
+        "Some notes.\r\n"
+        "  * [X] eggs\r\n"
+        "- [ ] *bread*\r\n"
+        "- [?] not a task\n"
+        "- [ ]    \n"
+        "-[ ] no space\n"
+        "- [ ] ends with escaped \\_\n");
+    todo::TodoList h;
+    CHECK(todo::importMarkdown(h, hand) == 3);
+    const auto& ts = h.tasks();
+    CHECK(ts.size() == 3);
+    CHECK(ts[0].text == "eggs" && ts[0].done);
+    CHECK(ts[1].text == "bread" && ts[1].priority == todo::Priority::Low);
+    CHECK(ts[2].text == "ends with escaped _" && ts[2].priority == todo::Priority::Normal);
+}
+
 int main() {
     testAddAndComplete();
     testSanitizesNewlines();
@@ -371,6 +410,7 @@ int main() {
     testStats();
     testNextPending();
     testToMarkdown();
+    testImportMarkdown();
     testToCsv();
     testToJson();
     testFormat();
