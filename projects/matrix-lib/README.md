@@ -27,6 +27,7 @@ mat::Matrix::diag({1, 2, 3});     // 3x3 with 1, 2, 3 on the diagonal
 a.diagonal();                    // [1; 4]: main diagonal as a column, any shape
 mat::Matrix fib{{1, 1}, {1, 0}};
 fib.pow(10)(0, 1);               // 55: fast exponentiation by squaring
+mat::Matrix{{0, 1}, {0, 0}}.exp(); // [[1, 1], [0, 1]]: matrix exponential e^A (scaling and squaring)
 a.trace();                       // sum of the diagonal (square only)
 a.determinant();                 // -2, Gaussian elimination with partial pivoting
 a.rank();                        // 2; works for any shape, tolerance-based

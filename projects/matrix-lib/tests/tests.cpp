@@ -611,6 +611,33 @@ static void testStructuralPredicates() {
     CHECK(spd.cholesky().isLowerTriangular());
 }
 
+static void testExp() {
+    // exp(0) == I and exp of a diagonal matrix exponentiates the diagonal.
+    CHECK(Matrix(3, 3).exp() == Matrix::identity(3));
+    Matrix d = Matrix::diag({1.0, -2.0, 0.5});
+    CHECK(d.exp().approxEqual(Matrix::diag({std::exp(1.0), std::exp(-2.0), std::exp(0.5)}), 1e-12));
+    // Nilpotent: exp([[0,1],[0,0]]) == [[1,1],[0,1]] exactly via the series.
+    Matrix n{{0, 1}, {0, 0}};
+    CHECK(n.exp().approxEqual(Matrix{{1, 1}, {0, 1}}, 1e-15));
+    // Rotation generator: exp(t * [[0,-1],[1,0]]) is rotation by t radians.
+    double t = 2.5;
+    Matrix rot = Matrix{{0, -t}, {t, 0}}.exp();
+    CHECK(rot.approxEqual(Matrix{{std::cos(t), -std::sin(t)}, {std::sin(t), std::cos(t)}}, 1e-12));
+    // Large norm forces many squarings; exp(A) * exp(-A) == I when A, -A commute.
+    Matrix big{{3, 1, 0}, {0, 3, 1}, {0, 0, 3}};
+    Matrix minusBig = big;
+    minusBig *= -1.0;
+    CHECK((big.exp() * minusBig.exp()).approxEqual(Matrix::identity(3), 1e-9));
+    // Jordan block: exp(J) = e^3 * [[1,1,1/2],[0,1,1],[0,0,1]].
+    double e3 = std::exp(3.0);
+    CHECK(big.exp().approxEqual(Matrix{{e3, e3, e3 / 2}, {0, e3, e3}, {0, 0, e3}}, 1e-9 * e3));
+    // det(exp(A)) == exp(trace(A)).
+    Matrix g{{0.3, -1.2}, {0.7, 0.1}};
+    CHECK(std::fabs(g.exp().determinant() - std::exp(g.trace())) < 1e-12);
+    CHECK(Matrix().exp().rows() == 0);
+    CHECK_THROWS(Matrix(2, 3).exp(), std::invalid_argument);
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -643,6 +670,7 @@ int main() {
     testNullSpace();
     testColumnSpace();
     testStructuralPredicates();
+    testExp();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
