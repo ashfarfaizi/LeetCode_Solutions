@@ -55,8 +55,8 @@ The callback runs after the entry has been removed and is not called for
 For use from several threads, `lru::ConcurrentLRUCache` (in
 `concurrent_lru_cache.hpp`) guards a cache with a single mutex. It offers
 the same `get`, `put`, `peek`, `contains`, `erase`, `clear`, `resize`,
-`keys` (a snapshot), `stats` and `resetStats`, and adds
-`getOrCompute(key, factory)`:
+`keys` (a snapshot), `stats`, `resetStats`, `putIfAbsent`, `touch` and
+`popLeastRecent`, and adds `getOrCompute(key, factory)`:
 
 ```cpp
 lru::ConcurrentLRUCache<int, Result> results(1024);
@@ -64,7 +64,8 @@ Result r = results.getOrCompute(id, [&] { return expensiveLookup(id); });
 ```
 
 The factory runs outside the lock, so it may run more than once for the same
-key under contention.
+key under contention. Only the first computed value is stored, and every
+racing caller gets that stored value back.
 
 For data that goes stale, `lru::TTLLRUCache` (in `ttl_lru_cache.hpp`) also
 expires each entry a fixed time after it was written:

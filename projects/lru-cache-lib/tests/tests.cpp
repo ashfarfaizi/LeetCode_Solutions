@@ -314,6 +314,39 @@ static void testConcurrentForwarding() {
     CHECK(c.stats().hits == 0);
 }
 
+static void testConcurrentPutIfAbsentTouchPop() {
+    lru::ConcurrentLRUCache<int, int> c(3);
+    CHECK(c.putIfAbsent(1, 10));
+    CHECK(!c.putIfAbsent(1, 99));            // existing value kept
+    CHECK(c.peek(1) == 10);
+    c.put(2, 20);
+    c.put(3, 30);
+    CHECK(c.touch(1));                       // 1 becomes most recent
+    CHECK(!c.touch(42));
+    CHECK(c.keys() == (std::vector<int>{1, 3, 2}));
+    auto p = c.popLeastRecent();
+    CHECK(p && p->first == 2 && p->second == 20);
+    CHECK(c.size() == 2);
+
+    // Racing getOrCompute calls with different factory results must all
+    // observe the single value that ended up in the cache.
+    lru::ConcurrentLRUCache<int, int> shared(8);
+    std::atomic<int> next{0};
+    std::vector<int> seen(8);
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 8; ++t) {
+        threads.emplace_back([&, t] {
+            seen[t] = shared.getOrCompute(7, [&] { return ++next; });
+        });
+    }
+    for (auto& th : threads) th.join();
+    auto stored = shared.peek(7);
+    CHECK(stored.has_value());
+    bool allSame = true;
+    for (int v : seen) allSame = allSame && stored && v == *stored;
+    CHECK(allSame);
+}
+
 // Hand-driven clock so TTL tests are deterministic.
 struct FakeClock {
     using duration = std::chrono::milliseconds;
@@ -539,6 +572,7 @@ int main() {
     testEraseIf();
     testConcurrentCache();
     testConcurrentForwarding();
+    testConcurrentPutIfAbsentTouchPop();
     testTTLCache();
     testTTLTimeToLiveAndRefresh();
     testLFUCache();

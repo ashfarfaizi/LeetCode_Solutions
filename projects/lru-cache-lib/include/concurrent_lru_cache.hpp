@@ -25,15 +25,36 @@ public:
         cache_.put(key, std::move(value));
     }
 
+    // Inserts key only if it is missing; see LRUCache::putIfAbsent.
+    bool putIfAbsent(const Key& key, Value value) {
+        std::lock_guard<std::mutex> lock(mu_);
+        return cache_.putIfAbsent(key, std::move(value));
+    }
+
+    // Marks key most recently used without reading it; see LRUCache::touch.
+    bool touch(const Key& key) {
+        std::lock_guard<std::mutex> lock(mu_);
+        return cache_.touch(key);
+    }
+
     // Returns the cached value, or computes it with make(), stores and returns
     // it. make() runs outside the lock, so two threads may both compute a value
-    // for the same missing key; the later put wins.
+    // for the same missing key. The first value stored wins and every caller
+    // gets that same value back, so racing callers never disagree.
     template <typename Factory>
     Value getOrCompute(const Key& key, Factory make) {
         if (auto v = get(key)) return *v;
         Value v = make();
-        put(key, v);
-        return v;
+        std::lock_guard<std::mutex> lock(mu_);
+        if (cache_.putIfAbsent(key, v)) return v;
+        cache_.touch(key);
+        return *cache_.peekPtr(key);
+    }
+
+    // Removes and returns the least recently used entry, if any.
+    std::optional<std::pair<Key, Value>> popLeastRecent() {
+        std::lock_guard<std::mutex> lock(mu_);
+        return cache_.popLeastRecent();
     }
 
     std::optional<Value> peek(const Key& key) const {
