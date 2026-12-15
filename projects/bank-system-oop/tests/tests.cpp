@@ -215,6 +215,25 @@ static void testTopByBalance() {
     CHECK(bank::Bank().topByBalance(3).empty());
 }
 
+static void testOverdrawn() {
+    bank::Bank b;
+    CHECK(b.overdrawn().empty());
+    int a = b.openChecking("Ada", 50000);
+    int c = b.openChecking("Cy", 50000);
+    int d = b.open("Di");
+    int e = b.openChecking("Ed", 50000);
+    b.withdraw(a, 1000);
+    b.withdraw(c, 25000);
+    b.deposit(d, 9900);
+    b.withdraw(e, 1000);          // same debt as Ada: id order
+    auto list = b.overdrawn();
+    CHECK(list.size() == 3);
+    CHECK(list.size() == 3 && list[0]->id() == c && list[1]->id() == a && list[2]->id() == e);
+    b.deposit(c, 25000);          // back to exactly zero: no longer overdrawn
+    list = b.overdrawn();
+    CHECK(list.size() == 2 && list[0]->id() == a);
+}
+
 static void testRename() {
     bank::Bank b;
     int a = b.open("Ada Byron");
@@ -347,6 +366,7 @@ int main() {
     testClose();
     testFindByOwner();
     testTopByBalance();
+    testOverdrawn();
     testRename();
     testSetOverdraftLimit();
     testSetInterestRate();
