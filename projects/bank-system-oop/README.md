@@ -63,6 +63,16 @@ equal balances are listed in id order:
 2.	1	Ada Lovelace	69.75
 ```
 
+`overdrawn` lists accounts below zero, deepest debt first, with how much
+overdraft each has left, followed by the total owed:
+
+```
+> overdrawn
+2	Cy	-250.00	250.00 left
+1	Ada	-10.00	490.00 left
+total	-260.00
+```
+
 `summary` totals the bank per account type, showing how much of each total
 is overdraft debt:
 

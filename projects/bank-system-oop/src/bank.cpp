@@ -115,6 +115,16 @@ std::vector<const Account*> Bank::topByBalance(std::size_t n) const {
     return all;
 }
 
+std::vector<const Account*> Bank::overdrawn() const {
+    std::vector<const Account*> out;
+    for (const auto& [id, acct] : accounts_)
+        if (acct->balance() < 0) out.push_back(acct.get());
+    std::stable_sort(out.begin(), out.end(), [](const Account* a, const Account* b) {
+        return a->balance() < b->balance();  // stable: equal debts stay in id order
+    });
+    return out;
+}
+
 std::map<std::string, KindSummary> Bank::summaryByKind() const {
     std::map<std::string, KindSummary> out;
     for (const auto& [id, acct] : accounts_) {

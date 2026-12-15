@@ -32,6 +32,7 @@ void printHelp() {
                  "  find TEXT            list accounts whose owner contains TEXT\n"
                  "  summary              account count and balances per account type\n"
                  "  top [N]              N largest balances (default 3)\n"
+                 "  overdrawn            accounts below zero, deepest debt first\n"
                  "  help | quit\n";
 }
 
@@ -164,6 +165,17 @@ int main() {
                 for (const auto* a : b.topByBalance(static_cast<std::size_t>(n)))
                     std::cout << ++rank << ".\t" << a->id() << "\t" << a->owner() << "\t"
                               << bank::formatMoney(a->balance()) << "\n";
+            } else if (cmd == "overdrawn") {
+                bank::Cents debt = 0;
+                const auto list = b.overdrawn();
+                for (const auto* a : list) {
+                    debt += a->balance();
+                    std::cout << a->id() << "\t" << a->owner() << "\t"
+                              << bank::formatMoney(a->balance()) << "\t"
+                              << bank::formatMoney(a->available()) << " left\n";
+                }
+                if (list.empty()) std::cout << "no overdrawn accounts\n";
+                else std::cout << "total\t" << bank::formatMoney(debt) << "\n";
             } else {
                 std::cout << "unknown command '" << cmd << "' (try help)\n";
             }

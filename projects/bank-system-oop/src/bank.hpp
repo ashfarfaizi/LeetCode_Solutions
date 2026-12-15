@@ -72,6 +72,10 @@ public:
     // Up to `n` accounts with the highest balances, largest first; ties are
     // broken by id so the order is stable.
     std::vector<const Account*> topByBalance(std::size_t n) const;
+    // Accounts with a negative balance, deepest debt first; ties are broken
+    // by id. Useful for chasing overdrafts before month end.
+    std::vector<const Account*> overdrawn() const;
+
     // Per-kind totals keyed by Account::kind(), in alphabetical order.
     // Kinds with no open accounts are omitted.
     std::map<std::string, KindSummary> summaryByKind() const;
