@@ -1,11 +1,11 @@
 // jtok: print the tokens of a JSON document, or just check that it is valid.
 //
-//   jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH] [FILE]
+//   jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH | --keys=PATH] [FILE]
 //
 // Reads FILE, or standard input when it is omitted or "-".
 //
 // Exit status: 0 = ok, 1 = invalid JSON, 2 = usage or I/O error,
-// 3 = --get found no value at PATH.
+// 3 = --get found no value at PATH, or --keys found no object there.
 
 #include "json_comments.hpp"
 #include "json_format.hpp"
@@ -26,7 +26,7 @@ namespace {
 
 void usage(std::FILE* out) {
     std::fprintf(out,
-                 "usage: jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH] [FILE]\n"
+                 "usage: jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH | --keys=PATH] [FILE]\n"
                  "  Prints one token per line as LINE:COL TYPE VALUE.\n"
                  "  --check       only validate; print nothing on success\n"
                  "  --minify      print the document without insignificant whitespace\n"
@@ -34,6 +34,7 @@ void usage(std::FILE* out) {
                  "  --stats       print counts of each kind of value and the maximum depth\n"
                  "  --paths       print every leaf value as PATH = VALUE (jq-style paths)\n"
                  "  --get=PATH    print the value at PATH (as printed by --paths) as compact JSON\n"
+                 "  --keys=PATH   print the keys of the object at PATH, one JSON string per line\n"
                  "  --comments    allow // and /* */ comments (JSONC); they are dropped\n"
                  "  --strict      reject objects that repeat a key\n"
                  "  --max-depth=N reject documents nested more than N levels deep\n"
@@ -43,7 +44,7 @@ void usage(std::FILE* out) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    enum class Mode { Tokens, Check, Minify, Pretty, Stats, Paths, Get };
+    enum class Mode { Tokens, Check, Minify, Pretty, Stats, Paths, Get, Keys };
     Mode mode = Mode::Tokens;
     unsigned indent = 2;
     bool allow_comments = false;
@@ -82,13 +83,14 @@ int main(int argc, char** argv) {
             }
             indent = static_cast<unsigned>(std::stoul(n));
             if (!set_mode(Mode::Pretty, arg)) return 2;
-        } else if (arg.rfind("--get=", 0) == 0) {
-            get_path = arg.substr(6);
+        } else if (arg.rfind("--get=", 0) == 0 || arg.rfind("--keys=", 0) == 0) {
+            bool is_get = arg[2] == 'g';
+            get_path = arg.substr(is_get ? 6 : 7);
             if (get_path.empty() || get_path[0] != '.') {
                 std::fprintf(stderr, "jtok: invalid path '%s' (paths start with '.')\n", get_path.c_str());
                 return 2;
             }
-            if (!set_mode(Mode::Get, arg)) return 2;
+            if (!set_mode(is_get ? Mode::Get : Mode::Keys, arg)) return 2;
         } else if (arg.rfind("--max-depth=", 0) == 0) {
             std::string n = arg.substr(12);
             if (n.empty() || n.size() > 6 || n.find_first_not_of("0123456789") != std::string::npos ||
@@ -170,6 +172,17 @@ int main(int argc, char** argv) {
                 return 3;
             }
             std::printf("%s\n", value->c_str());
+            return 0;
+        }
+        if (mode == Mode::Keys) {
+            auto names = jt::keys(text, get_path);
+            if (!names) {
+                std::fprintf(stderr, "%s: no object at %s\n", name, get_path.c_str());
+                return 3;
+            }
+            // Print keys as JSON strings so names with spaces or newlines
+            // stay one per line and can be pasted back into a path.
+            for (const auto& k : *names) std::printf("%s\n", jt::escape_string(k).c_str());
             return 0;
         }
         jt::validate(text);

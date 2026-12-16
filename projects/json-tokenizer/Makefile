@@ -54,6 +54,14 @@ cli-test: build/jtok
 	@printf '1' | ./build/jtok --get=a 2>/dev/null; test $$? -eq 2
 	@printf '1' | ./build/jtok --get=. --stats 2>/dev/null; test $$? -eq 2
 	@./build/jtok --help | head -1 | grep -q -- '--get=PATH'
+	@test "$$(printf '{"b":1,"a":{"x y":2,"z":3},"b":4}' | ./build/jtok --keys=. | tr '\n' '|')" = '"b"|"a"|'
+	@test "$$(printf '{"b":1,"a":{"x y":2,"z":3}}' | ./build/jtok --keys=.a | tr '\n' '|')" = '"x y"|"z"|'
+	@test -z "$$(printf '{}' | ./build/jtok --keys=.)"
+	@printf '{"a":[1]}' | ./build/jtok --keys=.a 2>/dev/null; test $$? -eq 3
+	@printf '{"a":[1]}' | ./build/jtok --keys=.a 2>&1 | grep -q '^<stdin>: no object at .a'
+	@printf '{}' | ./build/jtok --keys=x 2>/dev/null; test $$? -eq 2
+	@printf '{}' | ./build/jtok --keys=. --get=. 2>/dev/null; test $$? -eq 2
+	@./build/jtok --help | head -1 | grep -q -- '--keys=PATH'
 	@echo "cli tests passed"
 
 clean:
