@@ -117,7 +117,8 @@ std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
 
     // Writes one output line; sep is ':' for selected lines, '-' for context.
     auto emit = [&](std::size_t n, std::size_t at, const std::string& text, char sep) {
-        if (context && lastPrinted != 0 && n > lastPrinted + 1) out << "--\n";
+        if (context && o.useGroupSeparator && lastPrinted != 0 && n > lastPrinted + 1)
+            out << o.groupSeparator << '\n';
         if (!label.empty()) out << label << sep;
         if (o.lineNumbers) out << n << sep;
         if (o.byteOffset) out << at << sep;

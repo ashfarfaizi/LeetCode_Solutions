@@ -19,6 +19,8 @@
 // instead of a newline, for xargs -0.
 // --label=NAME is the name shown for standard input instead of
 // "(standard input)".
+// --group-separator=SEP / --no-group-separator replace or drop the "--" line
+// printed between non-adjacent context groups.
 // Exit status: 0 if any line matched, 1 if none did, 2 on usage or I/O error.
 
 #include "grep.hpp"
@@ -63,6 +65,8 @@ void help() {
                  "  --exclude-dir=GLOB  with -r, skip directories whose name matches GLOB\n"
                  "  --color[=WHEN]  highlight matches; WHEN is always, never or auto (default)\n"
                  "  --label=NAME    show NAME instead of (standard input)\n"
+                 "  --group-separator=SEP  print SEP between context groups (default --)\n"
+                 "  --no-group-separator   print nothing between context groups\n"
                  "\nLong forms: --ignore-case --line-number --byte-offset --count --invert-match\n"
                  "  --word-regexp --line-regexp --only-matching --files-with-matches\n"
                  "  --files-without-match --quiet/--silent --no-messages --recursive\n"
@@ -267,6 +271,15 @@ int main(int argc, char** argv) {
         }
         if (arg == "--null") {
             nameEnd = '\0';
+            continue;
+        }
+        if (arg.rfind("--group-separator=", 0) == 0) {
+            opts.groupSeparator = arg.substr(18);  // may be empty: a blank line
+            opts.useGroupSeparator = true;
+            continue;
+        }
+        if (arg == "--no-group-separator") {
+            opts.useGroupSeparator = false;
             continue;
         }
         if (arg.rfind("--label=", 0) == 0) {

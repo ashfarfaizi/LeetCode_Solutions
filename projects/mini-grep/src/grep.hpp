@@ -26,6 +26,8 @@ struct Options {
     std::size_t afterContext = 0;   // non-matching lines to print after each match
     std::size_t beforeContext = 0;  // non-matching lines to print before each match
     bool color = false;        // wrap matched text in ANSI bold red (--color)
+    std::string groupSeparator = "--";  // line between non-adjacent context groups
+    bool useGroupSeparator = true;      // false: print nothing between groups
 };
 
 class Matcher {
@@ -64,7 +66,8 @@ private:
 // once maxCount lines have matched (when maxCount > 0), after printing any
 // trailing context. With afterContext / beforeContext each match is followed /
 // preceded by up to that many further lines (never repeating a line), prefixed with "label-" and "N-" instead of ':'; groups
-// that are not adjacent are separated by a "--" line. Context is ignored with
+// that are not adjacent are separated by a groupSeparator line ("--" by
+// default; nothing at all when useGroupSeparator is false). Context is ignored with
 // countOnly and onlyMatching. With byteOffset each output line is also
 // prefixed (after the line number) with the 0-based byte offset in the input
 // of the line, or of the match itself with onlyMatching. With color, every
