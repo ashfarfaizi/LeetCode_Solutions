@@ -170,4 +170,30 @@ inline std::optional<std::string> select(std::string_view src, std::string_view 
     return found;
 }
 
+// Lists the keys of the object at `path` (same syntax as select()), decoded
+// and in document order. A key repeated within the object is listed once,
+// at its first position. Returns std::nullopt when there is no value at
+// `path` or the value there is not an object. Throws on invalid JSON.
+inline std::optional<std::vector<std::string>> keys(std::string_view src, std::string_view path) {
+    std::optional<std::string> value = select(src, path);
+    if (!value || value->empty() || (*value)[0] != '{') return std::nullopt;
+    // `value` is compact, valid JSON, so a String followed by a Colon at
+    // depth 1 is exactly a member name of the selected object.
+    std::vector<Token> toks = tokenize(*value);
+    std::vector<std::string> out;
+    int depth = 0;
+    for (std::size_t i = 0; i + 1 < toks.size(); ++i) {
+        TokenType ty = toks[i].type;
+        if (ty == TokenType::LBrace || ty == TokenType::LBracket) ++depth;
+        else if (ty == TokenType::RBrace || ty == TokenType::RBracket) --depth;
+        else if (depth == 1 && ty == TokenType::String && toks[i + 1].type == TokenType::Colon) {
+            bool seen = false;
+            for (const auto& k : out)
+                if (k == toks[i].value) seen = true;
+            if (!seen) out.push_back(toks[i].value);
+        }
+    }
+    return out;
+}
+
 }  // namespace jt

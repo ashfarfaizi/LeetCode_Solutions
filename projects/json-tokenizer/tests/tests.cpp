@@ -350,6 +350,34 @@ static void test_select() {
     CHECK(threw);
 }
 
+static std::string ks(const std::string& src, const std::string& path) {
+    auto v = jt::keys(src, path);
+    if (!v) return "<none>";
+    std::string out;
+    for (const auto& k : *v) out += k + "|";
+    return out;
+}
+
+static void test_keys() {
+    const std::string doc = R"({"b": 1, "a": {"x": [], "y\u0041": {"z": 0}}, "c": [{"k": 1}]})";
+    CHECK(ks(doc, ".") == "b|a|c|");
+    CHECK(ks(doc, ".a") == "x|yA|");          // escapes are decoded
+    CHECK(ks(doc, ".a.yA") == "z|");
+    CHECK(ks(doc, ".c[0]") == "k|");
+    CHECK(ks(doc, ".c") == "<none>");          // an array, not an object
+    CHECK(ks(doc, ".b") == "<none>");          // a scalar
+    CHECK(ks(doc, ".missing") == "<none>");
+    CHECK(ks("{}", ".") == "");
+    CHECK(ks(R"({"k": 1, "j": 2, "k": 3})", ".") == "k|j|");  // duplicates once
+    bool threw = false;
+    try {
+        jt::keys("{\"a\" 1}", ".");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -365,6 +393,7 @@ int main() {
     test_flatten();
     test_duplicate_keys();
     test_select();
+    test_keys();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

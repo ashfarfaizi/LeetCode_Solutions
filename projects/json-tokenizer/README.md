@@ -31,6 +31,9 @@ stage of a parser, a pretty-printer or a syntax highlighter.
 - `jt::select(src, path)` (`json_paths.hpp`) returns the value at a path in
   the same syntax as `flatten` (`.a.b[0]`) as compact JSON, or
   `std::nullopt` when there is none
+- `jt::keys(src, path)` (`json_paths.hpp`) lists the decoded member names
+  of the object at a path in document order (repeats listed once), or
+  `std::nullopt` when the value there is missing or not an object
 - `jt::find_duplicate_keys` (`json_lint.hpp`) reports every key repeated
   within one object, with its path and the positions of both occurrences
   (keys are compared after decoding escapes)
