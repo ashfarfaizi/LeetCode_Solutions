@@ -46,7 +46,11 @@ there is `not(x)` (`1` when `x` is zero, else `0`) and
 `if(cond, a, b)`, which yields `a` when `cond` is non-zero and `b`
 otherwise, e.g. `if(x < 0, -x, x)`; like `&&`, every argument is
 evaluated. `clamp(x, lo, hi)` limits `x` to `[lo, hi]` (an error when
-`lo > hi`). Passing the wrong
+`lo > hi`). `lerp(a, b, t)` interpolates linearly (`lerp(10, 20, 0.25)` is
+`12.5`; `t` outside `[0, 1]` extrapolates) and `invlerp(a, b, x)` gives the
+fraction back (`invlerp(10, 20, 12.5)` is `0.25`; an error when `a == b`),
+so `lerp(c, d, invlerp(a, b, x))` remaps `x` from one range to another.
+Passing the wrong
 number of arguments is an eval error. Domain errors such as `sqrt(-1)`, `ln(0)` or `asin(2)`, and overflow such as `cosh(1000)`, are
 reported as eval errors rather than returning NaN.
 

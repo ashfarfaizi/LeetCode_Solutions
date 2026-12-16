@@ -50,6 +50,7 @@ void printHelp(std::ostream& out) {
            "            sinh cosh tanh asinh acosh atanh\n"
            "            deg rad (radians <-> degrees)\n"
            "            pow hypot atan2 log mod gcd lcm ncr npr (2 args), if(cond, a, b), clamp(x, lo, hi),\n"
+           "            lerp(a, b, t), invlerp(a, b, x),\n"
            "            min max sum avg median var stddev (1+ args)\n"
            "statements: name = expr   assigns; separate several with ';'\n"
            "\n"
