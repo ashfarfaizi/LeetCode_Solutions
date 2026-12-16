@@ -120,6 +120,18 @@ double call(const std::string& name, const std::vector<double>& args) {
         if (args[1] > args[2]) throw EvalError("clamp() needs lo <= hi");
         return std::clamp(args[0], args[1], args[2]);
     }
+    if (name == "lerp") {
+        // lerp(a, b, t): the point a fraction t of the way from a to b;
+        // t outside [0, 1] extrapolates.
+        expectArgs(name, args.size(), 3);
+        return args[0] + (args[1] - args[0]) * args[2];
+    }
+    if (name == "invlerp") {
+        // invlerp(a, b, x): the fraction t with lerp(a, b, t) == x.
+        expectArgs(name, args.size(), 3);
+        if (args[0] == args[1]) throw EvalError("invlerp() needs a != b");
+        return (args[2] - args[0]) / (args[1] - args[0]);
+    }
     if (name == "gcd" || name == "lcm") {
         expectArgs(name, args.size(), 2);
         for (double v : args)

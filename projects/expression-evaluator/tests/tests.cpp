@@ -263,6 +263,16 @@ static void testEvaluator() {
     CHECK(near(evaluate("clamp(2.5, 2.5, 2.5)"), 2.5));
     CHECK(throwsEvalError([] { evaluate("clamp(1, 10, 0)"); }));
     CHECK(throwsEvalError([] { evaluate("clamp(1, 2)"); }));
+    CHECK(near(evaluate("lerp(10, 20, 0.25)"), 12.5));
+    CHECK(near(evaluate("lerp(10, 20, 0)"), 10));
+    CHECK(near(evaluate("lerp(10, 20, 1)"), 20));
+    CHECK(near(evaluate("lerp(0, 10, 1.5)"), 15));   // extrapolates
+    CHECK(near(evaluate("lerp(5, -5, 0.5)"), 0));
+    CHECK(near(evaluate("invlerp(10, 20, 12.5)"), 0.25));
+    CHECK(near(evaluate("invlerp(20, 10, 12.5)"), 0.75));
+    CHECK(near(evaluate("invlerp(0, 10, lerp(0, 10, 0.3))"), 0.3));
+    CHECK(throwsEvalError([] { evaluate("invlerp(3, 3, 1)"); }));
+    CHECK(throwsEvalError([] { evaluate("lerp(1, 2)"); }));
     CHECK(near(evaluate("5!"), 120));
     CHECK(near(evaluate("0!"), 1));
     CHECK(near(evaluate("2 ^ 3!"), 64));
