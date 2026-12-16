@@ -1,34 +1,36 @@
 /*
- * Approach: Dijkstra where a path's cost is the maximum edge weight on it
- * instead of the sum. effort[r][c] is the best known effort to reach a cell;
- * popping cells in increasing effort order guarantees the first time the
- * target is popped its effort is optimal.
+ * Approach: Dijkstra with a minimax path cost. The cost of reaching a cell
+ * is the largest step taken so far, so relax a neighbour with
+ * max(cost[cell], |height difference|). The first time the target is
+ * popped from the min-heap its cost is optimal.
  *
- * Time:  O(R * C * log(R * C))
- * Space: O(R * C)
+ * Time:  O(m * n * log(m * n))
+ * Space: O(m * n)
  */
 class Solution {
 public:
     int minimumEffortPath(vector<vector<int>>& heights) {
-        int rows = heights.size(), cols = heights[0].size();
-        vector<vector<int>> effort(rows, vector<int>(cols, INT_MAX));
-        using State = tuple<int, int, int>;  // effort, row, col
+        int m = heights.size(), n = heights[0].size();
+        vector<int> dist(m * n, INT_MAX);
+        using State = pair<int, int>;  // (effort, cell index)
         priority_queue<State, vector<State>, greater<State>> pq;
-        effort[0][0] = 0;
-        pq.emplace(0, 0, 0);
-        const int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+        dist[0] = 0;
+        pq.push({0, 0});
+        const int dr[4] = {1, -1, 0, 0};
+        const int dc[4] = {0, 0, 1, -1};
         while (!pq.empty()) {
-            auto [e, r, c] = pq.top();
+            auto [effort, cell] = pq.top();
             pq.pop();
-            if (e > effort[r][c]) continue;
-            if (r == rows - 1 && c == cols - 1) return e;
+            if (effort > dist[cell]) continue;
+            if (cell == m * n - 1) return effort;
+            int r = cell / n, c = cell % n;
             for (int d = 0; d < 4; ++d) {
                 int nr = r + dr[d], nc = c + dc[d];
-                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-                int ne = max(e, abs(heights[nr][nc] - heights[r][c]));
-                if (ne < effort[nr][nc]) {
-                    effort[nr][nc] = ne;
-                    pq.emplace(ne, nr, nc);
+                if (nr < 0 || nr >= m || nc < 0 || nc >= n) continue;
+                int next = max(effort, abs(heights[nr][nc] - heights[r][c]));
+                if (next < dist[nr * n + nc]) {
+                    dist[nr * n + nc] = next;
+                    pq.push({next, nr * n + nc});
                 }
             }
         }
