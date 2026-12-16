@@ -268,6 +268,24 @@ static void testBothContexts() {
     CHECK(runScan(o, "x\na\nb\nx\n") == "x\na\nb\nx\n");
 }
 
+static void testGroupSeparator() {
+    mgrep::Options o;
+    o.pattern = "x";
+    o.afterContext = 1;
+    const std::string text = "x1\na\nb\nx2\nc\n";
+    o.groupSeparator = "== next ==";
+    CHECK(runScan(o, text) == "x1\na\n== next ==\nx2\nc\n");
+    o.groupSeparator = "";  // an empty separator still prints a blank line
+    CHECK(runScan(o, text) == "x1\na\n\nx2\nc\n");
+    o.useGroupSeparator = false;
+    CHECK(runScan(o, text) == "x1\na\nx2\nc\n");
+    // Without context there are no groups, so no separator either.
+    o.afterContext = 0;
+    o.useGroupSeparator = true;
+    o.groupSeparator = "--";
+    CHECK(runScan(o, text) == "x1\nx2\n");
+}
+
 static void testMultiplePatterns() {
     using Spans = std::vector<std::pair<std::size_t, std::size_t>>;
     mgrep::Options o;
@@ -381,6 +399,7 @@ int main() {
     testAfterContext();
     testBeforeContext();
     testBothContexts();
+    testGroupSeparator();
     testMultiplePatterns();
     testByteOffset();
     testNoPatterns();

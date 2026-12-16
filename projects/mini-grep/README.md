@@ -164,6 +164,12 @@ with the two lines that followed it, and `mgrep -C3 'def main' *.py` shows a
 little of the code around each definition. With `-m` the trailing context of
 the last match is still printed. Context is ignored with `-c` and `-o`.
 
+`--group-separator=SEP` prints `SEP` instead of `--` between context groups
+(an empty `SEP` gives a blank line) and `--no-group-separator` prints nothing
+there, which keeps the output easy to feed into tools that expect only
+file lines: `mgrep -n -C1 --no-group-separator panic app.log`. The last of the
+two options given wins.
+
 `-l` prints each file name once, as soon as a selected line is found, and
 `-L` prints the files where none was. For example `mgrep -L '#pragma once'
 src/*.hpp` finds headers missing a guard. With `-l` or `-L` the exit status
