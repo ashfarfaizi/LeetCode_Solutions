@@ -22,6 +22,8 @@ easy to read and easy to drop into a contest or side project.
 - `bellman_ford` for negative weights, with negative-cycle detection
 - `topological_sort` (Kahn, smallest-id-first) and `has_cycle` for DAGs
   (`topo.hpp`)
+- `topological_levels` groups a DAG's vertices into dependency layers that
+  can each run in parallel, e.g. for build or course scheduling (`topo.hpp`)
 - `longest_path_dag` critical path (heaviest path) of a DAG in O(V + E),
   returning the length and the vertices on it (`topo.hpp`)
 - `count_paths_dag` number of distinct paths from a source to every vertex

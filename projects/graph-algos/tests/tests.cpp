@@ -147,6 +147,37 @@ static void test_topological_sort() {
     CHECK(throws([&] { ga::topological_sort(undirected); }));
 }
 
+static void test_topological_levels() {
+    // Course prerequisites: 0 -> 2, 1 -> 2, 2 -> 3, 1 -> 4
+    ga::Graph g(5, true);
+    g.add_edge(0, 2);
+    g.add_edge(1, 2);
+    g.add_edge(2, 3);
+    g.add_edge(1, 4);
+    auto levels = ga::topological_levels(g);
+    CHECK(levels.has_value());
+    CHECK((*levels == std::vector<std::vector<int>>{{0, 1}, {2, 4}, {3}}));
+
+    // A vertex waits for its slowest predecessor: 0 -> 1 -> 2 and 0 -> 2.
+    ga::Graph chain(3, true);
+    chain.add_edge(0, 2);
+    chain.add_edge(0, 1);
+    chain.add_edge(1, 2);
+    CHECK((*ga::topological_levels(chain) == std::vector<std::vector<int>>{{0}, {1}, {2}}));
+
+    // Parallel edges and isolated vertices.
+    ga::Graph multi(4, true);
+    multi.add_edge(3, 0);
+    multi.add_edge(3, 0);
+    CHECK((*ga::topological_levels(multi) == std::vector<std::vector<int>>{{1, 2, 3}, {0}}));
+
+    g.add_edge(3, 1);  // cycle 1 -> 2 -> 3 -> 1
+    CHECK(!ga::topological_levels(g).has_value());
+    CHECK(ga::topological_levels(ga::Graph(0, true))->empty());
+    ga::Graph undirected(2);
+    CHECK(throws([&] { ga::topological_levels(undirected); }));
+}
+
 static void test_disjoint_set() {
     ga::DisjointSet d(5);
     CHECK(d.set_count() == 5);
@@ -1124,6 +1155,7 @@ int main() {
     test_zero_one_bfs();
     test_bellman_ford();
     test_topological_sort();
+    test_topological_levels();
     test_disjoint_set();
     test_kruskal();
     test_prim();
