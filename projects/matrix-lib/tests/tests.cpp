@@ -169,6 +169,22 @@ static void testReshape() {
     CHECK(Matrix().reshape(0, 5).rows() == 0);
 }
 
+static void testFlipAndRotate() {
+    Matrix m{{1, 2, 3}, {4, 5, 6}};
+    CHECK(m.flipRows() == (Matrix{{4, 5, 6}, {1, 2, 3}}));
+    CHECK(m.flipCols() == (Matrix{{3, 2, 1}, {6, 5, 4}}));
+    CHECK(m.rot90() == (Matrix{{3, 6}, {2, 5}, {1, 4}}));
+    CHECK(m.rot90(-1) == (Matrix{{4, 1}, {5, 2}, {6, 3}}));
+    CHECK(m.rot90(3) == m.rot90(-1));
+    CHECK(m.rot90(2) == (Matrix{{6, 5, 4}, {3, 2, 1}}));
+    CHECK(m.rot90(4) == m && m.rot90(0) == m);
+    CHECK(m.rot90().rot90().rot90().rot90() == m);
+    CHECK(m.flipRows().flipRows() == m);
+    Matrix sq{{1, 2}, {3, 4}};
+    CHECK(std::fabs(sq.rot90(2).determinant() - sq.determinant()) < 1e-12);
+    CHECK(Matrix().rot90().rows() == 0);
+}
+
 static void testCofactorsAndAdjugate() {
     Matrix a{{1, 2, 3}, {0, 4, 5}, {1, 0, 6}};
     CHECK(std::fabs(a.minor(0, 0) - 24) < 1e-9);
@@ -649,6 +665,7 @@ int main() {
     testSolveAndPrint();
     testSlicing();
     testReshape();
+    testFlipAndRotate();
     testCofactorsAndAdjugate();
     testReductions();
     testMinMax();
