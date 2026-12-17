@@ -107,7 +107,9 @@ caused by `put` or by a shrinking `resize`, never for `erase`/`clear`.
 `make()` only on a miss; a hit counts as a use, like `get`.
 `popLeastFrequent()` removes and returns the `(key, value)` pair that would
 be evicted next, without counting an eviction or firing the callback, which
-is handy for draining a cache into a slower tier.
+is handy for draining a cache into a slower tier. `eraseIf(pred)` removes
+every entry whose `(key, value)` matches, keeping the use counts of the rest,
+just like `LRUCache::eraseIf`.
 
 ```cpp
 lru::LFUCache<int, int> c(2);
