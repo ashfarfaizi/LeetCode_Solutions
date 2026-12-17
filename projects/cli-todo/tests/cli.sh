@@ -106,6 +106,11 @@ expect "append extends text and keeps priority" "[ ] 1  (high) email Bob about t
 expect "prepend adds text at the start" "[ ] 1  (high) re: email Bob about the invoice" "$("$BIN" -f "$A" list)"
 "$BIN" -f "$A" prepend 1 2>/dev/null; expect "prepend without text is usage error" 2 $?
 "$BIN" -f "$A" prepend 7 more 2>/dev/null; expect "prepend to unknown id exits 1" 1 $?
+expect "sub reports replacements" "replaced 1 occurrence" "$("$BIN" -f "$A" sub 1 Bob Alice)"
+expect "sub rewrites the task" "[ ] 1  (high) re: email Alice about the invoice" "$("$BIN" -f "$A" list)"
+"$BIN" -f "$A" sub 1 zzz y 2>/dev/null; expect "sub with no match exits 1" 1 $?
+"$BIN" -f "$A" sub 7 a b 2>/dev/null; expect "sub on unknown id exits 1" 1 $?
+"$BIN" -f "$A" sub 1 a 2>/dev/null; expect "sub without NEW is usage error" 2 $?
 
 D="$DIR/doneall.txt"
 "$BIN" -f "$D" add a >/dev/null

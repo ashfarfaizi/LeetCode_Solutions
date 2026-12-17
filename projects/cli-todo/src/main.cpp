@@ -18,6 +18,7 @@ const char* const kUsage =
     "       todo [-f FILE] edit ID TEXT...\n"
     "       todo [-f FILE] append ID TEXT...\n"
     "       todo [-f FILE] prepend ID TEXT...\n"
+    "       todo [-f FILE] sub ID OLD NEW\n"
     "       todo [-f FILE] dup ID\n"
     "       todo [-f FILE] pri ID LEVEL\n"
     "       todo [-f FILE] find [--pending | --done] TEXT...\n"
@@ -210,6 +211,18 @@ int main(int argc, char** argv) {
                                               : list.prepend(id, text);
             if (!ok) return noTask(id);
             list.saveFile(path);
+        } else if (cmd == "sub") {
+            int id = 0;
+            if (i + 3 != args.size() || !parseId(args[i], id) || args[i + 1].empty())
+                return usage();
+            const std::optional<int> n = list.substitute(id, args[i + 1], args[i + 2]);
+            if (!n) return noTask(id);
+            if (*n == 0) {
+                std::cerr << "todo: \"" << args[i + 1] << "\" not found in task " << id << '\n';
+                return 1;
+            }
+            list.saveFile(path);
+            std::cout << "replaced " << *n << (*n == 1 ? " occurrence\n" : " occurrences\n");
         } else if (cmd == "dup") {
             int id = 0;
             if (i + 1 != args.size() || !parseId(args[i], id)) return usage();

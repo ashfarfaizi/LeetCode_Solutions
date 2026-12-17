@@ -138,6 +138,24 @@ static void testPrepend() {
     CHECK(!l.prepend(99, "x"));
 }
 
+static void testSubstitute() {
+    todo::TodoList l;
+    int id = l.add("by milk and by bread");
+    CHECK(l.substitute(id, "by", "buy") == 2);
+    CHECK(l.find(id)->text == "buy milk and buy bread");
+    CHECK(l.substitute(id, "eggs", "jam") == 0);   // not found: unchanged
+    CHECK(l.find(id)->text == "buy milk and buy bread");
+    CHECK(l.substitute(id, "", "x") == 0);         // empty needle is a no-op
+    CHECK(l.substitute(id, " and buy bread", "") == 1);
+    CHECK(l.find(id)->text == "buy milk");
+    CHECK(l.substitute(id, "milk", "milk\noat") == 1);  // replacement sanitized
+    CHECK(l.find(id)->text == "buy milk oat");
+    int aa = l.add("aaa");
+    CHECK(l.substitute(aa, "aa", "a") == 1);       // non-overlapping, left to right
+    CHECK(l.find(aa)->text == "aa");
+    CHECK(!l.substitute(99, "a", "b"));
+}
+
 static void testDuplicate() {
     todo::TodoList l;
     int a = l.add("water plants", todo::Priority::Low);
@@ -398,6 +416,7 @@ int main() {
     testRemoveAndEdit();
     testAppend();
     testPrepend();
+    testSubstitute();
     testDuplicate();
     testPriorities();
     testLoadsV1Files();
