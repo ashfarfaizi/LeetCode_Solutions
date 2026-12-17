@@ -635,6 +635,31 @@ public:
         return out;
     }
 
+    // Reordering. flipRows() reverses the row order (upside down),
+    // flipCols() reverses the column order (mirror), and rot90(k) rotates
+    // counter-clockwise by k quarter turns (negative k turns clockwise);
+    // odd k swaps the shape to cols() x rows().
+    Matrix flipRows() const {
+        Matrix out(rows_, cols_);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c) out(rows_ - 1 - r, c) = (*this)(r, c);
+        return out;
+    }
+    Matrix flipCols() const {
+        Matrix out(rows_, cols_);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c) out(r, cols_ - 1 - c) = (*this)(r, c);
+        return out;
+    }
+    Matrix rot90(int k = 1) const {
+        switch (((k % 4) + 4) % 4) {
+            case 1: return transpose().flipRows();
+            case 2: return flipRows().flipCols();
+            case 3: return transpose().flipCols();
+            default: return *this;
+        }
+    }
+
     // Determinant of the (n-1) x (n-1) matrix left after deleting row r and
     // column c. Square matrices only; throws std::out_of_range on a bad index.
     double minor(std::size_t r, std::size_t c) const {
