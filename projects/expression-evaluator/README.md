@@ -50,6 +50,9 @@ evaluated. `clamp(x, lo, hi)` limits `x` to `[lo, hi]` (an error when
 `12.5`; `t` outside `[0, 1]` extrapolates) and `invlerp(a, b, x)` gives the
 fraction back (`invlerp(10, 20, 12.5)` is `0.25`; an error when `a == b`),
 so `lerp(c, d, invlerp(a, b, x))` remaps `x` from one range to another.
+`round(x, digits)` rounds to a number of decimal places (`round(3.14159, 2)`
+is `3.14`; negative `digits` round to tens, hundreds, ..., so
+`round(1234, -2)` is `1200`); `digits` must be an integer in `[-15, 15]`.
 Passing the wrong
 number of arguments is an eval error. Domain errors such as `sqrt(-1)`, `ln(0)` or `asin(2)`, and overflow such as `cosh(1000)`, are
 reported as eval errors rather than returning NaN.
