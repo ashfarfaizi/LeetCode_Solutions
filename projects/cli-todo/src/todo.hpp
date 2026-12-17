@@ -54,6 +54,12 @@ public:
     // returns false if no task has that id.
     bool prepend(int id, const std::string& more);
 
+    // Replaces every occurrence of `from` in a task's text with `to` and
+    // returns how many were replaced (0 when `from` does not occur or is
+    // empty), or nothing if no task has that id. Handy for fixing a typo
+    // without retyping the whole task.
+    std::optional<int> substitute(int id, const std::string& from, const std::string& to);
+
     // Adds a new pending task with the same text and priority as task `id`
     // and returns the new id, or nothing if no task has that id. Handy for
     // recurring chores: duplicate the done task instead of retyping it.

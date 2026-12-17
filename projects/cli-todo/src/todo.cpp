@@ -118,6 +118,28 @@ bool TodoList::prepend(int id, const std::string& more) {
     return true;
 }
 
+std::optional<int> TodoList::substitute(int id, const std::string& from,
+                                        const std::string& to) {
+    Task* t = findMut(id);
+    if (!t) return std::nullopt;
+    const std::string needle = sanitize(from);
+    if (needle.empty()) return 0;
+    const std::string repl = sanitize(to);
+    std::string out;
+    int count = 0;
+    std::size_t pos = 0;
+    for (std::size_t hit; (hit = t->text.find(needle, pos)) != std::string::npos;) {
+        out.append(t->text, pos, hit - pos);
+        out += repl;
+        pos = hit + needle.size();
+        ++count;
+    }
+    if (count == 0) return 0;
+    out.append(t->text, pos, std::string::npos);
+    t->text = out;
+    return count;
+}
+
 std::optional<int> TodoList::duplicate(int id) {
     const std::optional<Task> src = find(id);
     if (!src) return std::nullopt;
