@@ -11,6 +11,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <iterator>
 #include <list>
 #include <optional>
 #include <stdexcept>
@@ -119,6 +120,30 @@ public:
         removeFromBucket(it->second);
         index_.erase(it);
         return true;
+    }
+
+    // Removes every entry for which pred(key, value) is true and returns how
+    // many were removed, e.g. to drop all keys under an invalidated prefix.
+    // Like erase(), this is not counted as an eviction and does not invoke
+    // the eviction callback. Use counts and recency of the rest are kept.
+    template <typename Pred>
+    std::size_t eraseIf(Pred pred) {
+        std::size_t removed = 0;
+        for (auto b = buckets_.begin(); b != buckets_.end();) {
+            Bucket& bucket = b->second;
+            for (auto n = bucket.begin(); n != bucket.end();) {
+                if (pred(static_cast<const Key&>(n->key), static_cast<const Value&>(n->value))) {
+                    index_.erase(n->key);
+                    n = bucket.erase(n);
+                    ++removed;
+                } else {
+                    ++n;
+                }
+            }
+            b = bucket.empty() ? buckets_.erase(b) : std::next(b);
+        }
+        if (removed > 0) recomputeMinFreq();
+        return removed;
     }
 
     // Removes and returns the entry put() would evict next (least frequently

@@ -554,6 +554,32 @@ static void testLFUPopLeastFrequent() {
     CHECK(c.empty() && !c.popLeastFrequent());
 }
 
+static void testLFUEraseIf() {
+    int callbacks = 0;
+    lru::LFUCache<std::string, int> c(4, [&](const std::string&, const int&) { ++callbacks; });
+    c.put("user:1", 1);
+    c.put("user:2", 2);
+    c.put("post:1", 3);
+    c.put("post:2", 4);
+    c.get("user:1");
+    c.get("post:2");
+    c.get("post:2");                                  // post:2 freq 3, user:1 freq 2
+    auto isUser = [](const std::string& k, const int&) { return k.rfind("user:", 0) == 0; };
+    CHECK(c.eraseIf(isUser) == 2);
+    CHECK(c.size() == 2 && !c.contains("user:1") && !c.contains("user:2"));
+    CHECK(c.frequency("post:2") == 3 && c.frequency("post:1") == 1);  // counts kept
+    CHECK(c.eraseIf(isUser) == 0);
+    CHECK(c.stats().evictions == 0 && callbacks == 0);
+    c.put("a", 5);
+    c.put("b", 6);
+    c.put("c", 7);                                    // full: evicts post:1 (freq 1, least recent)
+    CHECK(!c.contains("post:1") && callbacks == 1);
+    CHECK(c.eraseIf([](const std::string&, const int& v) { return v >= 5; }) == 3);
+    auto p = c.popLeastFrequent();                    // min freq recomputed: post:2
+    CHECK(p && p->first == "post:2");
+    CHECK(c.empty());
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -580,6 +606,7 @@ int main() {
     testLFUEvictionCallback();
     testLFUGetOrPut();
     testLFUPopLeastFrequent();
+    testLFUEraseIf();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
