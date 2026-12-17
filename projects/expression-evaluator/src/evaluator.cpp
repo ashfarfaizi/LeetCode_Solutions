@@ -162,6 +162,15 @@ double call(const std::string& name, const std::vector<double>& args) {
         }
         return result;
     }
+    if (name == "round" && args.size() == 2) {
+        // round(x, digits): x rounded half away from zero to `digits`
+        // decimal places; negative digits round to tens, hundreds, ...
+        double digits = args[1];
+        if (digits != std::floor(digits) || std::fabs(digits) > 15)
+            throw EvalError("round() digits must be an integer in [-15, 15]");
+        double scale = std::pow(10.0, digits);
+        return std::round(args[0] * scale) / scale;
+    }
     static const char* const unary[] = {"sqrt",  "cbrt", "ln",    "log10", "abs",
                                         "exp",   "sin",  "cos",   "tan",   "floor",
                                         "ceil",  "round", "trunc", "sign", "not",

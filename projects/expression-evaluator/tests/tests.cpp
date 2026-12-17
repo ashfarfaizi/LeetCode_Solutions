@@ -415,6 +415,18 @@ static void testCombinatorics() {
     CHECK(throwsEvalError([] { evaluate("npr(1000, 400)"); }));
 }
 
+static void testRoundDigits() {
+    CHECK(near(evaluate("round(3.14159, 2)"), 3.14));
+    CHECK(near(evaluate("round(2.5)"), 3));            // one-argument form unchanged
+    CHECK(near(evaluate("round(-2.675, 1)"), -2.7));
+    CHECK(near(evaluate("round(1234, -2)"), 1200));
+    CHECK(near(evaluate("round(1250, -2)"), 1300));
+    CHECK(near(evaluate("round(7.5, 0)"), 8));
+    CHECK(throwsEvalError([] { evaluate("round(1.5, 0.5)"); }));
+    CHECK(throwsEvalError([] { evaluate("round(1, 16)"); }));
+    CHECK(throwsEvalError([] { evaluate("round(1, 2, 3)"); }));
+}
+
 int main() {
     testLexer();
     testParser();
@@ -424,6 +436,7 @@ int main() {
     testCombinatorics();
     testSpread();
     testFlooredMod();
+    testRoundDigits();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
