@@ -1,5 +1,6 @@
 #include "account.hpp"
 
+#include <cctype>
 #include <utility>
 
 namespace bank {
@@ -23,6 +24,18 @@ void Account::withdraw(Cents amount, const std::string& memo) {
     if (!canWithdraw(amount))
         throw InsufficientFunds("insufficient funds in account " + std::to_string(id_));
     adjust(-amount, memo);
+}
+
+std::vector<Transaction> Account::searchHistory(const std::string& query) const {
+    auto lower = [](std::string s) {
+        for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    };
+    const std::string needle = lower(query);
+    std::vector<Transaction> out;
+    for (const auto& t : history_)
+        if (lower(t.memo).find(needle) != std::string::npos) out.push_back(t);
+    return out;
 }
 
 CheckingAccount::CheckingAccount(int id, std::string owner, Cents overdraftLimit)

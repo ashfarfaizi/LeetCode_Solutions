@@ -315,6 +315,28 @@ static void testRecentHistory() {
     CHECK(a.recentHistory(0).empty());
 }
 
+static void testSearchHistory() {
+    bank::Account a(1, "Ada");
+    CHECK(a.searchHistory("coffee").empty());
+    a.deposit(5000, "Salary");
+    a.withdraw(250, "Coffee at Joe's");
+    a.withdraw(1200, "groceries");
+    a.withdraw(300, "coffee beans");
+    auto hits = a.searchHistory("COFFEE");
+    CHECK(hits.size() == 2);
+    CHECK(hits.size() == 2 && hits[0].memo == "Coffee at Joe's" && hits[1].memo == "coffee beans");
+    CHECK(hits.size() == 2 && hits[1].amount == -300 && hits[1].balanceAfter == 3250);
+    CHECK(a.searchHistory("").size() == 4);
+    CHECK(a.searchHistory("rent").empty());
+
+    bank::Bank b;
+    int x = b.open("Bo"), y = b.open("Cy");
+    b.deposit(x, 1000);
+    b.transfer(x, y, 400);
+    CHECK(b.get(x).searchHistory("transfer").size() == 1);
+    CHECK(b.get(y).searchHistory("from " + std::to_string(x)).size() == 1);
+}
+
 static void testCsv() {
     using bank::csvField;
     CHECK(csvField("plain") == "plain");
@@ -372,6 +394,7 @@ int main() {
     testSetInterestRate();
     testAvailable();
     testRecentHistory();
+    testSearchHistory();
     testCsv();
     testSummaryByKind();
     std::cout << checks - failures << "/" << checks << " checks passed\n";

@@ -62,6 +62,9 @@ public:
         auto first = history_.end() - static_cast<std::ptrdiff_t>(std::min(n, history_.size()));
         return {first, history_.end()};
     }
+    // Entries of history() whose memo contains `query`, ignoring ASCII case,
+    // oldest first. An empty query matches every entry.
+    std::vector<Transaction> searchHistory(const std::string& query) const;
 
 protected:
     // Lowest balance the account may reach. Overridden by account types
