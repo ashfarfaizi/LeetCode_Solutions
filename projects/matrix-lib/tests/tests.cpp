@@ -600,6 +600,25 @@ static void testColumnSpace() {
     CHECK(z.columnSpace().rows() == 3 && z.columnSpace().cols() == 0);
 }
 
+static void testTriangleParts() {
+    Matrix a{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    CHECK(a.upperTriangle().approxEqual(Matrix{{1, 2, 3}, {0, 5, 6}, {0, 0, 9}}));
+    CHECK(a.lowerTriangle().approxEqual(Matrix{{1, 0, 0}, {4, 5, 0}, {7, 8, 9}}));
+    CHECK(a.upperTriangle(1).approxEqual(Matrix{{0, 2, 3}, {0, 0, 6}, {0, 0, 0}}));
+    CHECK(a.lowerTriangle(-1).approxEqual(Matrix{{0, 0, 0}, {4, 0, 0}, {7, 8, 0}}));
+    CHECK(a.upperTriangle(-1).approxEqual(Matrix{{1, 2, 3}, {4, 5, 6}, {0, 8, 9}}));
+    CHECK(a.lowerTriangle(5).approxEqual(a) && a.upperTriangle(5).approxEqual(Matrix(3, 3)));
+    // The strictly-lower part plus the upper triangle reassemble the matrix.
+    CHECK((a.lowerTriangle(-1) + a.upperTriangle()).approxEqual(a));
+
+    // Rectangular shapes give trapezoids.
+    Matrix w{{1, 2, 3, 4}, {5, 6, 7, 8}};
+    CHECK(w.upperTriangle().approxEqual(Matrix{{1, 2, 3, 4}, {0, 6, 7, 8}}));
+    CHECK(w.lowerTriangle(1).approxEqual(Matrix{{1, 2, 0, 0}, {5, 6, 7, 0}}));
+    CHECK(w.upperTriangle().isUpperTriangular() && w.lowerTriangle().isLowerTriangular());
+    CHECK(Matrix().upperTriangle().rows() == 0);
+}
+
 static void testStructuralPredicates() {
     Matrix u{{1, 2, 3}, {0, 4, 5}, {0, 0, 6}};
     CHECK(u.isUpperTriangular() && !u.isLowerTriangular() && !u.isDiagonal());
@@ -687,6 +706,7 @@ int main() {
     testNullSpace();
     testColumnSpace();
     testStructuralPredicates();
+    testTriangleParts();
     testExp();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
