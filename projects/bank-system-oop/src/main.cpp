@@ -11,6 +11,12 @@
 
 namespace {
 
+void printEntry(const bank::Transaction& t) {
+    std::string amt = (t.amount > 0 ? "+" : "") + bank::formatMoney(t.amount);
+    std::cout << std::left << std::setw(20) << t.memo << std::right << std::setw(12)
+              << amt << std::setw(12) << bank::formatMoney(t.balanceAfter) << "\n";
+}
+
 void printHelp() {
     std::cout << "commands:\n"
                  "  open NAME            open a basic account, prints its id\n"
@@ -27,6 +33,7 @@ void printHelp() {
                  "  balance ID           show one account\n"
                  "  available ID         how much can be withdrawn (incl. overdraft)\n"
                  "  statement ID [N]     show an account's history (last N entries)\n"
+                 "  search ID TEXT       statement entries whose memo contains TEXT\n"
                  "  csv ID               print an account's history as CSV\n"
                  "  list                 show all accounts\n"
                  "  find TEXT            list accounts whose owner contains TEXT\n"
@@ -106,11 +113,20 @@ int main() {
                     throw std::invalid_argument("usage: statement ID [N], N >= 0");
                 const bank::Account& acct = b.get(id);
                 auto entries = n < 0 ? acct.history() : acct.recentHistory(static_cast<std::size_t>(n));
-                for (const auto& t : entries) {
-                    std::string amt = (t.amount > 0 ? "+" : "") + bank::formatMoney(t.amount);
-                    std::cout << std::left << std::setw(20) << t.memo << std::right << std::setw(12)
-                              << amt << std::setw(12) << bank::formatMoney(t.balanceAfter) << "\n";
+                for (const auto& t : entries) printEntry(t);
+            } else if (cmd == "search") {
+                int id;
+                std::string text;
+                if (!(in >> id) || !std::getline(in >> std::ws, text))
+                    throw std::invalid_argument("usage: search ID TEXT");
+                const auto hits = b.get(id).searchHistory(text);
+                bank::Cents net = 0;
+                for (const auto& t : hits) {
+                    net += t.amount;
+                    printEntry(t);
                 }
+                std::cout << hits.size() << (hits.size() == 1 ? " entry" : " entries")
+                          << ", net " << (net > 0 ? "+" : "") << bank::formatMoney(net) << "\n";
             } else if (cmd == "rename") {
                 int id;
                 std::string name;

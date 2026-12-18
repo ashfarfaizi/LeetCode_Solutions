@@ -163,6 +163,17 @@ gift from Bo              +12.50       62.50
 coffee                     -2.00       60.50
 ```
 
+`search ID TEXT` shows only the statement entries whose memo contains
+`TEXT` (ignoring case), followed by how many matched and their net effect on
+the balance — handy for answering "how much went on coffee this month?":
+
+```
+> search 1 coffee
+Coffee at Joe's            -2.50       47.50
+coffee beans               -3.00       32.50
+2 entries, net -5.50
+```
+
 ## CSV export
 
 `csv ID` prints the full statement as CSV, ready to redirect into a
