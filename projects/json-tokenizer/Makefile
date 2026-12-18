@@ -62,6 +62,15 @@ cli-test: build/jtok
 	@printf '{}' | ./build/jtok --keys=x 2>/dev/null; test $$? -eq 2
 	@printf '{}' | ./build/jtok --keys=. --get=. 2>/dev/null; test $$? -eq 2
 	@./build/jtok --help | head -1 | grep -q -- '--keys=PATH'
+	@test "$$(printf '{"a":[1,[2,3],{"x":1}],"b":{}}' | ./build/jtok --length=.a)" = 3
+	@test "$$(printf '{"a":[1,[2,3],{"x":1}],"b":{}}' | ./build/jtok --length=.)" = 2
+	@test "$$(printf '{"b":{}}' | ./build/jtok --length=.b)" = 0
+	@printf '{"a":1}' | ./build/jtok --length=.a 2>/dev/null; test $$? -eq 3
+	@printf '{"a":1}' | ./build/jtok --length=.a 2>&1 | grep -q '^<stdin>: no array or object at .a'
+	@printf '[1,]' | ./build/jtok --length=. 2>/dev/null; test $$? -eq 1
+	@printf '[]' | ./build/jtok --length=x 2>/dev/null; test $$? -eq 2
+	@printf '[]' | ./build/jtok --length=. --keys=. 2>/dev/null; test $$? -eq 2
+	@./build/jtok --help | head -1 | grep -q -- '--length=PATH'
 	@echo "cli tests passed"
 
 clean:
