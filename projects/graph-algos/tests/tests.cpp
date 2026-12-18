@@ -1175,6 +1175,64 @@ static void test_widest_path() {
     CHECK(throws([&] { ga::widest_path(u, 4); }));
 }
 
+static bool covers(const ga::BipartiteVertexCover& c, int n_left, int n_right,
+                   const std::vector<std::vector<int>>& adj) {
+    std::vector<bool> l(n_left, false), r(n_right, false);
+    for (int u : c.left) l[u] = true;
+    for (int v : c.right) r[v] = true;
+    for (int u = 0; u < n_left; ++u)
+        for (int v : adj[u])
+            if (!l[u] && !r[v]) return false;
+    return true;
+}
+
+static void test_min_vertex_cover() {
+    std::vector<std::vector<int>> adj{{0, 1}, {0}, {1, 2}};
+    auto c = ga::min_vertex_cover(3, 3, adj);
+    CHECK(c.left.size() + c.right.size() == 3);
+    CHECK(covers(c, 3, 3, adj));
+
+    // Star: one right vertex touches every left vertex, so it alone covers.
+    std::vector<std::vector<int>> star{{0}, {0}, {0}, {0}};
+    auto s = ga::min_vertex_cover(4, 1, star);
+    CHECK(s.left.empty() && (s.right == std::vector<int>{0}));
+
+    // Left 0 is adjacent to everything; right 0 has degree 1.
+    std::vector<std::vector<int>> hub{{0, 1, 2}, {1}, {2}};
+    auto h = ga::min_vertex_cover(3, 3, hub);
+    CHECK(h.left.size() + h.right.size() == static_cast<std::size_t>(ga::hopcroft_karp(3, 3, hub).size));
+    CHECK(covers(h, 3, 3, hub));
+
+    // Edgeless and empty graphs need no cover.
+    std::vector<std::vector<int>> none(3);
+    auto n = ga::min_vertex_cover(3, 2, none);
+    CHECK(n.left.empty() && n.right.empty());
+    CHECK(ga::min_vertex_cover(0, 0, {}).left.empty());
+
+    // Brute-force check on random small graphs.
+    unsigned seed = 7;
+    auto rnd = [&] { seed = seed * 1103515245u + 12345u; return (seed >> 16) & 0x7fff; };
+    for (int iter = 0; iter < 200; ++iter) {
+        int nl = 1 + rnd() % 5, nr = 1 + rnd() % 5;
+        std::vector<std::vector<int>> g(nl);
+        for (int u = 0; u < nl; ++u)
+            for (int v = 0; v < nr; ++v)
+                if (rnd() % 3 == 0) g[u].push_back(v);
+        auto cov = ga::min_vertex_cover(nl, nr, g);
+        std::size_t best = static_cast<std::size_t>(nl + nr);
+        for (int mask = 0; mask < (1 << (nl + nr)); ++mask) {
+            ga::BipartiteVertexCover t;
+            for (int u = 0; u < nl; ++u) if (mask >> u & 1) t.left.push_back(u);
+            for (int v = 0; v < nr; ++v) if (mask >> (nl + v) & 1) t.right.push_back(v);
+            if (covers(t, nl, nr, g)) best = std::min(best, t.left.size() + t.right.size());
+        }
+        CHECK(covers(cov, nl, nr, g) && cov.left.size() + cov.right.size() == best);
+    }
+
+    auto m = ga::hopcroft_karp(3, 3, adj);
+    CHECK(throws([&] { ga::min_vertex_cover(2, 3, adj, m); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1208,6 +1266,7 @@ int main() {
     test_eccentricities();
     test_count_shortest_paths();
     test_widest_path();
+    test_min_vertex_cover();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

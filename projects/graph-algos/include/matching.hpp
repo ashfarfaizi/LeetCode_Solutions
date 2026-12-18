@@ -103,4 +103,58 @@ inline BipartiteMatching hopcroft_karp(int n_left, int n_right,
     return m;
 }
 
+// A minimum vertex cover of a bipartite graph: every edge (u, v) in adj has
+// u in `left` or v in `right`, and left.size() + right.size() equals the
+// maximum matching size (Konig's theorem). The complement of the cover is a
+// maximum independent set.
+struct BipartiteVertexCover {
+    std::vector<int> left;   // left vertices in the cover, ascending
+    std::vector<int> right;  // right vertices in the cover, ascending
+};
+
+// Builds a minimum vertex cover from a maximum matching `m` of the same
+// bipartite graph (as returned by hopcroft_karp): BFS along alternating
+// paths from every free left vertex; the cover is the unreached left
+// vertices plus the reached right vertices. O(V + E).
+inline BipartiteVertexCover min_vertex_cover(int n_left, int n_right,
+                                             const std::vector<std::vector<int>>& adj,
+                                             const BipartiteMatching& m) {
+    if (static_cast<int>(adj.size()) != n_left || static_cast<int>(m.match_left.size()) != n_left ||
+        static_cast<int>(m.match_right.size()) != n_right)
+        throw std::invalid_argument("min_vertex_cover: sizes do not match the matching");
+    std::vector<bool> seen_left(n_left, false), seen_right(n_right, false);
+    std::queue<int> q;
+    for (int u = 0; u < n_left; ++u)
+        if (m.match_left[u] == -1) {
+            seen_left[u] = true;
+            q.push(u);
+        }
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : adj[u]) {
+            if (v < 0 || v >= n_right) throw std::out_of_range("min_vertex_cover: right vertex out of range");
+            if (seen_right[v]) continue;
+            seen_right[v] = true;
+            int w = m.match_right[v];
+            if (w != -1 && !seen_left[w]) {
+                seen_left[w] = true;
+                q.push(w);
+            }
+        }
+    }
+    BipartiteVertexCover cover;
+    for (int u = 0; u < n_left; ++u)
+        if (!seen_left[u]) cover.left.push_back(u);
+    for (int v = 0; v < n_right; ++v)
+        if (seen_right[v]) cover.right.push_back(v);
+    return cover;
+}
+
+// Convenience overload: runs hopcroft_karp first.
+inline BipartiteVertexCover min_vertex_cover(int n_left, int n_right,
+                                             const std::vector<std::vector<int>>& adj) {
+    return min_vertex_cover(n_left, n_right, adj, hopcroft_karp(n_left, n_right, adj));
+}
+
 }  // namespace ga
