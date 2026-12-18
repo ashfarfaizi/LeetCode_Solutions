@@ -196,4 +196,26 @@ inline std::optional<std::vector<std::string>> keys(std::string_view src, std::s
     return out;
 }
 
+// Number of elements in the array at `path`, or of distinct member names in
+// the object there (a repeated key counts once, matching keys()), using the
+// same path syntax as select(). Returns std::nullopt when there is no value
+// at `path` or it is a scalar. Throws on invalid JSON.
+inline std::optional<std::size_t> length(std::string_view src, std::string_view path) {
+    std::optional<std::string> value = select(src, path);
+    if (!value || value->empty()) return std::nullopt;
+    if ((*value)[0] == '{') return keys(*value, ".")->size();
+    if ((*value)[0] != '[') return std::nullopt;
+    // Compact, valid JSON: elements are separated by commas at depth 1.
+    std::vector<Token> toks = tokenize(*value);
+    if (toks.size() >= 2 && toks[1].type == TokenType::RBracket) return 0;  // "[]"
+    std::size_t count = 1;
+    int depth = 0;
+    for (const Token& t : toks) {
+        if (t.type == TokenType::LBrace || t.type == TokenType::LBracket) ++depth;
+        else if (t.type == TokenType::RBrace || t.type == TokenType::RBracket) --depth;
+        else if (t.type == TokenType::Comma && depth == 1) ++count;
+    }
+    return count;
+}
+
 }  // namespace jt
