@@ -53,6 +53,9 @@ easy to read and easy to drop into a contest or side project.
 - `hopcroft_karp` maximum bipartite matching in O(E sqrt V) from plain
   left-to-right adjacency lists, returning both sides' partners
   (`matching.hpp`)
+- `min_vertex_cover` minimum vertex cover of a bipartite graph from a
+  maximum matching via Konig's theorem; its complement is a maximum
+  independent set (`matching.hpp`)
 - `LCA` lowest common ancestor on a forest via binary lifting, with
   k-th ancestor and tree distance queries (`lca.hpp`)
 - `eulerian_path` (Hierholzer) for directed or undirected graphs, handling
