@@ -1147,6 +1147,34 @@ static void test_count_shortest_paths() {
     CHECK(throws([&] { ga::count_shortest_paths(g, 8); }));
 }
 
+static void test_widest_path() {
+    // 0 -> 3 directly has width 2; going 0 -> 1 -> 2 -> 3 allows 5.
+    ga::Graph g(5, true);
+    g.add_edge(0, 3, 2);
+    g.add_edge(0, 1, 9);
+    g.add_edge(1, 2, 5);
+    g.add_edge(2, 3, 7);
+    g.add_edge(1, 3, 1);
+    auto wp = ga::widest_path(g, 0);
+    CHECK(wp.width[0] == ga::INF);
+    CHECK(wp.width[1] == 9 && wp.width[2] == 5 && wp.width[3] == 5);
+    CHECK((wp.path_to(3) == std::vector<int>{0, 1, 2, 3}));
+    CHECK((wp.path_to(0) == std::vector<int>{0}));
+    CHECK(!wp.reachable(4) && wp.path_to(4).empty());
+
+    // Undirected, with negative weights and a self-loop.
+    ga::Graph u(4);
+    u.add_edge(0, 1, -3);
+    u.add_edge(1, 2, 10);
+    u.add_edge(0, 2, -5);
+    u.add_edge(2, 2, -100);
+    auto wu = ga::widest_path(u, 0);
+    CHECK(wu.width[1] == -3 && wu.width[2] == -3);
+    CHECK((wu.path_to(2) == std::vector<int>{0, 1, 2}));
+    CHECK(!wu.reachable(3));
+    CHECK(throws([&] { ga::widest_path(u, 4); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1179,6 +1207,7 @@ int main() {
     test_transitive_reduction();
     test_eccentricities();
     test_count_shortest_paths();
+    test_widest_path();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

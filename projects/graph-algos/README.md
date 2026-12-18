@@ -19,6 +19,8 @@ easy to read and easy to drop into a contest or side project.
 - `astar` point-to-point search with a caller-supplied admissible heuristic,
   returning the cost, the path and how many vertices were expanded
   (`shortest_paths.hpp`)
+- `widest_path` maximum-bottleneck paths from a source (largest possible
+  minimum edge weight), with `path_to` reconstruction (`shortest_paths.hpp`)
 - `bellman_ford` for negative weights, with negative-cycle detection
 - `topological_sort` (Kahn, smallest-id-first) and `has_cycle` for DAGs
   (`topo.hpp`)

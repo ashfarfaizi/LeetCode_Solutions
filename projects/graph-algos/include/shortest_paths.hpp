@@ -57,6 +57,54 @@ inline ShortestPaths dijkstra(const Graph& g, int src) {
     return sp;
 }
 
+// Result of widest_path: for every vertex, the largest bottleneck (minimum
+// edge weight along the path) over all paths from the source.
+struct WidestPaths {
+    int source = -1;
+    std::vector<long long> width;  // INF for the source, meaningless if unreachable
+    std::vector<int> parent;       // -1 for the source / unreachable vertices
+
+    bool reachable(int v) const { return v == source || parent.at(v) != -1; }
+
+    // Vertices on one widest path from the source to v (empty if unreachable).
+    std::vector<int> path_to(int v) const {
+        std::vector<int> path;
+        if (!reachable(v)) return path;
+        for (int cur = v; cur != -1; cur = parent[cur]) path.push_back(cur);
+        std::reverse(path.begin(), path.end());
+        return path;
+    }
+};
+
+// Maximum-bottleneck ("widest") paths from src: Dijkstra with a max-heap
+// where a path's value is its smallest edge weight, O((V + E) log V). Useful
+// for the most bandwidth between two routers or the heaviest truck that can
+// cross a road network. Any edge weights are allowed, including negative.
+inline WidestPaths widest_path(const Graph& g, int src) {
+    g.neighbors(src);  // validates src
+    constexpr long long NONE = std::numeric_limits<long long>::min();
+    WidestPaths wp{src, std::vector<long long>(g.size(), NONE), std::vector<int>(g.size(), -1)};
+    std::vector<bool> done(g.size(), false);
+    std::priority_queue<std::pair<long long, int>> pq;  // max-heap by width
+    wp.width[src] = INF;
+    pq.push({INF, src});
+    while (!pq.empty()) {
+        auto [w, u] = pq.top();
+        pq.pop();
+        if (done[u]) continue;
+        done[u] = true;
+        for (const auto& e : g.neighbors(u)) {
+            long long nw = std::min(w, e.weight);
+            if (!done[e.to] && nw > wp.width[e.to]) {
+                wp.width[e.to] = nw;
+                wp.parent[e.to] = u;
+                pq.push({nw, e.to});
+            }
+        }
+    }
+    return wp;
+}
+
 struct PointToPoint {
     long long cost;          // total weight of the path
     std::vector<int> path;   // src ... dst inclusive
