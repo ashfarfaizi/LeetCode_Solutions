@@ -378,6 +378,33 @@ static void test_keys() {
     CHECK(threw);
 }
 
+static long len(const std::string& src, const std::string& path) {
+    auto n = jt::length(src, path);
+    return n ? static_cast<long>(*n) : -1;
+}
+
+static void test_length() {
+    const std::string doc = R"({"a": [1, [2, 3], {"x": 1, "y": 2}, "s,t"], "b": {}, "c": [], "d": 7})";
+    CHECK(len(doc, ".") == 4);
+    CHECK(len(doc, ".a") == 4);              // nested commas don't count
+    CHECK(len(doc, ".a[1]") == 2);
+    CHECK(len(doc, ".a[2]") == 2);
+    CHECK(len(doc, ".b") == 0);
+    CHECK(len(doc, ".c") == 0);
+    CHECK(len(doc, ".d") == -1);             // scalar
+    CHECK(len(doc, ".a[3]") == -1);          // a string, even with a comma in it
+    CHECK(len(doc, ".missing") == -1);
+    CHECK(len("[[]]", ".") == 1);
+    CHECK(len(R"({"k": 1, "j": 2, "k": 3})", ".") == 2);  // duplicates once
+    bool threw = false;
+    try {
+        jt::length("[1 2]", ".");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -394,6 +421,7 @@ int main() {
     test_duplicate_keys();
     test_select();
     test_keys();
+    test_length();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
