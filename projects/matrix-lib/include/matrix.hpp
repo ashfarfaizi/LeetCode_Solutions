@@ -660,6 +660,27 @@ public:
         }
     }
 
+    // Triangular parts, like numpy's triu/tril. upperTriangle(k) keeps the
+    // entries on and above the k-th diagonal (c - r >= k) and zeroes the
+    // rest; lowerTriangle(k) keeps those on and below it (c - r <= k).
+    // k = 0 is the main diagonal, k > 0 above it, k < 0 below it. Works on
+    // any shape; the result always satisfies isUpperTriangular() /
+    // isLowerTriangular() for k = 0.
+    Matrix upperTriangle(long k = 0) const {
+        Matrix out(rows_, cols_);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c)
+                if (static_cast<long>(c) - static_cast<long>(r) >= k) out(r, c) = (*this)(r, c);
+        return out;
+    }
+    Matrix lowerTriangle(long k = 0) const {
+        Matrix out(rows_, cols_);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c)
+                if (static_cast<long>(c) - static_cast<long>(r) <= k) out(r, c) = (*this)(r, c);
+        return out;
+    }
+
     // Determinant of the (n-1) x (n-1) matrix left after deleting row r and
     // column c. Square matrices only; throws std::out_of_range on a bad index.
     double minor(std::size_t r, std::size_t c) const {

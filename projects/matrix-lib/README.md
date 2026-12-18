@@ -111,6 +111,16 @@ mat::Matrix::identity(3).isDiagonal();  // true
 A.qr().Q.isOrthogonal();         // Q^T Q == I
 ```
 
+Triangular parts, as numpy's `triu` / `tril` (`k` shifts the diagonal:
+positive above, negative below):
+
+```cpp
+mat::Matrix M{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+M.upperTriangle();               // [1 2 3; 0 5 6; 0 0 9]
+M.lowerTriangle(-1);             // strictly lower: [0 0 0; 4 0 0; 7 8 0]
+M.lowerTriangle(-1) + M.upperTriangle();  // == M
+```
+
 Householder QR for any matrix with at least as many rows as columns:
 
 ```cpp
