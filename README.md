@@ -190,6 +190,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0532-k-diff-pairs-in-an-array](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0532-k-diff-pairs-in-an-array) |
 | [0539-minimum-time-difference](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0539-minimum-time-difference) |
 | [0540-single-element-in-a-sorted-array](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0540-single-element-in-a-sorted-array) |
+| [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 | [0546-remove-boxes](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0546-remove-boxes) |
 | [0575-distribute-candies](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0575-distribute-candies) |
 | [0628-maximum-product-of-three-numbers](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0628-maximum-product-of-three-numbers/) | Easy |
@@ -493,6 +494,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0463-island-perimeter](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0463-island-perimeter/) | Easy |
 | [0498-diagonal-traverse](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0498-diagonal-traverse/) | Medium |
 | [0529-minesweeper](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0529-minesweeper) |
+| [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 ## Sorting
 |  |
 | ------- |
@@ -874,6 +876,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0516-longest-palindromic-subsequence](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0516-longest-palindromic-subsequence) |
 | [0518-coin-change-ii](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0518-coin-change-ii) |
 | [0526-beautiful-arrangement](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0526-beautiful-arrangement) |
+| [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 | [0546-remove-boxes](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0546-remove-boxes) |
 | [0576-out-of-boundary-paths](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0576-out-of-boundary-paths) |
 | [0877-stone-game](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0877-stone-game/) | Medium |
@@ -1173,6 +1176,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0515-find-largest-value-in-each-tree-row](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0515-find-largest-value-in-each-tree-row) |
 | [0529-minesweeper](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0529-minesweeper) |
 | [0530-minimum-absolute-difference-in-bst](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0530-minimum-absolute-difference-in-bst) |
+| [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 | [0547-number-of-provinces](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0547-number-of-provinces) |
 | [3310-remove-methods-from-project](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/3310-remove-methods-from-project/) | Medium |
 ## Graph Theory
