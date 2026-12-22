@@ -879,6 +879,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0526-beautiful-arrangement](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0526-beautiful-arrangement) |
 | [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 | [0546-remove-boxes](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0546-remove-boxes) |
+| [0552-student-attendance-record-ii](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0552-student-attendance-record-ii) |
 | [0576-out-of-boundary-paths](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0576-out-of-boundary-paths) |
 | [0877-stone-game](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0877-stone-game/) | Medium |
 | [1140-stone-game-ii](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/1140-stone-game-ii/) | Medium |
