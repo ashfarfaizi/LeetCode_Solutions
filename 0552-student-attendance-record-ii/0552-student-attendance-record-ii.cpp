@@ -1,31 +1,65 @@
-/*
- * Approach: DP over the record length with state (absences used: 0/1,
- * trailing consecutive lates: 0/1/2). Each day append 'P' (reset lates),
- * 'A' (if no absence yet; reset lates) or 'L' (if fewer than 2 trailing).
- * Only the previous day's 6 states are needed.
- * Time: O(n), Space: O(1)
- */
+#include <bits/stdc++.h>
+using namespace std;
+
 class Solution {
-public:
-    int checkRecord(int n) {
-        const long long MOD = 1'000'000'007;
-        long long dp[2][3] = {{1, 0, 0}, {0, 0, 0}};  // empty record
-        for (int day = 0; day < n; ++day) {
-            long long next[2][3] = {};
-            for (int a = 0; a < 2; ++a) {
-                for (int l = 0; l < 3; ++l) {
-                    long long cur = dp[a][l];
-                    if (!cur) continue;
-                    next[a][0] = (next[a][0] + cur) % MOD;                      // 'P'
-                    if (a == 0) next[1][0] = (next[1][0] + cur) % MOD;          // 'A'
-                    if (l < 2) next[a][l + 1] = (next[a][l + 1] + cur) % MOD;   // 'L'
+    static constexpr int MOD = 1e9 + 7;
+    static constexpr int STATES = 6;
+    using Matrix = array<array<long long, STATES>, STATES>;
+
+    Matrix multiply(const Matrix& A, const Matrix& B) {
+        Matrix C{};
+        for (int i = 0; i < STATES; ++i) {
+            for (int k = 0; k < STATES; ++k) {
+                if (A[i][k] == 0) continue;
+                for (int j = 0; j < STATES; ++j) {
+                    C[i][j] = (C[i][j] + A[i][k] * B[k][j]) % MOD;
                 }
             }
-            memcpy(dp, next, sizeof(dp));
         }
-        long long total = 0;
-        for (auto& row : dp)
-            for (long long v : row) total = (total + v) % MOD;
-        return static_cast<int>(total);
+        return C;
+    }
+
+    Matrix matrixPower(Matrix base, int exp) {
+        Matrix res{};
+        for (int i = 0; i < STATES; ++i) {
+            res[i][i] = 1;
+        }
+        while (exp > 0) {
+            if (exp & 1) {
+                res = multiply(res, base);
+            }
+            base = multiply(base, base);
+            exp >>= 1;
+        }
+        return res;
+    }
+
+public:
+    int checkRecord(int n) {
+        // State encoding: state = absences * 3 + trailing_lates
+        Matrix trans{};
+        for (int a = 0; a <= 1; ++a) {
+            for (int l = 0; l <= 2; ++l) {
+                int curr = a * 3 + l;
+                // Choose 'P'
+                trans[curr][a * 3 + 0] += 1;
+                // Choose 'L'
+                if (l + 1 <= 2) {
+                    trans[curr][a * 3 + (l + 1)] += 1;
+                }
+                // Choose 'A'
+                if (a + 1 <= 1) {
+                    trans[curr][(a + 1) * 3 + 0] += 1;
+                }
+            }
+        }
+
+        Matrix finalMat = matrixPower(trans, n);
+        long long totalValid = 0;
+        for (int state = 0; state < STATES; ++state) {
+            totalValid = (totalValid + finalMat[0][state]) % MOD;
+        }
+
+        return static_cast<int>(totalValid);
     }
 };
