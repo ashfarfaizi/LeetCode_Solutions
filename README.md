@@ -192,6 +192,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0540-single-element-in-a-sorted-array](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0540-single-element-in-a-sorted-array) |
 | [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 | [0546-remove-boxes](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0546-remove-boxes) |
+| [0553-optimal-division](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0553-optimal-division) |
 | [0575-distribute-candies](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0575-distribute-candies) |
 | [0628-maximum-product-of-three-numbers](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0628-maximum-product-of-three-numbers/) | Easy |
 | [0877-stone-game](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0877-stone-game/) | Medium |
@@ -398,6 +399,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0528-random-pick-with-weight](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0528-random-pick-with-weight) |
 | [0537-complex-number-multiplication](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0537-complex-number-multiplication) |
 | [0539-minimum-time-difference](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0539-minimum-time-difference) |
+| [0553-optimal-division](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0553-optimal-division) |
 | [0628-maximum-product-of-three-numbers](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0628-maximum-product-of-three-numbers/) | Easy |
 | [0877-stone-game](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0877-stone-game/) | Medium |
 | [1140-stone-game-ii](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/1140-stone-game-ii/) | Medium |
@@ -880,6 +882,7 @@ Collection of LeetCode questions to ace the coding interview! - Created using [L
 | [0542-01-matrix](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0542-01-matrix) |
 | [0546-remove-boxes](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0546-remove-boxes) |
 | [0552-student-attendance-record-ii](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0552-student-attendance-record-ii) |
+| [0553-optimal-division](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0553-optimal-division) |
 | [0576-out-of-boundary-paths](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/master/0576-out-of-boundary-paths) |
 | [0877-stone-game](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/0877-stone-game/) | Medium |
 | [1140-stone-game-ii](https://github.com/ashfarfaizi/LeetCode_Solutions/tree/main/1140-stone-game-ii/) | Medium |
