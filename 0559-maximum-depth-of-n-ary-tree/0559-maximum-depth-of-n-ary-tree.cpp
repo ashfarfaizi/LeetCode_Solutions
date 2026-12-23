@@ -1,24 +1,33 @@
-/*
- * Approach: Recursive DFS — a node's depth is 1 plus the largest depth among
- * its children (0 for an empty tree).
- *
- * Time:  O(n)
- * Space: O(h) recursion stack, h = tree height
- */
-/*
-// Definition for a Node.
-class Node {
-public:
-    int val;
-    vector<Node*> children;
-};
-*/
+#include <bits/stdc++.h>
+using namespace std;
+
+
 class Solution {
 public:
     int maxDepth(Node* root) {
-        if (!root) return 0;
-        int best = 0;
-        for (Node* child : root->children) best = max(best, maxDepth(child));
-        return best + 1;
+        if (!root) {
+            return 0;
+        }
+
+        int deepest = 0;
+        stack<pair<Node*, int>> dfsStack;
+        dfsStack.push({root, 1});
+
+        while (!dfsStack.empty()) {
+            auto [curr, currentDepth] = dfsStack.top();
+            dfsStack.pop();
+
+            if (curr->children.empty()) {
+                deepest = max(deepest, currentDepth);
+            } else {
+                for (Node* child : curr->children) {
+                    if (child) {
+                        dfsStack.push({child, currentDepth + 1});
+                    }
+                }
+            }
+        }
+
+        return deepest;
     }
 };
