@@ -1,22 +1,47 @@
-/*
- * Approach: Treat the digits like a permutation and compute the next
- * permutation: find the rightmost digit smaller than its right neighbour, swap it
- * with the smallest larger digit to its right, then reverse the suffix. Return -1
- * if no such permutation exists or the result overflows 32 bits.
- * Time: O(d) where d is the number of digits, Space: O(d)
- */
+#include <bits/stdc++.h>
+using namespace std;
+
 class Solution {
 public:
     int nextGreaterElement(int n) {
-        string s = to_string(n);
-        int i = static_cast<int>(s.size()) - 2;
-        while (i >= 0 && s[i] >= s[i + 1]) --i;
-        if (i < 0) return -1;
-        int j = static_cast<int>(s.size()) - 1;
-        while (s[j] <= s[i]) --j;
-        swap(s[i], s[j]);
-        reverse(s.begin() + i + 1, s.end());
-        long long v = stoll(s);
-        return v > INT_MAX ? -1 : static_cast<int>(v);
+        int digitCount[10] = {0};
+        long long prefix = n;
+        int prevDigit = -1;
+        int pivotDigit = -1;
+
+        while (prefix > 0) {
+            int currDigit = prefix % 10;
+            prefix /= 10;
+
+            if (currDigit < prevDigit) {
+                pivotDigit = currDigit;
+                ++digitCount[pivotDigit];
+                break;
+            }
+
+            ++digitCount[currDigit];
+            prevDigit = currDigit;
+        }
+
+        if (pivotDigit == -1) {
+            return -1;
+        }
+
+        for (int candidate = pivotDigit + 1; candidate <= 9; ++candidate) {
+            if (digitCount[candidate] > 0) {
+                prefix = prefix * 10 + candidate;
+                --digitCount[candidate];
+                break;
+            }
+        }
+
+        for (int d = 0; d <= 9; ++d) {
+            while (digitCount[d] > 0) {
+                prefix = prefix * 10 + d;
+                --digitCount[d];
+            }
+        }
+
+        return (prefix > INT_MAX) ? -1 : static_cast<int>(prefix);
     }
 };
