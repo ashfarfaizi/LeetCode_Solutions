@@ -95,4 +95,32 @@ inline std::vector<int> tree_centers(const Graph& g) {
     return leaves;
 }
 
+// Number of vertices in each vertex's subtree when the tree is rooted at
+// root (so the result at root is size()). Iterative, O(V). Throws
+// std::invalid_argument if g is not an undirected tree and std::out_of_range
+// if root is not a vertex.
+inline std::vector<int> subtree_sizes(const Graph& g, int root = 0) {
+    detail::require_tree(g, "subtree_sizes");
+    if (root < 0 || root >= g.size()) throw std::out_of_range("vertex out of range");
+    const int n = g.size();
+    std::vector<int> parent(n, -1), order, size(n, 1);
+    order.reserve(n);
+    std::vector<int> stack{root};
+    parent[root] = root;
+    while (!stack.empty()) {
+        int u = stack.back();
+        stack.pop_back();
+        order.push_back(u);
+        for (const auto& e : g.neighbors(u)) {
+            if (parent[e.to] != -1) continue;
+            parent[e.to] = u;
+            stack.push_back(e.to);
+        }
+    }
+    // Children appear after their parent in DFS order, so a reverse sweep
+    // finishes every child before adding it into its parent.
+    for (int i = n - 1; i > 0; --i) size[parent[order[i]]] += size[order[i]];
+    return size;
+}
+
 }  // namespace ga
