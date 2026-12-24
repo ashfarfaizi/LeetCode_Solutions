@@ -948,6 +948,35 @@ static void test_tree_diameter_and_centers() {
     CHECK(throws([] { ga::tree_centers(ga::Graph(1, true)); }));
 }
 
+static void test_subtree_sizes() {
+    // Edges: 0-1, 0-2, 0-3, 1-4, 3-5, 5-6.
+    ga::Graph t(7);
+    t.add_edge(0, 1);
+    t.add_edge(0, 2);
+    t.add_edge(0, 3);
+    t.add_edge(1, 4);
+    t.add_edge(3, 5);
+    t.add_edge(5, 6, 10);  // weights do not matter
+    CHECK((ga::subtree_sizes(t) == std::vector<int>{7, 2, 1, 3, 1, 2, 1}));
+    // Re-rooting at 5: its subtree is everything, 3 now holds 0's side.
+    CHECK((ga::subtree_sizes(t, 5) == std::vector<int>{4, 2, 1, 5, 1, 7, 1}));
+
+    // On a path rooted at one end, sizes count down.
+    ga::Graph path(5);
+    for (int i = 0; i < 4; ++i) path.add_edge(i, i + 1);
+    CHECK((ga::subtree_sizes(path) == std::vector<int>{5, 4, 3, 2, 1}));
+    CHECK((ga::subtree_sizes(path, 4) == std::vector<int>{1, 2, 3, 4, 5}));
+
+    CHECK((ga::subtree_sizes(ga::Graph(1)) == std::vector<int>{1}));
+    CHECK(throws([&] { ga::subtree_sizes(path, 5); }));
+    CHECK(throws([] { ga::subtree_sizes(ga::Graph(0)); }));
+    ga::Graph cyc(3);
+    cyc.add_edge(0, 1);
+    cyc.add_edge(1, 2);
+    cyc.add_edge(2, 0);
+    CHECK(throws([&] { ga::subtree_sizes(cyc); }));
+}
+
 static void test_dsatur_coloring() {
     // Even cycle: 2 colours; odd cycle: 3.
     ga::Graph c6(6), c7(7);
@@ -1260,6 +1289,7 @@ int main() {
     test_count_paths_dag();
     test_girth();
     test_tree_diameter_and_centers();
+    test_subtree_sizes();
     test_dsatur_coloring();
     test_transitive_closure();
     test_transitive_reduction();
