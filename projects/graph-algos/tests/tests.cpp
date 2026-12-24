@@ -977,6 +977,40 @@ static void test_subtree_sizes() {
     CHECK(throws([&] { ga::subtree_sizes(cyc); }));
 }
 
+static void test_tree_centroids() {
+    // Star: the hub is the only centroid.
+    ga::Graph star(5);
+    for (int i = 1; i < 5; ++i) star.add_edge(0, i);
+    CHECK((ga::tree_centroids(star) == std::vector<int>{0}));
+
+    // Even path: the two middle vertices split it 3 / 3.
+    ga::Graph path(6);
+    for (int i = 0; i < 5; ++i) path.add_edge(i, i + 1);
+    CHECK((ga::tree_centroids(path) == std::vector<int>{2, 3}));
+
+    // Centroid differs from the hop-count center: a long tail on one side
+    // pulls the center away, while a bushy side keeps the centroid.
+    // 0 has leaves 1..4; 0-5-6-7-8-9 is a tail.
+    ga::Graph t(10);
+    for (int i = 1; i < 5; ++i) t.add_edge(0, i);
+    t.add_edge(0, 5);
+    for (int i = 5; i < 9; ++i) t.add_edge(i, i + 1);
+    CHECK((ga::tree_centroids(t) == std::vector<int>{0, 5}));
+    CHECK((ga::tree_centers(t) == std::vector<int>{6}));
+
+    // Every centroid leaves components of at most n / 2 vertices.
+    for (int c : ga::tree_centroids(t)) {
+        std::vector<int> s = ga::subtree_sizes(t, c);
+        for (const auto& e : t.neighbors(c)) CHECK(2 * s[e.to] <= t.size());
+    }
+
+    CHECK((ga::tree_centroids(ga::Graph(1)) == std::vector<int>{0}));
+    ga::Graph pair(2);
+    pair.add_edge(0, 1);
+    CHECK((ga::tree_centroids(pair) == std::vector<int>{0, 1}));
+    CHECK(throws([] { ga::tree_centroids(ga::Graph(3)); }));
+}
+
 static void test_dsatur_coloring() {
     // Even cycle: 2 colours; odd cycle: 3.
     ga::Graph c6(6), c7(7);
@@ -1290,6 +1324,7 @@ int main() {
     test_girth();
     test_tree_diameter_and_centers();
     test_subtree_sizes();
+    test_tree_centroids();
     test_dsatur_coloring();
     test_transitive_closure();
     test_transitive_reduction();
