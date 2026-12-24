@@ -219,6 +219,12 @@ static void testEvaluator() {
     CHECK(near(evaluate("avg(2, sum(1, 1)) * 2"), 4));
     CHECK(throwsEvalError([] { evaluate("sum()"); }));
     CHECK(throwsEvalError([] { evaluate("avg()"); }));
+    CHECK(near(evaluate("prod(2, 3, 4)"), 24));
+    CHECK(near(evaluate("prod(-1.5)"), -1.5));
+    CHECK(near(evaluate("prod(1, 2, 3, 4, 5)"), evaluate("5!")));
+    CHECK(near(evaluate("prod(7, 0, 9)"), 0));
+    CHECK(throwsEvalError([] { evaluate("prod()"); }));
+    CHECK(throwsEvalError([] { evaluate("prod(1e200, 1e200)"); }));
     CHECK(near(evaluate("median(5, 1, 3)"), 3));
     CHECK(near(evaluate("median(4, 1, 3, 2)"), 2.5));
     CHECK(near(evaluate("median(-7)"), -7));

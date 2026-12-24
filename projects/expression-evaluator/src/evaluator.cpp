@@ -65,6 +65,15 @@ double call(const std::string& name, const std::vector<double>& args) {
         double total = std::accumulate(args.begin(), args.end(), 0.0);
         return name == "sum" ? total : total / static_cast<double>(args.size());
     }
+    if (name == "prod") {
+        // Product of all arguments; overflow to infinity is an eval error,
+        // matching how factorial and ncr report it.
+        if (args.empty()) throw EvalError("prod() needs at least one argument");
+        double p = 1.0;
+        for (double v : args) p *= v;
+        if (std::isinf(p)) throw EvalError("prod() overflow");
+        return p;
+    }
     if (name == "median") {
         // Middle value of the sorted arguments; the mean of the two middle
         // values when there is an even number of them.
