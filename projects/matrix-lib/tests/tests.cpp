@@ -216,6 +216,14 @@ static void testReductions() {
     CHECK(m.colSums() == Matrix(1, 2, 1.0) * m);
     CHECK(Matrix().sum() == 0);
     CHECK_THROWS(Matrix().mean(), std::domain_error);
+
+    CHECK(m.rowMeans().approxEqual(Matrix{{2}, {5}}));
+    CHECK(m.colMeans().approxEqual(Matrix{{2.5, 3.5, 4.5}}));
+    // The mean of the row means is the overall mean.
+    CHECK(std::fabs(m.rowMeans().mean() - m.mean()) < 1e-12);
+    CHECK(std::fabs(m.colMeans().mean() - m.mean()) < 1e-12);
+    CHECK_THROWS(Matrix(2, 0).rowMeans(), std::domain_error);
+    CHECK_THROWS(Matrix(0, 3).colMeans(), std::domain_error);
 }
 
 static void testMinMax() {

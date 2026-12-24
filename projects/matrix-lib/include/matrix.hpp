@@ -608,6 +608,22 @@ public:
         return sum() / static_cast<double>(data_.size());
     }
 
+    // Per-row and per-column averages: rowMeans() is rows() x 1 and
+    // colMeans() is 1 x cols(). Both throw std::domain_error when the axis
+    // being averaged over is empty (no columns / no rows respectively).
+    Matrix rowMeans() const {
+        if (cols_ == 0) throw std::domain_error("rowMeans of a matrix with no columns");
+        Matrix out = rowSums();
+        out *= 1.0 / static_cast<double>(cols_);
+        return out;
+    }
+    Matrix colMeans() const {
+        if (rows_ == 0) throw std::domain_error("colMeans of a matrix with no rows");
+        Matrix out = colSums();
+        out *= 1.0 / static_cast<double>(rows_);
+        return out;
+    }
+
     // Smallest / largest element, and the largest absolute value (the
     // element-wise max norm). All throw std::domain_error on an empty matrix.
     double min() const {
