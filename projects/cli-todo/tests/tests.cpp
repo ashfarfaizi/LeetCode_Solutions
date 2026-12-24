@@ -353,6 +353,24 @@ static void testCompleteAll() {
     CHECK(l.completeAll() == 0);  // nothing left to change
 }
 
+static void testCompleteMatching() {
+    todo::TodoList l;
+    l.add("Pay rent");
+    l.add("pay phone bill", todo::Priority::High);
+    l.add("call mum");
+    l.add("PAY taxes");
+    l.complete(4);
+    CHECK(l.completeMatching("pay") == 2);  // 4 was already done
+    CHECK(l.find(1)->done && l.find(2)->done && l.find(4)->done);
+    CHECK(!l.find(3)->done);
+    CHECK(l.completeMatching("pay") == 0);
+    CHECK(l.completeMatching("nothing here") == 0);
+    CHECK(l.completeMatching("") == 0);     // never matches everything
+    CHECK(!l.find(3)->done);
+    CHECK(l.completeMatching("MUM") == 1);
+    CHECK(l.stats().pending == 0);
+}
+
 static void testReopenAll() {
     todo::TodoList l;
     CHECK(l.reopenAll() == 0);
@@ -422,6 +440,7 @@ int main() {
     testLoadsV1Files();
     testClearDone();
     testCompleteAll();
+    testCompleteMatching();
     testReopenAll();
     testReopen();
     testSearch();

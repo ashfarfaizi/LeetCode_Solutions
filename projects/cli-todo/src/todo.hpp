@@ -70,6 +70,10 @@ public:
 
     // Marks every pending task done and returns how many changed.
     int completeAll();
+    // Marks every pending task whose text contains `needle` (ignoring ASCII
+    // case, like search()) as done and returns how many changed. An empty
+    // needle changes nothing, so a missing argument can't finish everything.
+    int completeMatching(const std::string& needle);
 
     // Marks every completed task pending again and returns how many changed.
     int reopenAll();

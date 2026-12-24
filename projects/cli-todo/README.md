@@ -9,6 +9,7 @@ todo [-f FILE] add [-p LEVEL] TEXT...  # add a task, prints its id
 todo [-f FILE] list [--pending | --done] [-p LEVEL]  # show tasks, highest priority first
 todo [-f FILE] done ID...    # mark tasks as done
 todo [-f FILE] done --all    # mark every pending task as done
+todo [-f FILE] done --match TEXT...  # mark pending tasks containing TEXT as done
 todo [-f FILE] undo ID...    # mark done tasks as pending again
 todo [-f FILE] undo --all    # mark every done task as pending again
 todo [-f FILE] rm ID...      # delete tasks
@@ -80,7 +81,10 @@ nothing is pending it prints `nothing to do` and exits `1`.
 `done`, `undo` and `rm` accept several ids. Every id is checked first: if
 any is unknown nothing is changed and the command exits `1`.
 `done --all` marks every pending task done in one go and prints how many
-it changed. `undo --all` is its inverse: it reopens every completed task
+it changed. `done --match TEXT` does the same for just the pending tasks
+whose text contains `TEXT` (any case, as with `find`), so
+`todo done --match invoice` closes every invoice task at once.
+`undo --all` is its inverse: it reopens every completed task
 (handy for resetting a recurring checklist) and prints how many it changed.
 
 `count` prints only a number (all tasks, or just pending or done ones), so

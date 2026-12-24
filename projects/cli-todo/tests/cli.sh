@@ -122,6 +122,18 @@ expect "done --all marks everything done" "[x] 1  a
 expect "done --all with nothing pending" "completed 0 tasks" "$("$BIN" -f "$D" done --all)"
 "$BIN" -f "$D" done --all 1 2>/dev/null; expect "done --all with ids is usage error" 2 $?
 
+M="$DIR/match.txt"
+"$BIN" -f "$M" add pay rent >/dev/null
+"$BIN" -f "$M" add call mum >/dev/null
+"$BIN" -f "$M" add Pay phone bill >/dev/null
+expect "done --match reports how many changed" "completed 2 tasks" "$("$BIN" -f "$M" done --match pay)"
+expect "done --match only finishes matching tasks" "[x] 1  pay rent
+[ ] 2  call mum
+[x] 3  Pay phone bill" "$("$BIN" -f "$M" list)"
+expect "done --match joins words" "completed 1 task" "$("$BIN" -f "$M" done --match call mum)"
+expect "done --match with no hits" "completed 0 tasks" "$("$BIN" -f "$M" done --match zzz)"
+"$BIN" -f "$M" done --match 2>/dev/null; expect "done --match without text is usage error" 2 $?
+
 "$BIN" -f "$D" add c >/dev/null
 expect "undo --all reports how many changed" "reopened 2 tasks" "$("$BIN" -f "$D" undo --all)"
 expect "undo --all reopens every done task" "[ ] 1  a
