@@ -118,6 +118,18 @@ static void testDeterminant() {
     s.swapRows(0, 2);
     CHECK((s == Matrix{{5, 6}, {3, 4}, {1, 2}}));
     CHECK_THROWS(s.swapRows(0, 3), std::out_of_range);
+
+    Matrix t{{1, 2, 3}, {4, 5, 6}};
+    t.swapCols(0, 2);
+    CHECK((t == Matrix{{3, 2, 1}, {6, 5, 4}}));
+    t.swapCols(1, 1);
+    CHECK((t == Matrix{{3, 2, 1}, {6, 5, 4}}));
+    CHECK_THROWS(t.swapCols(0, 3), std::out_of_range);
+    // Swapping two columns flips the sign of the determinant, like rows.
+    Matrix d{{2, -1, 0}, {1, 3, 4}, {0, 5, -2}};
+    Matrix dc = d;
+    dc.swapCols(0, 1);
+    CHECK(near(dc.determinant(), -d.determinant(), 1e-9));
 }
 
 static void testInverse() {

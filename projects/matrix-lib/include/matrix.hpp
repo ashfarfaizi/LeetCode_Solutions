@@ -736,6 +736,14 @@ public:
         for (std::size_t c = 0; c < cols_; ++c) std::swap((*this)(a, c), (*this)(b, c));
     }
 
+    // Column counterpart of swapRows(); throws std::out_of_range on a bad index.
+    void swapCols(std::size_t a, std::size_t b) {
+        check(0, a);
+        check(0, b);
+        if (a == b) return;
+        for (std::size_t r = 0; r < rows_; ++r) std::swap((*this)(r, a), (*this)(r, b));
+    }
+
     Matrix transpose() const {
         Matrix t(cols_, rows_);
         for (std::size_t r = 0; r < rows_; ++r) {
