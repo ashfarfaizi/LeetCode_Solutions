@@ -64,6 +64,13 @@ m.flipRows(); m.flipCols();      // reverse row order / column order
 m.rot90();                       // rotate counter-clockwise; rot90(-1) clockwise, rot90(2) half turn
 ```
 
+In-place row and column swaps (both throw `std::out_of_range` on a bad index):
+
+```cpp
+m.swapRows(0, 2);                // first and last rows exchanged
+m.swapCols(0, 1);                // first two columns exchanged
+```
+
 Joining matrices:
 
 ```cpp
