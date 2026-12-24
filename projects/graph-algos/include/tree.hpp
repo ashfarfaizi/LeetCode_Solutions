@@ -123,4 +123,24 @@ inline std::vector<int> subtree_sizes(const Graph& g, int root = 0) {
     return size;
 }
 
+// Centroid(s) of a tree: the one or two vertices whose removal leaves no
+// component with more than size() / 2 vertices. Unlike tree_centers this
+// balances vertex counts, not distances, which is what divide-and-conquer
+// on trees needs. O(V). Returned in increasing order.
+inline std::vector<int> tree_centroids(const Graph& g) {
+    detail::require_tree(g, "tree_centroids");
+    const int n = g.size();
+    const std::vector<int> size = subtree_sizes(g, 0);
+    std::vector<int> out;
+    for (int u = 0; u < n; ++u) {
+        // Rooted at 0, a neighbour is u's child exactly when its subtree is
+        // smaller than u's; the parent side holds the remaining n - size[u].
+        int largest = n - size[u];
+        for (const auto& e : g.neighbors(u))
+            if (size[e.to] < size[u]) largest = std::max(largest, size[e.to]);
+        if (2 * largest <= n) out.push_back(u);
+    }
+    return out;
+}
+
 }  // namespace ga

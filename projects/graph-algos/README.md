@@ -64,8 +64,9 @@ easy to read and easy to drop into a contest or side project.
   undirected graphs, plus `k_core(g, k)` to list a core's vertices
   (`cores.hpp`)
 - `tree_diameter` (weighted double sweep, returning the path),
-  `tree_centers` (leaf peeling) and `subtree_sizes` (vertex counts under a
-  chosen root) for undirected trees (`tree.hpp`)
+  `tree_centers` (leaf peeling), `tree_centroids` (most balanced split by
+  vertex count) and `subtree_sizes` (vertex counts under a chosen root) for
+  undirected trees (`tree.hpp`)
 - `dsatur_coloring` vertex colouring heuristic (exact on bipartite graphs,
   cycles and wheels) and an `is_proper_coloring` checker (`coloring.hpp`)
 - `transitive_closure` reachability matrix for directed or undirected
