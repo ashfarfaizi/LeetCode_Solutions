@@ -58,6 +58,7 @@ m.sum();                         // 45; m.mean() is 5
 m.min();                         // 1; m.max() is 9, m.maxAbs() the largest |element|
 m.rowSums();                     // 3x1 [6; 15; 24]
 m.colSums();                     // 1x3 [12, 15, 18]
+m.rowMeans();                    // 3x1 [2; 5; 8]; m.colMeans() is 1x3 [4, 5, 6]
 m.reshape(1, 9);                 // [1, 2, ..., 9]: same row-major order, new shape
 m.flipRows(); m.flipCols();      // reverse row order / column order
 m.rot90();                       // rotate counter-clockwise; rot90(-1) clockwise, rot90(2) half turn
