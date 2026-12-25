@@ -641,6 +641,19 @@ public:
         return best;
     }
 
+    // Position (row, col) of the smallest / largest element; ties go to the
+    // first one in row-major order. Throw std::domain_error on an empty matrix.
+    std::pair<std::size_t, std::size_t> argMin() const {
+        if (data_.empty()) throw std::domain_error("argMin of an empty matrix");
+        std::size_t i = std::min_element(data_.begin(), data_.end()) - data_.begin();
+        return {i / cols_, i % cols_};
+    }
+    std::pair<std::size_t, std::size_t> argMax() const {
+        if (data_.empty()) throw std::domain_error("argMax of an empty matrix");
+        std::size_t i = std::max_element(data_.begin(), data_.end()) - data_.begin();
+        return {i / cols_, i % cols_};
+    }
+
     // Same elements read in row-major order, laid out as rows x cols.
     // Throws std::invalid_argument unless rows * cols == this->rows() * this->cols().
     Matrix reshape(std::size_t rows, std::size_t cols) const {
