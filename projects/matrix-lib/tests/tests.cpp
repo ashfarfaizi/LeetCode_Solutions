@@ -253,6 +253,21 @@ static void testMinMax() {
     CHECK_THROWS(Matrix().maxAbs(), std::domain_error);
 }
 
+static void testArgMinMax() {
+    Matrix m{{3, -7, 2}, {5, 0, -1}};
+    CHECK(m.argMin() == std::make_pair(std::size_t{0}, std::size_t{1}));
+    CHECK(m.argMax() == std::make_pair(std::size_t{1}, std::size_t{0}));
+    // The reported position holds min() / max().
+    auto [r, c] = m.argMax();
+    CHECK(m(r, c) == m.max());
+    // Ties resolve to the first occurrence in row-major order.
+    Matrix t{{1, 9}, {9, 1}};
+    CHECK(t.argMax() == std::make_pair(std::size_t{0}, std::size_t{1}));
+    CHECK(t.argMin() == std::make_pair(std::size_t{0}, std::size_t{0}));
+    CHECK_THROWS(Matrix().argMin(), std::domain_error);
+    CHECK_THROWS(Matrix().argMax(), std::domain_error);
+}
+
 static void testOuterAndDot() {
     Matrix col{{1}, {2}, {3}};
     Matrix row{{4, 5}};
@@ -723,6 +738,7 @@ int main() {
     testCofactorsAndAdjugate();
     testReductions();
     testMinMax();
+    testArgMinMax();
     testOuterAndDot();
     testDiag();
     testMap();
