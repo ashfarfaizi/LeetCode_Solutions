@@ -74,6 +74,18 @@ double call(const std::string& name, const std::vector<double>& args) {
         if (std::isinf(p)) throw EvalError("prod() overflow");
         return p;
     }
+    if (name == "gmean" || name == "hmean") {
+        // Geometric mean (n-th root of the product, computed via logs so it
+        // cannot overflow) and harmonic mean (n over the sum of reciprocals).
+        // Both are only defined here for strictly positive arguments.
+        if (args.empty()) throw EvalError(name + "() needs at least one argument");
+        for (double v : args)
+            if (v <= 0) throw EvalError(name + "() needs positive arguments");
+        const double n = static_cast<double>(args.size());
+        double acc = 0.0;
+        for (double v : args) acc += name == "gmean" ? std::log(v) : 1.0 / v;
+        return name == "gmean" ? std::exp(acc / n) : n / acc;
+    }
     if (name == "median") {
         // Middle value of the sorted arguments; the mean of the two middle
         // values when there is an even number of them.

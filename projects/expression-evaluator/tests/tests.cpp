@@ -225,6 +225,16 @@ static void testEvaluator() {
     CHECK(near(evaluate("prod(7, 0, 9)"), 0));
     CHECK(throwsEvalError([] { evaluate("prod()"); }));
     CHECK(throwsEvalError([] { evaluate("prod(1e200, 1e200)"); }));
+    CHECK(near(evaluate("gmean(2, 8)"), 4));
+    CHECK(near(evaluate("gmean(1, 3, 9)"), 3));
+    CHECK(near(evaluate("gmean(1e200, 1e200)") / 1e200, 1));  // no overflow via logs
+    CHECK(near(evaluate("hmean(1, 4, 4)"), 2));
+    CHECK(near(evaluate("hmean(40, 60)"), 48));
+    CHECK(evaluate("hmean(2, 9)") <= evaluate("gmean(2, 9)"));
+    CHECK(evaluate("gmean(2, 9)") <= evaluate("avg(2, 9)"));
+    CHECK(throwsEvalError([] { evaluate("gmean()"); }));
+    CHECK(throwsEvalError([] { evaluate("gmean(4, -1)"); }));
+    CHECK(throwsEvalError([] { evaluate("hmean(3, 0)"); }));
     CHECK(near(evaluate("median(5, 1, 3)"), 3));
     CHECK(near(evaluate("median(4, 1, 3, 2)"), 2.5));
     CHECK(near(evaluate("median(-7)"), -7));
