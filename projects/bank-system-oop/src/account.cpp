@@ -38,6 +38,20 @@ std::vector<Transaction> Account::searchHistory(const std::string& query) const 
     return out;
 }
 
+Cents Account::totalIn() const {
+    Cents sum = 0;
+    for (const auto& t : history_)
+        if (t.amount > 0) sum += t.amount;
+    return sum;
+}
+
+Cents Account::totalOut() const {
+    Cents sum = 0;
+    for (const auto& t : history_)
+        if (t.amount < 0) sum -= t.amount;
+    return sum;
+}
+
 CheckingAccount::CheckingAccount(int id, std::string owner, Cents overdraftLimit)
     : Account(id, std::move(owner)), overdraftLimit_(overdraftLimit) {
     if (overdraftLimit_ < 0) throw std::invalid_argument("overdraft limit must not be negative");

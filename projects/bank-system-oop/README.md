@@ -174,6 +174,10 @@ coffee beans               -3.00       32.50
 2 entries, net -5.50
 ```
 
+In code, `Account::totalIn()` and `Account::totalOut()` give the money that
+has flowed into and out of an account over its whole history (both
+positive), so `balance() == totalIn() - totalOut()` always holds.
+
 ## CSV export
 
 `csv ID` prints the full statement as CSV, ready to redirect into a
