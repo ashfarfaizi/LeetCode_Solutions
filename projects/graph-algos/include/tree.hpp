@@ -143,4 +143,44 @@ inline std::vector<int> tree_centroids(const Graph& g) {
     return out;
 }
 
+// Sum of weighted path lengths from each vertex to every other vertex of an
+// undirected tree (out[u] = sum over v of dist(u, v)). Re-rooting DP: one
+// pass gets the answer at vertex 0 and the subtree sizes, a second pass
+// moves the root across each edge (u, c, w), where the c side gets w closer
+// and the other n - size[c] vertices get w farther. O(V). The vertex with
+// the smallest value is a weighted median of the tree.
+inline std::vector<long long> sum_of_distances(const Graph& g) {
+    detail::require_tree(g, "sum_of_distances");
+    const int n = g.size();
+    std::vector<int> parent(n, -1), order, size(n, 1);
+    std::vector<long long> pw(n, 0), down(n, 0);  // pw: weight to parent
+    order.reserve(n);
+    std::vector<int> stack{0};
+    parent[0] = 0;
+    while (!stack.empty()) {
+        int u = stack.back();
+        stack.pop_back();
+        order.push_back(u);
+        for (const auto& e : g.neighbors(u)) {
+            if (parent[e.to] != -1) continue;
+            parent[e.to] = u;
+            pw[e.to] = e.weight;
+            stack.push_back(e.to);
+        }
+    }
+    // down[u]: total distance from u to the vertices in its own subtree.
+    for (int i = n - 1; i > 0; --i) {
+        int c = order[i], u = parent[c];
+        size[u] += size[c];
+        down[u] += down[c] + pw[c] * size[c];
+    }
+    std::vector<long long> out(n, 0);
+    out[0] = down[0];
+    for (int i = 1; i < n; ++i) {
+        int c = order[i];
+        out[c] = out[parent[c]] + pw[c] * (n - 2LL * size[c]);
+    }
+    return out;
+}
+
 }  // namespace ga
