@@ -65,6 +65,11 @@ public:
     // Entries of history() whose memo contains `query`, ignoring ASCII case,
     // oldest first. An empty query matches every entry.
     std::vector<Transaction> searchHistory(const std::string& query) const;
+    // Money-flow totals over the whole history: totalIn() sums every credit
+    // (deposits, incoming transfers, interest) and totalOut() every debit, as
+    // a positive number. balance() == totalIn() - totalOut() always holds.
+    Cents totalIn() const;
+    Cents totalOut() const;
 
 protected:
     // Lowest balance the account may reach. Overridden by account types

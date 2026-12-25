@@ -337,6 +337,28 @@ static void testSearchHistory() {
     CHECK(b.get(y).searchHistory("from " + std::to_string(x)).size() == 1);
 }
 
+static void testTotals() {
+    bank::Account a(1, "Ada");
+    CHECK(a.totalIn() == 0 && a.totalOut() == 0);
+    a.deposit(5000);
+    a.withdraw(1250);
+    a.deposit(300, "refund");
+    a.withdraw(50);
+    CHECK(a.totalIn() == 5300);
+    CHECK(a.totalOut() == 1300);
+    CHECK(a.balance() == a.totalIn() - a.totalOut());
+
+    // Overdrawn checking accounts keep the identity, and transfers count on
+    // both sides.
+    bank::Bank b;
+    int x = b.openChecking("Bo", 10000), y = b.open("Cy");
+    b.deposit(x, 1000);
+    b.transfer(x, y, 4000);
+    CHECK(b.get(x).totalIn() == 1000 && b.get(x).totalOut() == 4000);
+    CHECK(b.get(x).balance() == b.get(x).totalIn() - b.get(x).totalOut());
+    CHECK(b.get(y).totalIn() == 4000 && b.get(y).totalOut() == 0);
+}
+
 static void testCsv() {
     using bank::csvField;
     CHECK(csvField("plain") == "plain");
@@ -395,6 +417,7 @@ int main() {
     testAvailable();
     testRecentHistory();
     testSearchHistory();
+    testTotals();
     testCsv();
     testSummaryByKind();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
