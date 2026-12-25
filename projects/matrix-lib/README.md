@@ -54,6 +54,7 @@ mat::Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
 m.row(1);                        // [4, 5, 6]
 m.col(2);                        // 3x1 column [3; 6; 9]
 m.submatrix(1, 1, 2, 2);         // [[5, 6], [8, 9]]; throws std::out_of_range if it doesn't fit
+m.removeRow(0); m.removeCol(1);  // copies with that row / column deleted
 m.sum();                         // 45; m.mean() is 5
 m.min();                         // 1; m.max() is 9, m.maxAbs() the largest |element|
 m.rowSums();                     // 3x1 [6; 15; 24]

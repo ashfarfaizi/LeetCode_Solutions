@@ -736,6 +736,27 @@ public:
         for (std::size_t c = 0; c < cols_; ++c) std::swap((*this)(a, c), (*this)(b, c));
     }
 
+    // Copies with one row / column deleted. removeRow(r) is (rows()-1) x cols(),
+    // removeCol(c) is rows() x (cols()-1). Throw std::out_of_range on a bad index.
+    Matrix removeRow(std::size_t r) const {
+        if (r >= rows_) throw std::out_of_range("removeRow index out of range");
+        Matrix out(rows_ - 1, cols_);
+        for (std::size_t i = 0, oi = 0; i < rows_; ++i) {
+            if (i == r) continue;
+            for (std::size_t c = 0; c < cols_; ++c) out(oi, c) = (*this)(i, c);
+            ++oi;
+        }
+        return out;
+    }
+    Matrix removeCol(std::size_t c) const {
+        if (c >= cols_) throw std::out_of_range("removeCol index out of range");
+        Matrix out(rows_, cols_ - 1);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t j = 0, oj = 0; j < cols_; ++j)
+                if (j != c) out(r, oj++) = (*this)(r, j);
+        return out;
+    }
+
     // Column counterpart of swapRows(); throws std::out_of_range on a bad index.
     void swapCols(std::size_t a, std::size_t b) {
         check(0, a);
