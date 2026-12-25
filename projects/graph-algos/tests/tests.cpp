@@ -1296,6 +1296,39 @@ static void test_min_vertex_cover() {
     CHECK(throws([&] { ga::min_vertex_cover(2, 3, adj, m); }));
 }
 
+static void test_sum_of_distances() {
+    // LeetCode 834 example: edges 0-1, 0-2, 2-3, 2-4, 2-5.
+    ga::Graph t(6);
+    t.add_edge(0, 1);
+    t.add_edge(0, 2);
+    t.add_edge(2, 3);
+    t.add_edge(2, 4);
+    t.add_edge(2, 5);
+    CHECK((ga::sum_of_distances(t) == std::vector<long long>{8, 12, 6, 10, 10, 10}));
+
+    // Weighted: agrees with summing Dijkstra distances from every source.
+    ga::Graph w(7);
+    w.add_edge(0, 1, 4);
+    w.add_edge(0, 2, 1);
+    w.add_edge(2, 3, 7);
+    w.add_edge(3, 4, 2);
+    w.add_edge(3, 5, 3);
+    w.add_edge(1, 6, 5);
+    std::vector<long long> got = ga::sum_of_distances(w);
+    for (int s = 0; s < w.size(); ++s) {
+        long long total = 0;
+        for (long long d : ga::dijkstra(w, s).dist) total += d;
+        CHECK(got[s] == total);
+    }
+
+    ga::Graph path(4);
+    for (int i = 0; i < 3; ++i) path.add_edge(i, i + 1);
+    CHECK((ga::sum_of_distances(path) == std::vector<long long>{6, 4, 4, 6}));
+    CHECK((ga::sum_of_distances(ga::Graph(1)) == std::vector<long long>{0}));
+    CHECK(throws([] { ga::sum_of_distances(ga::Graph(0)); }));
+    CHECK(throws([] { ga::sum_of_distances(ga::Graph(2)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1325,6 +1358,7 @@ int main() {
     test_tree_diameter_and_centers();
     test_subtree_sizes();
     test_tree_centroids();
+    test_sum_of_distances();
     test_dsatur_coloring();
     test_transitive_closure();
     test_transitive_reduction();
