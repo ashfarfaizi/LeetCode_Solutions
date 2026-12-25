@@ -39,7 +39,8 @@ combinations and permutations (integers with `0 <= k <= n`, so
 `ncr(52, 5)` is `2598960`), and the variadic
 `min` / `max` / `sum` / `prod` / `avg` / `median` / `var` / `stddev` (population
 variance and standard deviation, so `stddev(2, 4, 4, 4, 5, 5, 7, 9)` is
-`2`), e.g. `max(1, hypot(3, 4), 2)`
+`2`), plus `gmean` / `hmean` (geometric and harmonic means of positive
+values, so `gmean(2, 8)` is `4` and `hmean(40, 60)` is `48`), e.g. `max(1, hypot(3, 4), 2)`
 is `5`, `avg(1, 2, 6)` is `3` and `median(4, 1, 3, 2)` is `2.5` (the mean
 of the two middle values when the count is even). For conditionals
 there is `not(x)` (`1` when `x` is zero, else `0`) and
