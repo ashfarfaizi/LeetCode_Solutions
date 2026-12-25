@@ -693,6 +693,20 @@ static void testExp() {
     CHECK_THROWS(Matrix(2, 3).exp(), std::invalid_argument);
 }
 
+static void testRemoveRowCol() {
+    Matrix m{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    CHECK(m.removeRow(0) == (Matrix{{4, 5, 6}, {7, 8, 9}}));
+    CHECK(m.removeRow(2) == (Matrix{{1, 2, 3}, {4, 5, 6}}));
+    CHECK(m.removeCol(1) == (Matrix{{1, 3}, {4, 6}, {7, 9}}));
+    // Deleting row r and column c gives the submatrix behind minor(r, c).
+    CHECK(m.removeRow(1).removeCol(2).determinant() == m.minor(1, 2));
+    Matrix one{{5}};
+    CHECK(one.removeRow(0).rows() == 0 && one.removeRow(0).cols() == 1);
+    CHECK_THROWS(m.removeRow(3), std::out_of_range);
+    CHECK_THROWS(m.removeCol(3), std::out_of_range);
+    CHECK_THROWS(Matrix().removeRow(0), std::out_of_range);
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -703,6 +717,7 @@ int main() {
     testInverse();
     testSolveAndPrint();
     testSlicing();
+    testRemoveRowCol();
     testReshape();
     testFlipAndRotate();
     testCofactorsAndAdjugate();
