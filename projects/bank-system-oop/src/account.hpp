@@ -70,6 +70,12 @@ public:
     // a positive number. balance() == totalIn() - totalOut() always holds.
     Cents totalIn() const;
     Cents totalOut() const;
+    // Extremes of the running balance over the account's life, counting the
+    // opening balance of zero: lowestBalance() <= min(0, balance()) and
+    // highestBalance() >= max(0, balance()). Handy for spotting how deep a
+    // checking account has dipped into its overdraft.
+    Cents lowestBalance() const;
+    Cents highestBalance() const;
 
 protected:
     // Lowest balance the account may reach. Overridden by account types

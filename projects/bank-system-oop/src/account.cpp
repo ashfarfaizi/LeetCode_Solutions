@@ -52,6 +52,18 @@ Cents Account::totalOut() const {
     return sum;
 }
 
+Cents Account::lowestBalance() const {
+    Cents low = 0;
+    for (const auto& t : history_) low = std::min(low, t.balanceAfter);
+    return low;
+}
+
+Cents Account::highestBalance() const {
+    Cents high = 0;
+    for (const auto& t : history_) high = std::max(high, t.balanceAfter);
+    return high;
+}
+
 CheckingAccount::CheckingAccount(int id, std::string owner, Cents overdraftLimit)
     : Account(id, std::move(owner)), overdraftLimit_(overdraftLimit) {
     if (overdraftLimit_ < 0) throw std::invalid_argument("overdraft limit must not be negative");

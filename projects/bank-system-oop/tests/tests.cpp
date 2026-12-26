@@ -359,6 +359,26 @@ static void testTotals() {
     CHECK(b.get(y).totalIn() == 4000 && b.get(y).totalOut() == 0);
 }
 
+static void testBalanceExtremes() {
+    bank::Account a(1, "Ada");
+    CHECK(a.lowestBalance() == 0 && a.highestBalance() == 0);
+    a.deposit(5000);
+    a.withdraw(4500);
+    a.deposit(1000);
+    CHECK(a.highestBalance() == 5000);
+    CHECK(a.lowestBalance() == 0);  // opening balance counts
+    CHECK(a.balance() == 1500);
+
+    // A checking account that dips into its overdraft and recovers.
+    bank::CheckingAccount c(2, "Bo", 10000);
+    c.deposit(2000);
+    c.withdraw(7000);
+    c.deposit(9000);
+    CHECK(c.lowestBalance() == -5000);
+    CHECK(c.highestBalance() == 4000);
+    CHECK(c.lowestBalance() <= c.balance() && c.balance() <= c.highestBalance());
+}
+
 static void testCsv() {
     using bank::csvField;
     CHECK(csvField("plain") == "plain");
@@ -418,6 +438,7 @@ int main() {
     testRecentHistory();
     testSearchHistory();
     testTotals();
+    testBalanceExtremes();
     testCsv();
     testSummaryByKind();
     std::cout << checks - failures << "/" << checks << " checks passed\n";

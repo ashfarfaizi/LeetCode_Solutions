@@ -177,6 +177,9 @@ coffee beans               -3.00       32.50
 In code, `Account::totalIn()` and `Account::totalOut()` give the money that
 has flowed into and out of an account over its whole history (both
 positive), so `balance() == totalIn() - totalOut()` always holds.
+`Account::lowestBalance()` and `Account::highestBalance()` report the lowest
+and highest running balance the account has ever had (starting from the
+opening zero), e.g. how far a checking account has gone into its overdraft.
 
 ## CSV export
 
