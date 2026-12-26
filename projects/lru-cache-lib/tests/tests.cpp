@@ -7,6 +7,7 @@
 #include <chrono>
 
 #include <iostream>
+#include <memory>
 #include <atomic>
 #include <string>
 #include <thread>
@@ -245,6 +246,29 @@ static void testPopLeastRecent() {
     c.put(4, "four");  // index stays consistent after pops
     CHECK(c.get(4) == std::string("four"));
     CHECK(c.get(1) == std::string("one"));
+}
+
+static void testTake() {
+    int evicted = 0;
+    lru::LRUCache<int, std::string> c(2, [&](const int&, const std::string&) { ++evicted; });
+    CHECK(!c.take(1));
+    c.put(1, "one");
+    c.put(2, "two");
+    auto v = c.take(1);
+    CHECK(v && *v == "one");
+    CHECK(!c.contains(1) && c.size() == 1);
+    CHECK(!c.take(1));  // already gone
+    CHECK(evicted == 0 && c.stats().evictions == 0);
+    CHECK(c.stats().hits == 0 && c.stats().misses == 0);
+    // Freed slot is reusable without evicting the remaining entry.
+    c.put(3, "three");
+    CHECK(c.contains(2) && c.contains(3) && evicted == 0);
+    CHECK((c.keys() == std::vector<int>{3, 2}));
+    // Works for move-only values.
+    lru::LRUCache<int, std::unique_ptr<int>> m(1);
+    m.put(7, std::make_unique<int>(42));
+    auto p = m.take(7);
+    CHECK(p && *p && **p == 42 && m.empty());
 }
 
 static void testPutIfAbsent() {
@@ -593,6 +617,7 @@ int main() {
     testKeysAndForEach();
     testTouch();
     testPopLeastRecent();
+    testTake();
     testGetOrPut();
     testPutIfAbsent();
     testEraseIf();
