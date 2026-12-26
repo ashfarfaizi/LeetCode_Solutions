@@ -79,6 +79,7 @@ Joining matrices:
 ```cpp
 mat::Matrix::hstack(a, b);       // [a | b], needs equal row counts
 mat::Matrix::vstack(a, b);       // a on top of b, needs equal column counts
+mat::Matrix::repmat(a, 2, 3);    // tile a as a 2x3 grid of copies
 ```
 
 Other products:

@@ -382,6 +382,20 @@ static void testStacking() {
     CHECK_THROWS(Matrix::vstack(a, b), std::invalid_argument);
 }
 
+static void testRepmat() {
+    Matrix a{{1, 2}, {3, 4}};
+    CHECK(Matrix::repmat(a, 1, 1) == a);
+    CHECK(Matrix::repmat(a, 1, 2) == Matrix::hstack(a, a));
+    CHECK(Matrix::repmat(a, 2, 1) == Matrix::vstack(a, a));
+    Matrix t = Matrix::repmat(Matrix{{1, 2, 3}}, 2, 2);
+    CHECK(t.rows() == 2 && t.cols() == 6);
+    CHECK(t == (Matrix{{1, 2, 3, 1, 2, 3}, {1, 2, 3, 1, 2, 3}}));
+    // Same as a Kronecker product with a block of ones.
+    CHECK(Matrix::repmat(a, 3, 2) == Matrix::kronecker(Matrix(3, 2, 1.0), a));
+    Matrix e = Matrix::repmat(a, 0, 3);
+    CHECK(e.rows() == 0 && e.cols() == 6);
+}
+
 static void testElementwiseAndKronecker() {
     Matrix a{{1, 2}, {3, 4}};
     Matrix b{{0, 5}, {6, 7}};
@@ -759,6 +773,7 @@ int main() {
     testMap();
     testPositiveDefinite();
     testStacking();
+    testRepmat();
     testElementwiseAndKronecker();
     testRank();
     testNorms();

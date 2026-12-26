@@ -72,6 +72,17 @@ public:
         return out;
     }
 
+    // Tile a as an r x c grid of copies (MATLAB's repmat), giving an
+    // (a.rows*r) x (a.cols*c) matrix. Equal to kronecker(ones(r, c), a);
+    // r or c of 0 yields an empty result with the other dimension kept.
+    static Matrix repmat(const Matrix& a, std::size_t r, std::size_t c) {
+        Matrix out(a.rows_ * r, a.cols_ * c);
+        for (std::size_t i = 0; i < out.rows_; ++i)
+            for (std::size_t j = 0; j < out.cols_; ++j)
+                out(i, j) = a(i % a.rows_, j % a.cols_);
+        return out;
+    }
+
     // Kronecker product: every entry a(i, j) is replaced by the block
     // a(i, j) * b, giving an (a.rows*b.rows) x (a.cols*b.cols) matrix.
     static Matrix kronecker(const Matrix& a, const Matrix& b) {
