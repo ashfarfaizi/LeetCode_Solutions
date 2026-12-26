@@ -126,6 +126,18 @@ public:
         return it == index_.end() ? nullptr : &it->second->second;
     }
 
+    // Removes key and hands back its value (moved out, no copy), or nullopt
+    // if it was not cached. A deliberate removal like erase(): not counted
+    // in stats and the eviction callback is not invoked.
+    std::optional<Value> take(const Key& key) {
+        auto it = index_.find(key);
+        if (it == index_.end()) return std::nullopt;
+        std::optional<Value> out(std::move(it->second->second));
+        items_.erase(it->second);
+        index_.erase(it);
+        return out;
+    }
+
     // Removes key if present; returns whether anything was removed.
     bool erase(const Key& key) {
         auto it = index_.find(key);
