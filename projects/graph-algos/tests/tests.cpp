@@ -1329,6 +1329,50 @@ static void test_sum_of_distances() {
     CHECK(throws([] { ga::sum_of_distances(ga::Graph(2)); }));
 }
 
+static void test_tree_max_independent_set() {
+    auto independent = [](const ga::Graph& g, const std::vector<int>& set) {
+        std::vector<char> in(g.size(), 0);
+        for (int v : set) in[v] = 1;
+        for (int u = 0; u < g.size(); ++u)
+            for (const auto& e : g.neighbors(u))
+                if (in[u] && in[e.to]) return false;
+        return true;
+    };
+    // Star: all leaves beat the hub.
+    ga::Graph star(5);
+    for (int i = 1; i < 5; ++i) star.add_edge(0, i);
+    CHECK((ga::tree_max_independent_set(star) == std::vector<int>{1, 2, 3, 4}));
+
+    // Path of 5: alternate vertices.
+    ga::Graph path(5);
+    for (int i = 0; i < 4; ++i) path.add_edge(i, i + 1);
+    CHECK((ga::tree_max_independent_set(path) == std::vector<int>{0, 2, 4}));
+
+    // Path of 4 has size 2 and must stay independent.
+    ga::Graph p4(4);
+    for (int i = 0; i < 3; ++i) p4.add_edge(i, i + 1);
+    auto s4 = ga::tree_max_independent_set(p4);
+    CHECK(s4.size() == 2 && independent(p4, s4));
+
+    // Brute force over every subset of a 9-vertex tree.
+    ga::Graph t(9);
+    int edges[8][2] = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {5, 6}, {5, 7}, {7, 8}};
+    for (auto& e : edges) t.add_edge(e[0], e[1]);
+    std::size_t best = 0;
+    for (int mask = 0; mask < (1 << 9); ++mask) {
+        std::vector<int> set;
+        for (int v = 0; v < 9; ++v)
+            if (mask >> v & 1) set.push_back(v);
+        if (independent(t, set)) best = std::max(best, set.size());
+    }
+    auto got = ga::tree_max_independent_set(t);
+    CHECK(got.size() == best && independent(t, got));
+
+    CHECK((ga::tree_max_independent_set(ga::Graph(1)) == std::vector<int>{0}));
+    CHECK(throws([] { ga::tree_max_independent_set(ga::Graph(0)); }));
+    CHECK(throws([] { ga::tree_max_independent_set(ga::Graph(3)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1359,6 +1403,7 @@ int main() {
     test_subtree_sizes();
     test_tree_centroids();
     test_sum_of_distances();
+    test_tree_max_independent_set();
     test_dsatur_coloring();
     test_transitive_closure();
     test_transitive_reduction();

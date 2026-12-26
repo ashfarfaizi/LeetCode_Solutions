@@ -183,4 +183,45 @@ inline std::vector<long long> sum_of_distances(const Graph& g) {
     return out;
 }
 
+// Maximum independent set of an undirected tree: the largest set of
+// vertices with no two adjacent. Tree DP over a DFS order, where take[u] /
+// skip[u] are the best sizes in u's subtree with u in / out of the set; the
+// set is rebuilt top-down. O(V). Returned in increasing order. Throws
+// std::invalid_argument if g is not an undirected tree.
+inline std::vector<int> tree_max_independent_set(const Graph& g) {
+    detail::require_tree(g, "tree_max_independent_set");
+    const int n = g.size();
+    std::vector<int> parent(n, -1), order;
+    order.reserve(n);
+    std::vector<int> stack{0};
+    parent[0] = 0;
+    while (!stack.empty()) {
+        int u = stack.back();
+        stack.pop_back();
+        order.push_back(u);
+        for (const auto& e : g.neighbors(u)) {
+            if (parent[e.to] != -1) continue;
+            parent[e.to] = u;
+            stack.push_back(e.to);
+        }
+    }
+    std::vector<int> take(n, 1), skip(n, 0);
+    for (int i = n - 1; i > 0; --i) {
+        int c = order[i], u = parent[c];
+        take[u] += skip[c];
+        skip[u] += std::max(take[c], skip[c]);
+    }
+    // Parents precede children in order, so each choice is known in time.
+    std::vector<char> in(n, 0);
+    in[0] = take[0] >= skip[0];
+    for (int i = 1; i < n; ++i) {
+        int c = order[i];
+        in[c] = !in[parent[c]] && take[c] >= skip[c];
+    }
+    std::vector<int> out;
+    for (int u = 0; u < n; ++u)
+        if (in[u]) out.push_back(u);
+    return out;
+}
+
 }  // namespace ga
