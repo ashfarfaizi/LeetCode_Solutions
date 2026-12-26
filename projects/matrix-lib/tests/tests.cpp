@@ -268,6 +268,20 @@ static void testArgMinMax() {
     CHECK_THROWS(Matrix().argMax(), std::domain_error);
 }
 
+static void testCumSum() {
+    Matrix m{{1, 2, 3}, {4, 5, 6}};
+    CHECK(m.cumSumRows() == (Matrix{{1, 3, 6}, {4, 9, 15}}));
+    CHECK(m.cumSumCols() == (Matrix{{1, 2, 3}, {5, 7, 9}}));
+    // Last column / row match the plain sums.
+    CHECK(m.cumSumRows().col(2) == m.rowSums());
+    CHECK(m.cumSumCols().row(1) == m.colSums());
+    // Doing both axes gives a 2-D prefix-sum table.
+    CHECK(m.cumSumRows().cumSumCols() == (Matrix{{1, 3, 6}, {5, 12, 21}}));
+    CHECK(m.cumSumRows().cumSumCols() == m.cumSumCols().cumSumRows());
+    CHECK((Matrix{{7}}).cumSumRows() == (Matrix{{7}}));
+    CHECK(Matrix().cumSumCols().rows() == 0);
+}
+
 static void testOuterAndDot() {
     Matrix col{{1}, {2}, {3}};
     Matrix row{{4, 5}};
@@ -739,6 +753,7 @@ int main() {
     testReductions();
     testMinMax();
     testArgMinMax();
+    testCumSum();
     testOuterAndDot();
     testDiag();
     testMap();

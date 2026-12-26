@@ -654,6 +654,22 @@ public:
         return {i / cols_, i % cols_};
     }
 
+    // Running totals: cumSumRows() accumulates left to right along each
+    // row and cumSumCols() top to bottom down each column, so the last
+    // column / row equals rowSums() / colSums(). Same shape as *this.
+    Matrix cumSumRows() const {
+        Matrix out = *this;
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 1; c < cols_; ++c) out(r, c) += out(r, c - 1);
+        return out;
+    }
+    Matrix cumSumCols() const {
+        Matrix out = *this;
+        for (std::size_t r = 1; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c) out(r, c) += out(r - 1, c);
+        return out;
+    }
+
     // Same elements read in row-major order, laid out as rows x cols.
     // Throws std::invalid_argument unless rows * cols == this->rows() * this->cols().
     Matrix reshape(std::size_t rows, std::size_t cols) const {
