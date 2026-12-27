@@ -120,5 +120,11 @@ out=$("$MGREP" -A1 --no-group-separator -e a1 -e a3 "$tmp/d.txt" | tr '\n' '|');
 out=$("$MGREP" -A1 --no-group-separator --group-separator= -e a1 -e a3 "$tmp/d.txt" | tr '\n' '|'); check "last separator option wins" "a1|b||a3|" "$out"
 err=$("$MGREP" --max-count= a "$tmp/d.txt" 2>&1 > /dev/null | head -n 1); check "--max-count= needs a value" "mgrep: --max-count= needs a value" "$err"
 
+out=$("$MGREP" -1 c "$tmp/d.txt" | tr '\n' '|'); check "-NUM context" "b|c|a2|" "$out"
+out=$("$MGREP" -n1 c "$tmp/d.txt" | tr '\n' '|'); check "-n1 combined" "2-b|3:c|4-a2|" "$out"
+out=$("$MGREP" -1n c "$tmp/d.txt" | tr '\n' '|'); check "-1n combined" "2-b|3:c|4-a2|" "$out"
+out=$("$MGREP" -10 a3 "$tmp/d.txt" | wc -l | tr -d ' '); check "-NUM multi-digit" "6" "$out"
+out=$("$MGREP" -1 -A0 a2 "$tmp/d.txt" | tr '\n' '|'); check "-NUM then -A overrides" "c|a2|" "$out"
+
 echo "$pass/$((pass + fail)) cli checks passed"
 [ "$fail" -eq 0 ]

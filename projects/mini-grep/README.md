@@ -4,7 +4,7 @@
 dependencies beyond the standard library.
 
 ```
-mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
+mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM] [-NUM]
       {PATTERN | -e PATTERN... | -f FILE...} [FILE...]
 ```
 
@@ -29,6 +29,7 @@ leaves it off even for several; whichever comes last wins.
 | `-A N` | `N` lines of context after |
 | `-B N` | `N` lines of context before|
 | `-C N` | same as `-A N -B N`        |
+| `-N`   | same as `-C N`             |
 | `-l`   | list files that match      |
 | `-L`   | list files that don't      |
 | `-Z`   | NUL after `-l`/`-L` names  |
@@ -156,7 +157,8 @@ patterns at all and matches nothing, which keeps
 `mgrep -vf known_errors.txt app.log` working even when the list is empty.
 
 `-A N` prints up to `N` lines after each match and `-B N` up to `N` lines
-before it; `-C N` sets both. A line is never printed twice when contexts
+before it; `-C N` sets both, and `-N` on its own (`-2`, or combined as
+`-n2`) is shorthand for `-C N`. A line is never printed twice when contexts
 overlap. Context lines use `-` instead of `:` after the file name and line
 number (`app.log-12-...`), and groups that are not next to each other are
 separated by a `--` line, so `mgrep -n -A2 panic app.log` shows each panic

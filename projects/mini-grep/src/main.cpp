@@ -55,6 +55,7 @@ void help() {
                  "  -n      prefix line numbers            -b      prefix byte offsets\n"
                  "  -c      print match counts             -o      print only the matched text\n"
                  "  -m NUM  stop after NUM matches         -A/-B/-C NUM  context after/before/both\n"
+                 "  -NUM    same as -C NUM\n"
                  "  -l / -L list files with / without a match\n"
                  "  -Z, --null  end -l / -L file names with NUL, not newline\n"
                  "  -H / -h always / never prefix file names\n"
@@ -376,6 +377,24 @@ int main(int argc, char** argv) {
                         return 2;
                     }
                     j = arg.size();  // the value consumed the rest of the argument
+                    break;
+                }
+                case '0': case '1': case '2': case '3': case '4':
+                case '5': case '6': case '7': case '8': case '9': {
+                    // -NUM is shorthand for -C NUM; the digits end at the
+                    // first non-digit, so -2n and -n2 both work.
+                    std::size_t end = j;
+                    while (end < arg.size() && arg[end] >= '0' && arg[end] <= '9') ++end;
+                    std::size_t n = 0;
+                    if (!parseCount(arg.substr(j, end - j), n)) {
+                        std::cerr << "mgrep: -" << arg.substr(j, end - j)
+                                  << " is not a valid context length\n";
+                        usage();
+                        return 2;
+                    }
+                    opts.afterContext = n;
+                    opts.beforeContext = n;
+                    j = end - 1;
                     break;
                 }
                 default:
