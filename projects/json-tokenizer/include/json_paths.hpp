@@ -218,4 +218,21 @@ inline std::optional<std::size_t> length(std::string_view src, std::string_view 
     return count;
 }
 
+// jq-style type name of the value at `path` (same syntax as select()):
+// "object", "array", "string", "number", "boolean" or "null". Returns
+// std::nullopt when there is no value at `path`. Throws on invalid JSON.
+inline std::optional<std::string> type_of(std::string_view src, std::string_view path) {
+    std::optional<std::string> value = select(src, path);
+    if (!value || value->empty()) return std::nullopt;
+    switch ((*value)[0]) {
+        case '{': return std::string("object");
+        case '[': return std::string("array");
+        case '"': return std::string("string");
+        case 't':
+        case 'f': return std::string("boolean");
+        case 'n': return std::string("null");
+        default: return std::string("number");  // '-' or a digit
+    }
+}
+
 }  // namespace jt

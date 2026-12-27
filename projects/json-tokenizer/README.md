@@ -37,6 +37,9 @@ stage of a parser, a pretty-printer or a syntax highlighter.
 - `jt::length(src, path)` (`json_paths.hpp`) counts the elements of the
   array, or the distinct members of the object, at a path (`std::nullopt`
   for a missing value or a scalar)
+- `jt::type_of(src, path)` (`json_paths.hpp`) names the type of the value
+  at a path the way jq's `type` does (`object`, `array`, `string`,
+  `number`, `boolean`, `null`), or `std::nullopt` when there is none
 - `jt::find_duplicate_keys` (`json_lint.hpp`) reports every key repeated
   within one object, with its path and the positions of both occurrences
   (keys are compared after decoding escapes)

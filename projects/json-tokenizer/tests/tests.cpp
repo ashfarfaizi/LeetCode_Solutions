@@ -405,6 +405,37 @@ static void test_length() {
     CHECK(threw);
 }
 
+static std::string type_at(const std::string& src, const std::string& path) {
+    auto t = jt::type_of(src, path);
+    return t ? *t : "<none>";
+}
+
+static void test_type_of() {
+    const std::string doc =
+        R"({"o": {"k": 1}, "a": [true, false, null], "s": "x", "n": -1.5e3, "z": 0, "e": {}})";
+    CHECK(type_at(doc, ".") == "object");
+    CHECK(type_at(doc, ".o") == "object");
+    CHECK(type_at(doc, ".e") == "object");
+    CHECK(type_at(doc, ".a") == "array");
+    CHECK(type_at(doc, ".a[0]") == "boolean");
+    CHECK(type_at(doc, ".a[1]") == "boolean");
+    CHECK(type_at(doc, ".a[2]") == "null");
+    CHECK(type_at(doc, ".s") == "string");
+    CHECK(type_at(doc, ".n") == "number");
+    CHECK(type_at(doc, ".z") == "number");
+    CHECK(type_at(doc, ".o.k") == "number");
+    CHECK(type_at(doc, ".missing") == "<none>");
+    CHECK(type_at(doc, ".a[3]") == "<none>");
+    CHECK(type_at("\"top\"", ".") == "string");
+    bool threw = false;
+    try {
+        jt::type_of("{\"a\" 1}", ".");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -422,6 +453,7 @@ int main() {
     test_select();
     test_keys();
     test_length();
+    test_type_of();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }
