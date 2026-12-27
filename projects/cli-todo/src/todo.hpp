@@ -81,6 +81,11 @@ public:
     // Deletes every completed task and returns how many were removed.
     int clearDone();
 
+    // Deletes every task (pending or done) whose text contains `needle`,
+    // ignoring ASCII case, and returns how many were removed. An empty needle
+    // removes nothing, so a missing argument can't wipe the list.
+    int removeMatching(const std::string& needle);
+
     // Tasks ordered for display: higher priority first, then by id.
     std::vector<Task> sorted() const;
 

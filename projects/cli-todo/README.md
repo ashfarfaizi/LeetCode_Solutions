@@ -13,6 +13,7 @@ todo [-f FILE] done --match TEXT...  # mark pending tasks containing TEXT as don
 todo [-f FILE] undo ID...    # mark done tasks as pending again
 todo [-f FILE] undo --all    # mark every done task as pending again
 todo [-f FILE] rm ID...      # delete tasks
+todo [-f FILE] rm --match TEXT...  # delete tasks containing TEXT
 todo [-f FILE] edit ID TEXT  # replace a task's text
 todo [-f FILE] append ID TEXT  # add TEXT to the end of a task
 todo [-f FILE] prepend ID TEXT # add TEXT to the start of a task
@@ -84,6 +85,9 @@ any is unknown nothing is changed and the command exits `1`.
 it changed. `done --match TEXT` does the same for just the pending tasks
 whose text contains `TEXT` (any case, as with `find`), so
 `todo done --match invoice` closes every invoice task at once.
+`rm --match TEXT` deletes every task, pending or done, whose text contains
+`TEXT` and prints how many it removed; run `todo find TEXT` first to see
+what would go. Ids of removed tasks are not reused.
 `undo --all` is its inverse: it reopens every completed task
 (handy for resetting a recurring checklist) and prints how many it changed.
 

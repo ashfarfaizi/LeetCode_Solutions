@@ -177,6 +177,15 @@ int TodoList::completeMatching(const std::string& needle) {
     return n;
 }
 
+int TodoList::removeMatching(const std::string& needle) {
+    if (needle.empty()) return 0;
+    int n = 0;
+    for (const Task& match : search(needle)) {
+        if (remove(match.id)) ++n;
+    }
+    return n;
+}
+
 int TodoList::reopenAll() {
     int n = 0;
     for (Task& t : tasks_) {

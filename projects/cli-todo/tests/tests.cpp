@@ -371,6 +371,20 @@ static void testCompleteMatching() {
     CHECK(l.stats().pending == 0);
 }
 
+static void testRemoveMatching() {
+    todo::TodoList l;
+    l.add("Pay rent");
+    l.add("call mum");
+    l.add("PAY taxes");
+    l.complete(3);
+    CHECK(l.removeMatching("") == 0);   // never matches everything
+    CHECK(l.removeMatching("pay") == 2); // done tasks go too
+    CHECK(!l.find(1) && !l.find(3));
+    CHECK(l.find(2));
+    CHECK(l.removeMatching("pay") == 0);
+    CHECK(l.add("pay again") == 4);      // ids are not reused
+}
+
 static void testReopenAll() {
     todo::TodoList l;
     CHECK(l.reopenAll() == 0);
@@ -441,6 +455,7 @@ int main() {
     testClearDone();
     testCompleteAll();
     testCompleteMatching();
+    testRemoveMatching();
     testReopenAll();
     testReopen();
     testSearch();
