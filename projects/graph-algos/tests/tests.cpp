@@ -1373,6 +1373,57 @@ static void test_tree_max_independent_set() {
     CHECK(throws([] { ga::tree_max_independent_set(ga::Graph(3)); }));
 }
 
+static void test_tree_min_dominating_set() {
+    auto dominates = [](const ga::Graph& g, const std::vector<int>& set) {
+        std::vector<char> ok(g.size(), 0);
+        for (int v : set) {
+            ok[v] = 1;
+            for (const auto& e : g.neighbors(v)) ok[e.to] = 1;
+        }
+        for (char c : ok)
+            if (!c) return false;
+        return true;
+    };
+    // Star: the hub alone.
+    ga::Graph star(6);
+    for (int i = 1; i < 6; ++i) star.add_edge(0, i);
+    CHECK((ga::tree_min_dominating_set(star) == std::vector<int>{0}));
+
+    // Path of 6 needs 2 ({1, 4}).
+    ga::Graph path(6);
+    for (int i = 0; i < 5; ++i) path.add_edge(i, i + 1);
+    auto sp = ga::tree_min_dominating_set(path);
+    CHECK(sp.size() == 2 && dominates(path, sp));
+
+    // Path of 7 needs 3.
+    ga::Graph p7(7);
+    for (int i = 0; i < 6; ++i) p7.add_edge(i, i + 1);
+    auto s7 = ga::tree_min_dominating_set(p7);
+    CHECK(s7.size() == 3 && dominates(p7, s7));
+
+    // Brute force over every subset of a 10-vertex tree.
+    ga::Graph t(10);
+    int edges[9][2] = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {5, 6}, {5, 7}, {7, 8}, {8, 9}};
+    for (auto& e : edges) t.add_edge(e[0], e[1]);
+    std::size_t best = 10;
+    for (int mask = 0; mask < (1 << 10); ++mask) {
+        std::vector<int> set;
+        for (int v = 0; v < 10; ++v)
+            if (mask >> v & 1) set.push_back(v);
+        if (dominates(t, set)) best = std::min(best, set.size());
+    }
+    auto got = ga::tree_min_dominating_set(t);
+    CHECK(got.size() == best && dominates(t, got));
+    CHECK(std::is_sorted(got.begin(), got.end()));
+
+    CHECK((ga::tree_min_dominating_set(ga::Graph(1)) == std::vector<int>{0}));
+    ga::Graph two(2);
+    two.add_edge(0, 1);
+    CHECK(ga::tree_min_dominating_set(two).size() == 1);
+    CHECK(throws([] { ga::tree_min_dominating_set(ga::Graph(0)); }));
+    CHECK(throws([] { ga::tree_min_dominating_set(ga::Graph(3)); }));
+}
+
 int main() {
     test_construction();
     test_traversals();
@@ -1404,6 +1455,7 @@ int main() {
     test_tree_centroids();
     test_sum_of_distances();
     test_tree_max_independent_set();
+    test_tree_min_dominating_set();
     test_dsatur_coloring();
     test_transitive_closure();
     test_transitive_reduction();

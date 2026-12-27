@@ -224,4 +224,46 @@ inline std::vector<int> tree_max_independent_set(const Graph& g) {
     return out;
 }
 
+// Minimum dominating set of an undirected tree: the smallest set of
+// vertices such that every vertex is in the set or adjacent to one. Greedy
+// over a DFS order from the leaves up: whenever a vertex is still not
+// dominated once its children are done, its parent (or the vertex itself,
+// at the root) joins the set, which is always an optimal choice on a tree.
+// O(V). Returned in increasing order. Throws std::invalid_argument if g is
+// not an undirected tree.
+inline std::vector<int> tree_min_dominating_set(const Graph& g) {
+    detail::require_tree(g, "tree_min_dominating_set");
+    const int n = g.size();
+    std::vector<int> parent(n, -1), order;
+    order.reserve(n);
+    std::vector<int> stack{0};
+    parent[0] = 0;
+    while (!stack.empty()) {
+        int u = stack.back();
+        stack.pop_back();
+        order.push_back(u);
+        for (const auto& e : g.neighbors(u)) {
+            if (parent[e.to] != -1) continue;
+            parent[e.to] = u;
+            stack.push_back(e.to);
+        }
+    }
+    std::vector<char> in(n, 0), dominated(n, 0);
+    auto pick = [&](int v) {
+        in[v] = 1;
+        dominated[v] = 1;
+        for (const auto& e : g.neighbors(v)) dominated[e.to] = 1;
+    };
+    // Children follow parents in order, so walking it backwards finishes
+    // every subtree before its root is examined.
+    for (int i = n - 1; i >= 0; --i) {
+        int u = order[i];
+        if (!dominated[u]) pick(parent[u]);  // parent[0] == 0
+    }
+    std::vector<int> out;
+    for (int u = 0; u < n; ++u)
+        if (in[u]) out.push_back(u);
+    return out;
+}
+
 }  // namespace ga
