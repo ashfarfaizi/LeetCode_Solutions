@@ -235,6 +235,16 @@ static void testEvaluator() {
     CHECK(throwsEvalError([] { evaluate("gmean()"); }));
     CHECK(throwsEvalError([] { evaluate("gmean(4, -1)"); }));
     CHECK(throwsEvalError([] { evaluate("hmean(3, 0)"); }));
+    CHECK(near(evaluate("rms(3, 4, 5, 0)"), std::sqrt(12.5)));
+    CHECK(near(evaluate("rms(-2, 2)"), 2));
+    CHECK(near(evaluate("rms(0, 0)"), 0));
+    CHECK(near(evaluate("rms(1e200, 1e200)") / 1e200, 1));  // no overflow when squaring
+    CHECK(evaluate("rms(1, 7)") >= evaluate("avg(1, 7)"));
+    CHECK(throwsEvalError([] { evaluate("rms()"); }));
+    CHECK(near(evaluate("range(4, -1, 9, 2)"), 10));
+    CHECK(near(evaluate("range(3)"), 0));
+    CHECK(near(evaluate("range(1, 2) * 5"), 5));
+    CHECK(throwsEvalError([] { evaluate("range()"); }));
     CHECK(near(evaluate("median(5, 1, 3)"), 3));
     CHECK(near(evaluate("median(4, 1, 3, 2)"), 2.5));
     CHECK(near(evaluate("median(-7)"), -7));

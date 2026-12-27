@@ -86,6 +86,24 @@ double call(const std::string& name, const std::vector<double>& args) {
         for (double v : args) acc += name == "gmean" ? std::log(v) : 1.0 / v;
         return name == "gmean" ? std::exp(acc / n) : n / acc;
     }
+    if (name == "rms") {
+        // Root mean square: sqrt of the mean of the squares. Each value is
+        // scaled by the largest magnitude first so big inputs cannot
+        // overflow when squared.
+        if (args.empty()) throw EvalError("rms() needs at least one argument");
+        double scale = 0.0;
+        for (double v : args) scale = std::max(scale, std::fabs(v));
+        if (scale == 0.0) return 0.0;
+        double squares = 0.0;
+        for (double v : args) squares += (v / scale) * (v / scale);
+        return scale * std::sqrt(squares / static_cast<double>(args.size()));
+    }
+    if (name == "range") {
+        // Spread of the arguments: largest minus smallest.
+        if (args.empty()) throw EvalError("range() needs at least one argument");
+        auto [lo, hi] = std::minmax_element(args.begin(), args.end());
+        return *hi - *lo;
+    }
     if (name == "median") {
         // Middle value of the sorted arguments; the mean of the two middle
         // values when there is an even number of them.
