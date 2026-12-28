@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -76,6 +77,11 @@ public:
     // checking account has dipped into its overdraft.
     Cents lowestBalance() const;
     Cents highestBalance() const;
+    // The single biggest credit / debit in history(), by absolute amount
+    // (the earliest one on a tie), or nullopt when there has been none.
+    // Useful for flagging unusually large movements on a statement.
+    std::optional<Transaction> largestCredit() const;
+    std::optional<Transaction> largestDebit() const;
 
 protected:
     // Lowest balance the account may reach. Overridden by account types

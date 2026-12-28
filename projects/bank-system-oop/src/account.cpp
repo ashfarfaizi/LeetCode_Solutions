@@ -64,6 +64,22 @@ Cents Account::highestBalance() const {
     return high;
 }
 
+std::optional<Transaction> Account::largestCredit() const {
+    const Transaction* best = nullptr;
+    for (const auto& t : history_)
+        if (t.amount > 0 && (!best || t.amount > best->amount)) best = &t;
+    if (!best) return std::nullopt;
+    return *best;
+}
+
+std::optional<Transaction> Account::largestDebit() const {
+    const Transaction* best = nullptr;
+    for (const auto& t : history_)
+        if (t.amount < 0 && (!best || t.amount < best->amount)) best = &t;
+    if (!best) return std::nullopt;
+    return *best;
+}
+
 CheckingAccount::CheckingAccount(int id, std::string owner, Cents overdraftLimit)
     : Account(id, std::move(owner)), overdraftLimit_(overdraftLimit) {
     if (overdraftLimit_ < 0) throw std::invalid_argument("overdraft limit must not be negative");

@@ -180,6 +180,9 @@ positive), so `balance() == totalIn() - totalOut()` always holds.
 `Account::lowestBalance()` and `Account::highestBalance()` report the lowest
 and highest running balance the account has ever had (starting from the
 opening zero), e.g. how far a checking account has gone into its overdraft.
+`Account::largestCredit()` and `Account::largestDebit()` return the biggest
+single movement in each direction (earliest on a tie), or `std::nullopt` if
+there has been none.
 
 ## CSV export
 

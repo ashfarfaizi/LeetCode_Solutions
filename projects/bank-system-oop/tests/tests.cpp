@@ -379,6 +379,30 @@ static void testBalanceExtremes() {
     CHECK(c.lowestBalance() <= c.balance() && c.balance() <= c.highestBalance());
 }
 
+static void testLargestMovements() {
+    bank::Account a(1, "Ada");
+    CHECK(!a.largestCredit() && !a.largestDebit());
+    a.deposit(3000, "salary");
+    a.deposit(500, "refund");
+    CHECK(a.largestCredit()->memo == "salary");
+    CHECK(!a.largestDebit());
+    a.withdraw(1200, "rent");
+    a.withdraw(300, "coffee");
+    a.deposit(3000, "bonus");             // ties with salary: earliest wins
+    a.withdraw(1200, "rent again");
+    auto in = a.largestCredit(), out = a.largestDebit();
+    CHECK(in && in->memo == "salary" && in->amount == 3000);
+    CHECK(out && out->memo == "rent" && out->amount == -1200);
+    CHECK(out->balanceAfter == 2300);
+
+    bank::Bank b;
+    int x = b.openChecking("Bo", 0), y = b.openChecking("Cy", 0);
+    b.deposit(x, 10000);
+    b.transfer(x, y, 7500);
+    CHECK(b.get(x).largestDebit()->amount == -7500);
+    CHECK(b.get(y).largestCredit()->amount == 7500);
+}
+
 static void testCsv() {
     using bank::csvField;
     CHECK(csvField("plain") == "plain");
@@ -439,6 +463,7 @@ int main() {
     testSearchHistory();
     testTotals();
     testBalanceExtremes();
+    testLargestMovements();
     testCsv();
     testSummaryByKind();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
