@@ -173,6 +173,20 @@ public:
         while (items_.size() > capacity_) evictLeastRecent();
     }
 
+    // The entry that would be evicted next, as a (key, value) copy, or
+    // nullopt if empty. Does not change recency or stats.
+    std::optional<std::pair<Key, Value>> leastRecent() const {
+        if (items_.empty()) return std::nullopt;
+        return items_.back();
+    }
+
+    // The most recently used entry, or nullopt if empty. Read-only, like
+    // leastRecent().
+    std::optional<std::pair<Key, Value>> mostRecent() const {
+        if (items_.empty()) return std::nullopt;
+        return items_.front();
+    }
+
     // Removes and returns the least recently used entry, or nullopt if empty.
     // This is a deliberate removal: it is not counted as an eviction and does
     // not invoke the eviction callback.

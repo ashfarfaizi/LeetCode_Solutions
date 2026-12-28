@@ -248,6 +248,24 @@ static void testPopLeastRecent() {
     CHECK(c.get(1) == std::string("one"));
 }
 
+static void testLeastAndMostRecent() {
+    lru::LRUCache<int, std::string> c(3);
+    CHECK(!c.leastRecent() && !c.mostRecent());
+    c.put(1, "one");
+    CHECK(c.leastRecent() == c.mostRecent());
+    c.put(2, "two");
+    c.put(3, "three");
+    auto lo = c.leastRecent(), hi = c.mostRecent();
+    CHECK(lo && lo->first == 1 && lo->second == "one");
+    CHECK(hi && hi->first == 3);
+    CHECK(c.keys() == (std::vector<int>{3, 2, 1}));  // inspecting did not reorder
+    CHECK(c.stats().hits == 0 && c.stats().misses == 0);
+    c.get(1);
+    CHECK(c.leastRecent()->first == 2 && c.mostRecent()->first == 1);
+    c.put(4, "four");                                 // evicts 2, as predicted
+    CHECK(!c.contains(2) && c.leastRecent()->first == 3);
+}
+
 static void testTake() {
     int evicted = 0;
     lru::LRUCache<int, std::string> c(2, [&](const int&, const std::string&) { ++evicted; });
@@ -618,6 +636,7 @@ int main() {
     testTouch();
     testPopLeastRecent();
     testTake();
+    testLeastAndMostRecent();
     testGetOrPut();
     testPutIfAbsent();
     testEraseIf();

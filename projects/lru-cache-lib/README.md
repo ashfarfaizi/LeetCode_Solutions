@@ -32,6 +32,7 @@ Other operations:
 | `take(k)`       | removes `k` and returns its value (moved out), or `nullopt` |
 | `eraseIf(pred)` | removes entries where `pred(k, v)` holds, returns the count |
 | `popLeastRecent()` | removes and returns the LRU `(key, value)` pair  |
+| `leastRecent()`, `mostRecent()` | copies of the next eviction victim / newest entry, without changing recency |
 | `clear()`       | removes everything                                  |
 | `resize(n)`     | changes capacity; shrinking evicts LRU entries      |
 | `keys()`        | keys from most to least recently used               |
