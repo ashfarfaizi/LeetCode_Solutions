@@ -65,7 +65,7 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/jtok.cpp -o build/jtok
 
 `jtok` prints one token per line, or with `--check` only validates. It reads
 a file argument or standard input and exits with 0 (valid), 1 (invalid JSON),
-2 (usage / I/O error) or 3 (`--get` / `--keys` / `--length` path not found). `--minify` prints the document on one line and
+2 (usage / I/O error) or 3 (`--get` / `--keys` / `--length` / `--type` path not found). `--minify` prints the document on one line and
 `--pretty[=N]` re-indents it (default 2 spaces); `--stats` prints a count
 of each kind of value and the deepest nesting level; `--paths` prints one
 `PATH = VALUE` line per leaf, handy for grepping or diffing configs;
@@ -75,7 +75,9 @@ subtree) as compact JSON, exiting with status 3 when there is none;
 string per line (exit status 3 when it is missing or not an object);
 `--length=PATH` prints how many elements the array (or distinct members the
 object) at that path has, exiting with status 3 for a missing value or a
-scalar. Only one
+scalar; `--type=PATH` prints the jq-style type name of the value there
+(`object`, `array`, `string`, `number`, `boolean` or `null`), exiting with
+status 3 when there is none. Only one
 mode may be given. `--comments` accepts JSONC input such as editor config files; error
 positions still refer to the original text. `--max-depth=N` rejects (exit
 status 1) any document nested more than `N` arrays/objects deep, in every
@@ -108,6 +110,8 @@ $ echo '{"name": "api", "db": {"host": "x", "port": 5432}}' | ./build/jtok --key
 "port"
 $ echo '{"db": {"hosts": ["a", "b", "c"]}}' | ./build/jtok --length=.db.hosts
 3
+$ echo '{"db": {"port": 5432}}' | ./build/jtok --type=.db.port
+number
 $ echo '[1,]' | ./build/jtok --check
 <stdin>:1:4: error: expected a value but found ']' at line 1, column 4
 $ echo '{"a": [1, {}]}' | ./build/jtok --pretty

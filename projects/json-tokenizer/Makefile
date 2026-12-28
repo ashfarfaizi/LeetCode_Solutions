@@ -71,6 +71,18 @@ cli-test: build/jtok
 	@printf '[]' | ./build/jtok --length=x 2>/dev/null; test $$? -eq 2
 	@printf '[]' | ./build/jtok --length=. --keys=. 2>/dev/null; test $$? -eq 2
 	@./build/jtok --help | head -1 | grep -q -- '--length=PATH'
+	@test "$$(printf '{"a":[1,"s",{"b":null}],"t":false}' | ./build/jtok --type=.a)" = array
+	@test "$$(printf '{"a":[1,"s",{"b":null}],"t":false}' | ./build/jtok --type=.a[1])" = string
+	@test "$$(printf '{"a":[1,"s",{"b":null}],"t":false}' | ./build/jtok --type=.a[2].b)" = null
+	@test "$$(printf '{"a":[-1.5e3],"t":false}' | ./build/jtok --type=.a[0])" = number
+	@test "$$(printf '{"a":[1],"t":false}' | ./build/jtok --type=.t)" = boolean
+	@test "$$(printf '{"a":1}' | ./build/jtok --type=.)" = object
+	@printf '{"a":1}' | ./build/jtok --type=.b 2>/dev/null; test $$? -eq 3
+	@printf '{"a":1}' | ./build/jtok --type=.b 2>&1 | grep -q '^<stdin>: no value at .b'
+	@printf '{"a":}' | ./build/jtok --type=.a 2>/dev/null; test $$? -eq 1
+	@printf '1' | ./build/jtok --type=a 2>/dev/null; test $$? -eq 2
+	@printf '1' | ./build/jtok --type=. --length=. 2>/dev/null; test $$? -eq 2
+	@./build/jtok --help | head -1 | grep -q -- '--type=PATH'
 	@echo "cli tests passed"
 
 clean:
