@@ -342,6 +342,26 @@ static void testByteOffset() {
     CHECK(runScan(o, "a\nx") == "2:x\n");
 }
 
+static void testInitialTab() {
+    mgrep::Options o;
+    o.pattern = "x";
+    o.initialTab = true;
+    // No prefix: nothing to align, output is unchanged.
+    CHECK(runScan(o, "x1\nab\n") == "x1\n");
+    // The tab goes after every prefix, for matches and context alike.
+    o.lineNumbers = true;
+    o.afterContext = 1;
+    CHECK(runScan(o, "x1\nab\n", "f") == "f:1:\tx1\nf-2-\tab\n");
+    // -o parts are aligned the same way.
+    o.afterContext = 0;
+    o.onlyMatching = true;
+    CHECK(runScan(o, "axbx\n") == "1:\tx\n1:\tx\n");
+    // -c output has no line text, so it never gets a tab.
+    o.onlyMatching = false;
+    o.countOnly = true;
+    CHECK(runScan(o, "x\nx\n", "f") == "f:2\n");
+}
+
 static void testNoPatterns() {
     mgrep::Options o;
     o.noPatterns = true;
@@ -402,6 +422,7 @@ int main() {
     testGroupSeparator();
     testMultiplePatterns();
     testByteOffset();
+    testInitialTab();
     testNoPatterns();
     testColor();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";

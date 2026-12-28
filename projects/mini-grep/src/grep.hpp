@@ -20,6 +20,7 @@ struct Options {
     bool wholeLine = false;    // the entire line must equal the pattern
     bool lineNumbers = false;  // prefix matches with their 1-based line number
     bool byteOffset = false;   // prefix output with its 0-based byte offset (-b)
+    bool initialTab = false;   // put a tab between any prefix and the line text (-T)
     bool countOnly = false;    // print only the number of matching lines
     bool onlyMatching = false; // print each matched part, not the whole line
     std::size_t maxCount = 0;  // stop after this many matching lines (0 = no limit)
@@ -73,6 +74,8 @@ private:
 // of the line, or of the match itself with onlyMatching. With color, every
 // matched span in a selected line (or each -o part) is wrapped in the ANSI
 // sequence ESC[01;31m ... ESC[m; context and inverted lines are left plain.
+// With initialTab, a tab separates the prefixes (if any) from the text so
+// that line contents start on a tab stop.
 // Returns the number of matching lines.
 std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
                  const std::string& label = "");

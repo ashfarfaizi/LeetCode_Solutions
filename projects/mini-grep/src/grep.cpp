@@ -114,6 +114,8 @@ std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
         std::string text;
     };
     std::deque<Pending> before;
+    // -T only inserts a tab when something precedes the text.
+    const bool hasPrefix = !label.empty() || o.lineNumbers || o.byteOffset;
 
     // Writes one output line; sep is ':' for selected lines, '-' for context.
     auto emit = [&](std::size_t n, std::size_t at, const std::string& text, char sep) {
@@ -122,6 +124,7 @@ std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
         if (!label.empty()) out << label << sep;
         if (o.lineNumbers) out << n << sep;
         if (o.byteOffset) out << at << sep;
+        if (o.initialTab && hasPrefix) out << '\t';
         if (o.color && sep == ':' && !o.invert) {
             std::size_t pos = 0;
             for (const auto& [start, len] : m.spans(text)) {
@@ -160,6 +163,7 @@ std::size_t scan(std::istream& in, std::ostream& out, const Matcher& m,
                     if (!label.empty()) out << label << ':';
                     if (o.lineNumbers) out << lineNo << ':';
                     if (o.byteOffset) out << offset + start << ':';
+                    if (o.initialTab && hasPrefix) out << '\t';
                     if (o.color) out << kColorOn;
                     out << line.substr(start, len);
                     if (o.color) out << kColorOff;

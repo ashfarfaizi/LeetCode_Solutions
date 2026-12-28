@@ -71,7 +71,7 @@ err=$("$MGREP" -r --exclude-dir= alpha "$tmp/d" 2>&1 > /dev/null); check "--excl
 check "--exclude-dir= message" "mgrep: --exclude-dir needs a pattern" "$(echo "$err" | head -n 1)"
 
 out=$("$MGREP" --help 2> /dev/null | head -n 1); check "--help exit" "0" "$?"
-check "--help on stdout" "usage: mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]" "$out"
+check "--help on stdout" "usage: mgrep [-bicnovwxlLqrsHhTZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]" "$out"
 err=$("$MGREP" --frobnicate x "$tmp/a.txt" 2>&1 > /dev/null); check "unknown long option exit" "2" "$?"
 check "unknown long option message" "mgrep: unknown option --frobnicate" "$(echo "$err" | head -n 1)"
 
@@ -120,6 +120,8 @@ out=$("$MGREP" -A1 --no-group-separator -e a1 -e a3 "$tmp/d.txt" | tr '\n' '|');
 out=$("$MGREP" -A1 --no-group-separator --group-separator= -e a1 -e a3 "$tmp/d.txt" | tr '\n' '|'); check "last separator option wins" "a1|b||a3|" "$out"
 err=$("$MGREP" --max-count= a "$tmp/d.txt" 2>&1 > /dev/null | head -n 1); check "--max-count= needs a value" "mgrep: --max-count= needs a value" "$err"
 
+out=$("$MGREP" -nT a2 "$tmp/d.txt"); check "-T after line number" "$(printf '4:\ta2')" "$out"
+out=$("$MGREP" --initial-tab a2 "$tmp/d.txt"); check "--initial-tab without prefix" "a2" "$out"
 out=$("$MGREP" -1 c "$tmp/d.txt" | tr '\n' '|'); check "-NUM context" "b|c|a2|" "$out"
 out=$("$MGREP" -n1 c "$tmp/d.txt" | tr '\n' '|'); check "-n1 combined" "2-b|3:c|4-a2|" "$out"
 out=$("$MGREP" -1n c "$tmp/d.txt" | tr '\n' '|'); check "-1n combined" "2-b|3:c|4-a2|" "$out"

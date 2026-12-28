@@ -4,7 +4,7 @@
 dependencies beyond the standard library.
 
 ```
-mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM] [-NUM]
+mgrep [-bicnovwxlLqrsHhTZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM] [-NUM]
       {PATTERN | -e PATTERN... | -f FILE...} [FILE...]
 ```
 
@@ -33,6 +33,7 @@ leaves it off even for several; whichever comes last wins.
 | `-l`   | list files that match      |
 | `-L`   | list files that don't      |
 | `-Z`   | NUL after `-l`/`-L` names  |
+| `-T`   | tab before the line text   |
 | `-q`   | quiet: exit status only    |
 | `-s`   | no "cannot open" messages  |
 | `-r`   | search directories too     |
@@ -80,7 +81,7 @@ The switches also have GNU-style long names, so scripts written for
 `--word-regexp` (`-w`), `--line-regexp` (`-x`), `--only-matching` (`-o`),
 `--files-with-matches` (`-l`), `--files-without-match` (`-L`), `--quiet` or
 `--silent` (`-q`), `--no-messages` (`-s`), `--recursive` (`-r`),
-`--with-filename` (`-H`) and `--no-filename` (`-h`).
+`--with-filename` (`-H`), `--no-filename` (`-h`) and `--initial-tab` (`-T`).
 
 Options that take a value have long forms written with `=`:
 `--regexp=PAT` (`-e`), `--file=FILE` (`-f`), `--max-count=NUM` (`-m`),
@@ -93,6 +94,11 @@ Short options can be combined and `--` ends option parsing, so
 `mgrep -- --help notes.md` searches for the text `--help`. `mgrep --help`
 prints a summary of every option to standard output and exits `0`; any other
 `--long` option is rejected with status `2`.
+
+`-T` (`--initial-tab`) writes a tab between the `name:`, `N:` and offset
+prefixes and the line itself, so with `-n` or several files the matched text
+lines up in a column: `mgrep -nT TODO src/*.cpp`. Without any prefix it
+changes nothing, and `-c`, `-l` and `-L` output is unaffected.
 
 ## Build & test
 

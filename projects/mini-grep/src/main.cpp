@@ -1,6 +1,6 @@
 // mgrep: print lines that contain a pattern.
 //
-//   mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
+//   mgrep [-bicnovwxlLqrsHhTZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]
 //         {PATTERN | -e PATTERN... | -f FILE...} [FILE...]
 //
 // With no FILE (or FILE "-") standard input is read. When more than one file
@@ -40,7 +40,7 @@ namespace {
 enum class ListMode { None, WithMatch, WithoutMatch };
 
 constexpr const char* kUsage =
-    "usage: mgrep [-bicnovwxlLqrsHhZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]\n"
+    "usage: mgrep [-bicnovwxlLqrsHhTZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]\n"
     "             {PATTERN | -e PATTERN... | -f FILE...} [FILE...]\n";
 
 void usage() { std::cerr << kUsage; }
@@ -55,7 +55,7 @@ void help() {
                  "  -n      prefix line numbers            -b      prefix byte offsets\n"
                  "  -c      print match counts             -o      print only the matched text\n"
                  "  -m NUM  stop after NUM matches         -A/-B/-C NUM  context after/before/both\n"
-                 "  -NUM    same as -C NUM\n"
+                 "  -NUM    same as -C NUM                 -T      tab before line text (after prefixes)\n"
                  "  -l / -L list files with / without a match\n"
                  "  -Z, --null  end -l / -L file names with NUL, not newline\n"
                  "  -H / -h always / never prefix file names\n"
@@ -71,7 +71,7 @@ void help() {
                  "\nLong forms: --ignore-case --line-number --byte-offset --count --invert-match\n"
                  "  --word-regexp --line-regexp --only-matching --files-with-matches\n"
                  "  --files-without-match --quiet/--silent --no-messages --recursive\n"
-                 "  --with-filename --no-filename\n"
+                 "  --with-filename --no-filename --initial-tab\n"
                  "  --regexp=PAT --file=FILE --max-count=NUM\n"
                  "  --after-context=NUM --before-context=NUM --context=NUM\n"
                  "\nExit status: 0 if a line was selected, 1 if none, 2 on error.\n";
@@ -89,7 +89,7 @@ constexpr LongFlag kLongFlags[] = {
     {"--line-regexp", 'x'},      {"--only-matching", 'o'},      {"--files-with-matches", 'l'},
     {"--files-without-match", 'L'}, {"--quiet", 'q'},           {"--silent", 'q'},
     {"--no-messages", 's'},      {"--recursive", 'r'},          {"--with-filename", 'H'},
-    {"--no-filename", 'h'},
+    {"--no-filename", 'h'},        {"--initial-tab", 'T'},
 };
 
 // The short letter for a long switch name, or '\0' if there is none.
@@ -328,6 +328,7 @@ int main(int argc, char** argv) {
                 case 'H': names = Names::Always; break;
                 case 'h': names = Names::Never; break;
                 case 'Z': nameEnd = '\0'; break;
+                case 'T': opts.initialTab = true; break;
                 case 'e':
                 case 'f': {
                     // Like -m, the value is the rest of the argument or the next one.
