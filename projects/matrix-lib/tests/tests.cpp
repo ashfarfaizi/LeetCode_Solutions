@@ -282,6 +282,21 @@ static void testCumSum() {
     CHECK(Matrix().cumSumCols().rows() == 0);
 }
 
+static void testNormalize() {
+    Matrix m{{3, 4}, {0, 0}, {1, 0}};
+    Matrix r = m.normalizeRows();
+    CHECK(r.approxEqual(Matrix{{0.6, 0.8}, {0, 0}, {1, 0}}));   // zero row untouched
+    // Every non-zero row now has length 1.
+    CHECK(std::fabs(r.row(0).frobeniusNorm() - 1.0) < 1e-12);
+    Matrix c = (Matrix{{3, 0}, {4, 2}}).normalizeCols();
+    CHECK(c.approxEqual(Matrix{{0.6, 0}, {0.8, 1}}));
+    CHECK(c.approxEqual((Matrix{{3, 0}, {4, 2}}).transpose().normalizeRows().transpose()));
+    // Normalising is idempotent and preserves direction.
+    CHECK(r.normalizeRows().approxEqual(r));
+    CHECK((Matrix{{-2, 0}}).normalizeRows() == (Matrix{{-1, 0}}));
+    CHECK(Matrix().normalizeRows().rows() == 0);
+}
+
 static void testOuterAndDot() {
     Matrix col{{1}, {2}, {3}};
     Matrix row{{4, 5}};
@@ -768,6 +783,7 @@ int main() {
     testMinMax();
     testArgMinMax();
     testCumSum();
+    testNormalize();
     testOuterAndDot();
     testDiag();
     testMap();

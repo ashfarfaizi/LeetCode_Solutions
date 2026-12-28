@@ -681,6 +681,25 @@ public:
         return out;
     }
 
+    // Scale every row (normalizeRows) or column (normalizeCols) to unit
+    // Euclidean length, e.g. to compare feature vectors by direction only.
+    // Rows / columns whose norm is at most eps are left as they are rather
+    // than divided by ~0.
+    Matrix normalizeRows(double eps = 1e-12) const {
+        Matrix out = *this;
+        for (std::size_t r = 0; r < rows_; ++r) {
+            double sq = 0.0;
+            for (std::size_t c = 0; c < cols_; ++c) sq += out(r, c) * out(r, c);
+            double n = std::sqrt(sq);
+            if (n <= eps) continue;
+            for (std::size_t c = 0; c < cols_; ++c) out(r, c) /= n;
+        }
+        return out;
+    }
+    Matrix normalizeCols(double eps = 1e-12) const {
+        return transpose().normalizeRows(eps).transpose();
+    }
+
     // Same elements read in row-major order, laid out as rows x cols.
     // Throws std::invalid_argument unless rows * cols == this->rows() * this->cols().
     Matrix reshape(std::size_t rows, std::size_t cols) const {
