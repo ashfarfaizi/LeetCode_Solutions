@@ -39,6 +39,47 @@ inline std::optional<std::vector<int>> topological_sort(const Graph& g) {
 
 inline bool has_cycle(const Graph& g) { return !topological_sort(g).has_value(); }
 
+// Returns one directed cycle as its vertices in edge order (the last vertex
+// has an edge back to the first), or std::nullopt for a DAG. A self-loop is
+// reported as a one-vertex cycle. Iterative three-colour DFS started from
+// vertices in id order, so the result is deterministic. O(V + E).
+inline std::optional<std::vector<int>> find_directed_cycle(const Graph& g) {
+    if (!g.directed()) throw std::invalid_argument("find_directed_cycle: graph must be directed");
+    const int n = g.size();
+    enum Colour : char { White, Grey, Black };
+    std::vector<char> colour(n, White);
+    std::vector<int> parent(n, -1);
+    std::vector<std::size_t> next(n, 0);
+    for (int s = 0; s < n; ++s) {
+        if (colour[s] != White) continue;
+        std::vector<int> stack{s};
+        colour[s] = Grey;
+        while (!stack.empty()) {
+            int u = stack.back();
+            const auto& nb = g.neighbors(u);
+            if (next[u] == nb.size()) {
+                colour[u] = Black;
+                stack.pop_back();
+                continue;
+            }
+            int v = nb[next[u]++].to;
+            if (colour[v] == White) {
+                parent[v] = u;
+                colour[v] = Grey;
+                stack.push_back(v);
+            } else if (colour[v] == Grey) {
+                // Back edge u -> v: walk the DFS tree from u up to v.
+                std::vector<int> cycle;
+                for (int x = u; x != v; x = parent[x]) cycle.push_back(x);
+                cycle.push_back(v);
+                std::reverse(cycle.begin(), cycle.end());
+                return cycle;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 // Layered topological order of a directed graph: level 0 holds the
 // vertices with no incoming edges, and level k holds those whose
 // predecessors all sit in levels < k (so each vertex lands at its longest

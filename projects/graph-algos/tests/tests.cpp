@@ -147,6 +147,58 @@ static void test_topological_sort() {
     CHECK(throws([&] { ga::topological_sort(undirected); }));
 }
 
+static bool is_cycle_in(const ga::Graph& g, const std::vector<int>& c) {
+    if (c.empty()) return false;
+    for (std::size_t i = 0; i < c.size(); ++i) {
+        int u = c[i], v = c[(i + 1) % c.size()];
+        bool found = false;
+        for (const auto& e : g.neighbors(u)) found = found || e.to == v;
+        if (!found) return false;
+    }
+    std::vector<int> sorted = c;
+    std::sort(sorted.begin(), sorted.end());
+    return std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end();
+}
+
+static void test_find_directed_cycle() {
+    ga::Graph dag(5, true);
+    dag.add_edge(0, 2);
+    dag.add_edge(1, 2);
+    dag.add_edge(2, 3);
+    dag.add_edge(1, 4);
+    CHECK(!ga::find_directed_cycle(dag).has_value());
+
+    dag.add_edge(3, 1);  // 1 -> 2 -> 3 -> 1
+    auto c = ga::find_directed_cycle(dag);
+    CHECK(c.has_value() && is_cycle_in(dag, *c));
+    CHECK(c && (*c == std::vector<int>{2, 3, 1}));
+
+    ga::Graph self_loop(3, true);
+    self_loop.add_edge(0, 1);
+    self_loop.add_edge(2, 2);
+    auto s = ga::find_directed_cycle(self_loop);
+    CHECK(s && (*s == std::vector<int>{2}));
+
+    // Cross edge into a finished subtree is not a cycle.
+    ga::Graph diamond(4, true);
+    diamond.add_edge(0, 1);
+    diamond.add_edge(0, 2);
+    diamond.add_edge(1, 3);
+    diamond.add_edge(2, 3);
+    CHECK(!ga::find_directed_cycle(diamond).has_value());
+
+    // Agrees with has_cycle on a longer ring with a tail.
+    ga::Graph ring(7, true);
+    for (int i = 1; i < 6; ++i) ring.add_edge(i, i + 1);
+    ring.add_edge(6, 2);
+    ring.add_edge(0, 1);
+    auto r = ga::find_directed_cycle(ring);
+    CHECK(ga::has_cycle(ring) && r && r->size() == 5 && is_cycle_in(ring, *r));
+
+    ga::Graph undirected(2);
+    CHECK(throws([&] { ga::find_directed_cycle(undirected); }));
+}
+
 static void test_topological_levels() {
     // Course prerequisites: 0 -> 2, 1 -> 2, 2 -> 3, 1 -> 4
     ga::Graph g(5, true);
@@ -1432,6 +1484,7 @@ int main() {
     test_zero_one_bfs();
     test_bellman_ford();
     test_topological_sort();
+    test_find_directed_cycle();
     test_topological_levels();
     test_disjoint_set();
     test_kruskal();
