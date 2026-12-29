@@ -110,6 +110,7 @@ Cholesky factorisation for symmetric positive-definite matrices:
 ```cpp
 mat::Matrix S{{4, 12, -16}, {12, 37, -43}, {-16, -43, 98}};
 S.isSymmetric();                 // true (tolerance-based)
+A.symmetricPart() + A.skewPart(); // == A; parts satisfy isSymmetric()/isSkewSymmetric()
 S.isPositiveDefinite();          // true; {{1, 2}, {2, 1}} is not (an eigenvalue is -1)
 mat::Matrix L = S.cholesky();    // lower-triangular, S == L * L.transpose()
                                  // throws std::domain_error if not positive definite

@@ -724,6 +724,24 @@ static void testStructuralPredicates() {
     CHECK(spd.cholesky().isLowerTriangular());
 }
 
+static void testSymmetricSkewSplit() {
+    Matrix k{{0, 2, -1}, {-2, 0, 4}, {1, -4, 0}};
+    CHECK(k.isSkewSymmetric() && !k.isSymmetric());
+    CHECK(!(Matrix{{1, 2}, {-2, 0}}).isSkewSymmetric());       // non-zero diagonal
+    CHECK(!Matrix(2, 3).isSkewSymmetric());
+    CHECK(Matrix(3, 3).isSkewSymmetric() && Matrix(3, 3).isSymmetric());
+
+    Matrix a{{1, 2, 3}, {4, 5, 6}, {7, 8, 10}};
+    Matrix s = a.symmetricPart(), w = a.skewPart();
+    CHECK(s.isSymmetric() && w.isSkewSymmetric());
+    CHECK((s + w).approxEqual(a));
+    CHECK(s == (Matrix{{1, 3, 5}, {3, 5, 7}, {5, 7, 10}}));
+    CHECK(k.skewPart() == k && k.symmetricPart() == Matrix(3, 3));
+    bool threw = false;
+    try { (void)Matrix(2, 3).symmetricPart(); } catch (const std::invalid_argument&) { threw = true; }
+    CHECK(threw);
+}
+
 static void testExp() {
     // exp(0) == I and exp of a diagonal matrix exponentiates the diagonal.
     CHECK(Matrix(3, 3).exp() == Matrix::identity(3));
@@ -803,6 +821,7 @@ int main() {
     testNullSpace();
     testColumnSpace();
     testStructuralPredicates();
+    testSymmetricSkewSplit();
     testTriangleParts();
     testExp();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";

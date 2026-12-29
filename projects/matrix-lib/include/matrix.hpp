@@ -401,6 +401,34 @@ public:
         return true;
     }
 
+    // True when A^T == -A within eps (square only); the diagonal must be ~0.
+    bool isSkewSymmetric(double eps = 1e-12) const {
+        if (!isSquare()) return false;
+        for (std::size_t i = 0; i < rows_; ++i)
+            for (std::size_t j = i; j < cols_; ++j)
+                if (std::fabs((*this)(i, j) + (*this)(j, i)) > eps) return false;
+        return true;
+    }
+
+    // Unique split A = symmetricPart() + skewPart() of a square matrix:
+    // (A + A^T) / 2 and (A - A^T) / 2. Throws std::invalid_argument otherwise.
+    Matrix symmetricPart() const {
+        if (!isSquare()) throw std::invalid_argument("symmetricPart requires a square matrix");
+        Matrix out(rows_, cols_);
+        for (std::size_t i = 0; i < rows_; ++i)
+            for (std::size_t j = 0; j < cols_; ++j)
+                out(i, j) = 0.5 * ((*this)(i, j) + (*this)(j, i));
+        return out;
+    }
+    Matrix skewPart() const {
+        if (!isSquare()) throw std::invalid_argument("skewPart requires a square matrix");
+        Matrix out(rows_, cols_);
+        for (std::size_t i = 0; i < rows_; ++i)
+            for (std::size_t j = 0; j < cols_; ++j)
+                out(i, j) = 0.5 * ((*this)(i, j) - (*this)(j, i));
+        return out;
+    }
+
     // Structural predicates. A non-square matrix is never diagonal or
     // orthogonal; the triangular checks accept rectangular (trapezoidal)
     // shapes, e.g. the R factor of a tall QR. All use an absolute tolerance.
