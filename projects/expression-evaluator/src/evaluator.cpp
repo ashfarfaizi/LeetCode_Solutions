@@ -104,6 +104,16 @@ double call(const std::string& name, const std::vector<double>& args) {
         auto [lo, hi] = std::minmax_element(args.begin(), args.end());
         return *hi - *lo;
     }
+    if (name == "mad") {
+        // Mean absolute deviation: average distance of each value from the
+        // mean. Less sensitive to a single outlier than stddev.
+        if (args.empty()) throw EvalError("mad() needs at least one argument");
+        const double n = static_cast<double>(args.size());
+        const double mean = std::accumulate(args.begin(), args.end(), 0.0) / n;
+        double dev = 0.0;
+        for (double v : args) dev += std::fabs(v - mean);
+        return dev / n;
+    }
     if (name == "median") {
         // Middle value of the sorted arguments; the mean of the two middle
         // values when there is an even number of them.

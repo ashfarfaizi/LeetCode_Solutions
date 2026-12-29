@@ -245,6 +245,11 @@ static void testEvaluator() {
     CHECK(near(evaluate("range(3)"), 0));
     CHECK(near(evaluate("range(1, 2) * 5"), 5));
     CHECK(throwsEvalError([] { evaluate("range()"); }));
+    CHECK(near(evaluate("mad(2, 4, 6, 8)"), 2));
+    CHECK(near(evaluate("mad(5)"), 0));
+    CHECK(near(evaluate("mad(-3, 3)"), 3));
+    CHECK(evaluate("mad(1, 2, 3, 100)") <= evaluate("stddev(1, 2, 3, 100)"));
+    CHECK(throwsEvalError([] { evaluate("mad()"); }));
     CHECK(near(evaluate("median(5, 1, 3)"), 3));
     CHECK(near(evaluate("median(4, 1, 3, 2)"), 2.5));
     CHECK(near(evaluate("median(-7)"), -7));
