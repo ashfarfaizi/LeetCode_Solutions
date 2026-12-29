@@ -13,7 +13,7 @@ const char* const kUsage =
     "usage: todo [-f FILE] add [-p LEVEL] TEXT...\n"
     "       todo [-f FILE] list [--pending | --done] [-p LEVEL]\n"
     "       todo [-f FILE] done ID... | --all | --match TEXT...\n"
-    "       todo [-f FILE] undo ID... | --all\n"
+    "       todo [-f FILE] undo ID... | --all | --match TEXT...\n"
     "       todo [-f FILE] rm ID... | --match TEXT...\n"
     "       todo [-f FILE] edit ID TEXT...\n"
     "       todo [-f FILE] append ID TEXT...\n"
@@ -186,6 +186,12 @@ int main(int argc, char** argv) {
             int n = list.completeMatching(needle);
             if (n > 0) list.saveFile(path);
             std::cout << "completed " << n << (n == 1 ? " task\n" : " tasks\n");
+        } else if (cmd == "undo" && i < args.size() && args[i] == "--match") {
+            std::string needle = joinArgs(args, i + 1);
+            if (needle.empty()) return usage();
+            int n = list.reopenMatching(needle);
+            if (n > 0) list.saveFile(path);
+            std::cout << "reopened " << n << (n == 1 ? " task\n" : " tasks\n");
         } else if (cmd == "rm" && i < args.size() && args[i] == "--match") {
             std::string needle = joinArgs(args, i + 1);
             if (needle.empty()) return usage();

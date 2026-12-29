@@ -77,6 +77,10 @@ public:
 
     // Marks every completed task pending again and returns how many changed.
     int reopenAll();
+    // Reopens every completed task whose text contains `needle` (ignoring
+    // ASCII case) and returns how many changed; the inverse of
+    // completeMatching(). An empty needle changes nothing.
+    int reopenMatching(const std::string& needle);
 
     // Deletes every completed task and returns how many were removed.
     int clearDone();

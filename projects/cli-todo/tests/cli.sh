@@ -133,6 +133,13 @@ expect "done --match only finishes matching tasks" "[x] 1  pay rent
 expect "done --match joins words" "completed 1 task" "$("$BIN" -f "$M" done --match call mum)"
 expect "done --match with no hits" "completed 0 tasks" "$("$BIN" -f "$M" done --match zzz)"
 "$BIN" -f "$M" done --match 2>/dev/null; expect "done --match without text is usage error" 2 $?
+expect "undo --match reopens done hits" "reopened 2 tasks" "$("$BIN" -f "$M" undo --match pay)"
+expect "undo --match leaves other done tasks" "[ ] 1  pay rent
+[x] 2  call mum
+[ ] 3  Pay phone bill" "$("$BIN" -f "$M" list)"
+expect "undo --match with no hits" "reopened 0 tasks" "$("$BIN" -f "$M" undo --match zzz)"
+"$BIN" -f "$M" undo --match 2>/dev/null; expect "undo --match without text is usage error" 2 $?
+"$BIN" -f "$M" done --match pay >/dev/null
 expect "rm --match removes done and pending hits" "removed 2 tasks" "$("$BIN" -f "$M" rm --match PAY)"
 expect "rm --match keeps the rest" "[x] 2  call mum" "$("$BIN" -f "$M" list)"
 expect "rm --match with no hits" "removed 0 tasks" "$("$BIN" -f "$M" rm --match zzz)"

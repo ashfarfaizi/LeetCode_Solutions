@@ -371,6 +371,25 @@ static void testCompleteMatching() {
     CHECK(l.stats().pending == 0);
 }
 
+static void testReopenMatching() {
+    todo::TodoList l;
+    l.add("Pay rent");
+    l.add("pay phone bill");
+    l.add("call mum");
+    l.add("water plants");
+    l.completeAll();
+    l.reopen(2);
+    CHECK(l.reopenMatching("") == 0);          // never matches everything
+    CHECK(l.reopenMatching("PAY") == 1);       // 2 was already pending
+    CHECK(!l.find(1)->done && !l.find(2)->done);
+    CHECK(l.find(3)->done && l.find(4)->done);
+    CHECK(l.reopenMatching("pay") == 0);
+    CHECK(l.reopenMatching("zzz") == 0);
+    CHECK(l.reopenMatching("plant") == 1);
+    CHECK(l.stats().done == 1);
+    CHECK(l.completeMatching("pay") == 2 && l.reopenMatching("pay") == 2);  // round trip
+}
+
 static void testRemoveMatching() {
     todo::TodoList l;
     l.add("Pay rent");
@@ -455,6 +474,7 @@ int main() {
     testClearDone();
     testCompleteAll();
     testCompleteMatching();
+    testReopenMatching();
     testRemoveMatching();
     testReopenAll();
     testReopen();
