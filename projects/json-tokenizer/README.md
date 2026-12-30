@@ -86,7 +86,17 @@ positions still refer to the original text. `--max-depth=N` rejects (exit
 status 1) any document nested more than `N` arrays/objects deep, in every
 mode, which is a cheap guard when feeding untrusted input to other tools.
 `--strict` also rejects (exit status 1) objects that repeat a key, listing
-every repeat; without it duplicates are accepted as RFC 8259 allows:
+every repeat; without it duplicates are accepted as RFC 8259 allows.
+`--sort-keys` orders every object's members by key before printing, for
+canonical output that diffs cleanly; it combines with `--minify`,
+`--pretty` and `--get` (any other mode is a usage error):
+
+```console
+$ echo '{"port": 80, "host": {"name": "x", "ip": "1.2.3.4"}}' | ./build/jtok --sort-keys --minify
+{"host":{"ip":"1.2.3.4","name":"x"},"port":80}
+```
+
+Examples of `--max-depth` and `--strict`:
 
 ```console
 $ echo '[[[1]]]' | ./build/jtok --max-depth=2 --check

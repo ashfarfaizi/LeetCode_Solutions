@@ -1,6 +1,6 @@
 // jtok: print the tokens of a JSON document, or just check that it is valid.
 //
-//   jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH | --keys=PATH | --length=PATH | --type=PATH] [FILE]
+//   jtok [--comments] [--strict] [--sort-keys] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH | --keys=PATH | --length=PATH | --type=PATH] [FILE]
 //
 // Reads FILE, or standard input when it is omitted or "-".
 //
@@ -27,7 +27,7 @@ namespace {
 
 void usage(std::FILE* out) {
     std::fprintf(out,
-                 "usage: jtok [--comments] [--strict] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH | --keys=PATH | --length=PATH | --type=PATH] [FILE]\n"
+                 "usage: jtok [--comments] [--strict] [--sort-keys] [--max-depth=N] [--check | --minify | --pretty[=N] | --stats | --paths | --get=PATH | --keys=PATH | --length=PATH | --type=PATH] [FILE]\n"
                  "  Prints one token per line as LINE:COL TYPE VALUE.\n"
                  "  --check       only validate; print nothing on success\n"
                  "  --minify      print the document without insignificant whitespace\n"
@@ -36,10 +36,11 @@ void usage(std::FILE* out) {
                  "  --paths       print every leaf value as PATH = VALUE (jq-style paths)\n"
                  "  --get=PATH    print the value at PATH (as printed by --paths) as compact JSON\n"
                  "  --keys=PATH   print the keys of the object at PATH, one JSON string per line\n"
-"  --length=PATH print the number of elements/members of the array/object at PATH\n"
+                 "  --length=PATH print the number of elements/members of the array/object at PATH\n"
                  "  --type=PATH   print the type of the value at PATH (object, array, string, ...)\n"
                  "  --comments    allow // and /* */ comments (JSONC); they are dropped\n"
                  "  --strict      reject objects that repeat a key\n"
+                 "  --sort-keys   order object members by key (with --minify, --pretty or --get)\n"
                  "  --max-depth=N reject documents nested more than N levels deep\n"
                  "  -h, --help\n");
 }
@@ -52,6 +53,7 @@ int main(int argc, char** argv) {
     unsigned indent = 2;
     bool allow_comments = false;
     bool strict = false;
+    bool sort = false;
     std::size_t max_depth = 0;  // 0 = unlimited
     std::string get_path;
     auto set_mode = [&](Mode m, const std::string& arg) {
@@ -78,6 +80,8 @@ int main(int argc, char** argv) {
             allow_comments = true;
         } else if (arg == "--strict") {
             strict = true;
+        } else if (arg == "--sort-keys") {
+            sort = true;
         } else if (arg.rfind("--pretty=", 0) == 0) {
             std::string n = arg.substr(9);
             if (n.empty() || n.size() > 2 || n.find_first_not_of("0123456789") != std::string::npos) {
@@ -122,6 +126,11 @@ int main(int argc, char** argv) {
         }
     }
 
+    if (sort && mode != Mode::Minify && mode != Mode::Pretty && mode != Mode::Get) {
+        std::fprintf(stderr, "jtok: --sort-keys needs --minify, --pretty or --get\n");
+        return 2;
+    }
+
     std::string text;
     if (path == "-") {
         text.assign(std::istreambuf_iterator<char>(std::cin), std::istreambuf_iterator<char>());
@@ -151,6 +160,8 @@ int main(int argc, char** argv) {
                              d.first_line, d.first_column);
             if (!dups.empty()) return 1;
         }
+        // Reordering keeps array indices, so --get paths mean the same thing.
+        if (sort) text = jt::sort_keys(text);
         if (mode == Mode::Minify) {
             std::printf("%s\n", jt::minify(text).c_str());
             return 0;

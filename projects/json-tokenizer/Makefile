@@ -83,6 +83,13 @@ cli-test: build/jtok
 	@printf '1' | ./build/jtok --type=a 2>/dev/null; test $$? -eq 2
 	@printf '1' | ./build/jtok --type=. --length=. 2>/dev/null; test $$? -eq 2
 	@./build/jtok --help | head -1 | grep -q -- '--type=PATH'
+	@test "$$(printf '{"b":1,"a":{"d":[2,1],"c":0}}' | ./build/jtok --sort-keys --minify)" = '{"a":{"c":0,"d":[2,1]},"b":1}'
+	@test "$$(printf '{"b":1,"a":2}' | ./build/jtok --sort-keys --pretty=1 | tr '\n' '|')" = '{| "a": 2,| "b": 1|}|'
+	@test "$$(printf '{"x":{"z":1,"y":[{"q":1,"p":2}]}}' | ./build/jtok --get=.x --sort-keys)" = '{"y":[{"p":2,"q":1}],"z":1}'
+	@printf '{"b":1,\n"a":}' | ./build/jtok --sort-keys --minify 2>&1 | grep -q '^<stdin>:2:5: error:'
+	@printf '{}' | ./build/jtok --sort-keys 2>/dev/null; test $$? -eq 2
+	@printf '{}' | ./build/jtok --sort-keys --check 2>/dev/null; test $$? -eq 2
+	@./build/jtok --help | head -1 | grep -q -- '--sort-keys'
 	@echo "cli tests passed"
 
 clean:
