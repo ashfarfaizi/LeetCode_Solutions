@@ -640,6 +640,27 @@ static void testLFUTake() {
     CHECK(callbacks == 1 && c.contains(4));
 }
 
+static void testConcurrentTakeAndEraseIf() {
+    lru::ConcurrentLRUCache<int, int> c(8);
+    for (int i = 0; i < 6; ++i) c.put(i, i * 10);
+    CHECK(c.eraseIf([](const int& k, const int&) { return k % 2 == 1; }) == 3);
+    CHECK(c.keys() == (std::vector<int>{4, 2, 0}));
+    auto v = c.take(2);
+    CHECK(v && *v == 20 && !c.contains(2));
+    CHECK(!c.take(2));
+    CHECK(c.stats().evictions == 0);
+
+    // Many threads race to take the same key: exactly one wins.
+    lru::ConcurrentLRUCache<int, int> shared(4);
+    shared.put(7, 70);
+    std::atomic<int> winners{0};
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 8; ++t)
+        threads.emplace_back([&] { if (shared.take(7)) ++winners; });
+    for (auto& th : threads) th.join();
+    CHECK(winners == 1 && shared.size() == 0);
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -661,6 +682,7 @@ int main() {
     testConcurrentCache();
     testConcurrentForwarding();
     testConcurrentPutIfAbsentTouchPop();
+    testConcurrentTakeAndEraseIf();
     testTTLCache();
     testTTLTimeToLiveAndRefresh();
     testLFUCache();

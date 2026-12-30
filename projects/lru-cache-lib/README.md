@@ -57,8 +57,8 @@ The callback runs after the entry has been removed and is not called for
 For use from several threads, `lru::ConcurrentLRUCache` (in
 `concurrent_lru_cache.hpp`) guards a cache with a single mutex. It offers
 the same `get`, `put`, `peek`, `contains`, `erase`, `clear`, `resize`,
-`keys` (a snapshot), `stats`, `resetStats`, `putIfAbsent`, `touch` and
-`popLeastRecent`, and adds `getOrCompute(key, factory)`:
+`keys` (a snapshot), `stats`, `resetStats`, `putIfAbsent`, `touch`,
+`take`, `eraseIf` and `popLeastRecent`, and adds `getOrCompute(key, factory)`:
 
 ```cpp
 lru::ConcurrentLRUCache<int, Result> results(1024);

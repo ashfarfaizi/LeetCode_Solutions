@@ -77,6 +77,23 @@ public:
         return cache_.erase(key);
     }
 
+    // Removes key and returns its value, or nullopt if it was not cached.
+    // Lookup and removal happen under one lock, so exactly one of several
+    // racing callers gets the value.
+    std::optional<Value> take(const Key& key) {
+        std::lock_guard<std::mutex> lock(mu_);
+        return cache_.take(key);
+    }
+
+    // Removes every entry matching pred(key, value) and returns the count.
+    // pred runs while the lock is held, so it must not call back into this
+    // cache.
+    template <typename Pred>
+    std::size_t eraseIf(Pred pred) {
+        std::lock_guard<std::mutex> lock(mu_);
+        return cache_.eraseIf(pred);
+    }
+
     void clear() {
         std::lock_guard<std::mutex> lock(mu_);
         cache_.clear();
