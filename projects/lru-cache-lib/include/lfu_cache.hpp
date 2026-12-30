@@ -122,6 +122,18 @@ public:
         return true;
     }
 
+    // Removes key and hands back its value (moved out, no copy), or nullopt
+    // if it was not cached. Like erase(): not counted in stats and the
+    // eviction callback is not invoked.
+    std::optional<Value> take(const Key& key) {
+        auto it = index_.find(key);
+        if (it == index_.end()) return std::nullopt;
+        std::optional<Value> out(std::move(it->second.node->value));
+        removeFromBucket(it->second);
+        index_.erase(it);
+        return out;
+    }
+
     // Removes every entry for which pred(key, value) is true and returns how
     // many were removed, e.g. to drop all keys under an invalidated prefix.
     // Like erase(), this is not counted as an eviction and does not invoke

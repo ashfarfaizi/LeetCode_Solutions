@@ -622,6 +622,24 @@ static void testLFUEraseIf() {
     CHECK(c.empty());
 }
 
+static void testLFUTake() {
+    int callbacks = 0;
+    lru::LFUCache<int, std::string> c(2, [&](const int&, const std::string&) { ++callbacks; });
+    c.put(1, "ten");
+    c.put(2, "twenty");
+    c.get(2);
+    c.get(2);                                        // 2 is now freq 3, 1 is freq 1
+    auto v = c.take(2);                              // value is handed back
+    CHECK(v && *v == "twenty");
+    CHECK(!c.contains(2) && c.size() == 1);
+    CHECK(!c.take(2));
+    CHECK(callbacks == 0 && c.stats().evictions == 0);
+    c.put(3, "thirty");             // room again: no eviction needed
+    CHECK(c.size() == 2 && callbacks == 0);
+    c.put(4, "forty");             // min freq is still tracked correctly
+    CHECK(callbacks == 1 && c.contains(4));
+}
+
 int main() {
     testBasicGetPut();
     testEvictsLeastRecentlyUsed();
@@ -651,6 +669,7 @@ int main() {
     testLFUGetOrPut();
     testLFUPopLeastFrequent();
     testLFUEraseIf();
+    testLFUTake();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

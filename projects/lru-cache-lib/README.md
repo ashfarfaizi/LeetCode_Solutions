@@ -112,6 +112,8 @@ be evicted next, without counting an eviction or firing the callback, which
 is handy for draining a cache into a slower tier. `eraseIf(pred)` removes
 every entry whose `(key, value)` matches, keeping the use counts of the rest,
 just like `LRUCache::eraseIf`.
+`take(k)` removes an entry and returns its value moved out instead of
+copied, again without counting an eviction or firing the callback.
 
 ```cpp
 lru::LFUCache<int, int> c(2);
