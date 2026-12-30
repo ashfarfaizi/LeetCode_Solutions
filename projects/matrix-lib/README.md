@@ -66,6 +66,7 @@ m.normalizeRows();               // each row scaled to unit length (zero rows ke
 m.reshape(1, 9);                 // [1, 2, ..., 9]: same row-major order, new shape
 m.flipRows(); m.flipCols();      // reverse row order / column order
 m.rot90();                       // rotate counter-clockwise; rot90(-1) clockwise, rot90(2) half turn
+m.roll(1, -1);                   // circular shift: down 1 row, left 1 column, wrapping around
 ```
 
 In-place row and column swaps (both throw `std::out_of_range` on a bad index):

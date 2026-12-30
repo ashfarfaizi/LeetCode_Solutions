@@ -763,6 +763,24 @@ public:
         }
     }
 
+    // Circular shift, like numpy.roll over both axes: every element moves
+    // down by dr rows and right by dc columns, wrapping around the edges.
+    // Negative shifts move up / left, and shifts larger than the matrix wrap,
+    // so roll(dr, dc).roll(-dr, -dc) == *this. Same shape as *this.
+    Matrix roll(long dr, long dc = 0) const {
+        Matrix out(rows_, cols_);
+        if (data_.empty()) return out;
+        auto wrap = [](long shift, std::size_t n) {
+            long m = static_cast<long>(n);
+            return static_cast<std::size_t>(((shift % m) + m) % m);
+        };
+        std::size_t sr = wrap(dr, rows_), sc = wrap(dc, cols_);
+        for (std::size_t r = 0; r < rows_; ++r)
+            for (std::size_t c = 0; c < cols_; ++c)
+                out((r + sr) % rows_, (c + sc) % cols_) = (*this)(r, c);
+        return out;
+    }
+
     // Triangular parts, like numpy's triu/tril. upperTriangle(k) keeps the
     // entries on and above the k-th diagonal (c - r >= k) and zeroes the
     // rest; lowerTriangle(k) keeps those on and below it (c - r <= k).

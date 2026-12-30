@@ -783,6 +783,22 @@ static void testRemoveRowCol() {
     CHECK_THROWS(Matrix().removeRow(0), std::out_of_range);
 }
 
+static void testRoll() {
+    Matrix m{{1, 2, 3}, {4, 5, 6}};
+    CHECK(m.roll(0, 0) == m);
+    CHECK(m.roll(0, 1) == (Matrix{{3, 1, 2}, {6, 4, 5}}));
+    CHECK(m.roll(0, -1) == (Matrix{{2, 3, 1}, {5, 6, 4}}));
+    CHECK(m.roll(1) == (Matrix{{4, 5, 6}, {1, 2, 3}}));
+    CHECK(m.roll(1, 1) == (Matrix{{6, 4, 5}, {3, 1, 2}}));
+    CHECK(m.roll(2, 3) == m);                        // full periods are no-ops
+    CHECK(m.roll(-5, 7) == m.roll(1, 1));            // large shifts wrap
+    CHECK(m.roll(3, -2).roll(-3, 2) == m);           // inverse shift undoes it
+    Matrix v{{1}, {2}, {3}, {4}};
+    CHECK(v.roll(-1) == (Matrix{{2}, {3}, {4}, {1}}));
+    CHECK(Matrix(0, 0).roll(3, 3).rows() == 0);
+    CHECK(m.roll(1, 2).sum() == m.sum());
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -824,6 +840,7 @@ int main() {
     testSymmetricSkewSplit();
     testTriangleParts();
     testExp();
+    testRoll();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
