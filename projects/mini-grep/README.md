@@ -65,6 +65,11 @@ searched.
 directory whose base name matches, which keeps `.git` or build trees out of
 the results: `mgrep -rn --exclude-dir=.git --exclude-dir=build TODO .`.
 
+`--exclude-from=FILE` reads `--exclude` globs from a file, one per line;
+blank lines and lines starting with `#` are ignored, so a short list of
+generated-file patterns can live next to the project:
+`mgrep -rn --exclude-from=.mgrepignore TODO .`.
+
 `--color[=WHEN]` (or `--colour`) highlights each match in bold red. `WHEN` is
 `always`, `never` or `auto` (the default), which colours only when standard
 output is a terminal, so piping into another tool stays plain text. Context

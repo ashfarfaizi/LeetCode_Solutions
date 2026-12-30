@@ -14,6 +14,7 @@
 // -f FILE reads one pattern per line from FILE ("-" for standard input).
 // --include=GLOB / --exclude=GLOB filter the files -r finds by base name, and
 // --exclude-dir=GLOB stops -r descending into matching directories.
+// --exclude-from=FILE adds one --exclude glob per non-blank line of FILE.
 // --color[=always|never|auto] highlights matched text (auto: only on a tty).
 // -Z / --null ends each file name printed by -l / -L with a NUL byte
 // instead of a newline, for xargs -0.
@@ -64,6 +65,7 @@ void help() {
                  "  --include=GLOB  with -r, only search files whose name matches GLOB\n"
                  "  --exclude=GLOB  with -r, skip files whose name matches GLOB\n"
                  "  --exclude-dir=GLOB  with -r, skip directories whose name matches GLOB\n"
+                 "  --exclude-from=FILE with -r, skip files matching any glob listed in FILE\n"
                  "  --color[=WHEN]  highlight matches; WHEN is always, never or auto (default)\n"
                  "  --label=NAME    show NAME instead of (standard input)\n"
                  "  --group-separator=SEP  print SEP between context groups (default --)\n"
@@ -251,6 +253,21 @@ int main(int argc, char** argv) {
                        : key == "exclude" ? filter.exclude
                                           : filter.excludeDir;
             list.push_back(glob);
+            continue;
+        }
+        if (arg.rfind("--exclude-from=", 0) == 0) {
+            // One glob per line, like a minimal .gitignore: blank lines and
+            // lines starting with '#' are skipped, a trailing '\r' dropped.
+            const std::string name = arg.substr(15);
+            std::vector<std::string> globs;
+            if (name.empty() || !readPatternFile(name, globs)) {
+                std::cerr << "mgrep: " << (name.empty() ? "--exclude-from needs a file"
+                                                        : name + ": cannot open exclude file")
+                          << '\n';
+                return 2;
+            }
+            for (const auto& g : globs)
+                if (!g.empty() && g[0] != '#') filter.exclude.push_back(g);
             continue;
         }
         if (arg == "--color" || arg == "--colour" || arg.rfind("--color=", 0) == 0 ||

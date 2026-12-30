@@ -69,6 +69,12 @@ out=$("$MGREP" -rl alpha "$tmp/d" | wc -l | tr -d ' '); check "-r sees nested di
 out=$("$MGREP" -rl --exclude-dir=.git --exclude-dir='b*d' alpha "$tmp/d" | tr '\n' '|'); check "--exclude-dir" "$tmp/d/b.txt|$tmp/d/notes.md|$tmp/d/sub/a.txt|" "$out"
 err=$("$MGREP" -r --exclude-dir= alpha "$tmp/d" 2>&1 > /dev/null); check "--exclude-dir= empty" "2" "$?"
 check "--exclude-dir= message" "mgrep: --exclude-dir needs a pattern" "$(echo "$err" | head -n 1)"
+printf '# skip docs and nested copies\n\n*.md\r\na.*\n' > "$tmp/ignore"
+out=$("$MGREP" -rl --exclude-dir=.git --exclude-dir=build --exclude-from="$tmp/ignore" alpha "$tmp/d"); check "--exclude-from" "$tmp/d/b.txt" "$out"
+out=$("$MGREP" -rl --exclude-dir=.git --exclude-dir=build --exclude-from="$tmp/ignore" --include='*.md' alpha "$tmp/d"); check "--exclude-from beats --include" "" "$out"
+err=$("$MGREP" -r --exclude-from="$tmp/nope" alpha "$tmp/d" 2>&1 > /dev/null); check "--exclude-from missing exit" "2" "$?"
+check "--exclude-from missing message" "mgrep: $tmp/nope: cannot open exclude file" "$err"
+"$MGREP" -r --exclude-from= alpha "$tmp/d" 2> /dev/null; check "--exclude-from= empty" "2" "$?"
 
 out=$("$MGREP" --help 2> /dev/null | head -n 1); check "--help exit" "0" "$?"
 check "--help on stdout" "usage: mgrep [-bicnovwxlLqrsHhTZ] [-m NUM] [-A NUM] [-B NUM] [-C NUM]" "$out"
