@@ -184,6 +184,12 @@ opening zero), e.g. how far a checking account has gone into its overdraft.
 single movement in each direction (earliest on a tie), or `std::nullopt` if
 there has been none.
 
+`Bank::consolidate(from, into)` folds one account into another and closes
+it: a positive balance moves into `into`, an overdraft is paid off from it,
+and the signed amount `into` gained is returned. Like `transfer`, it is
+all-or-nothing, so a target that cannot cover the debt leaves both accounts
+as they were.
+
 ## CSV export
 
 `csv ID` prints the full statement as CSV, ready to redirect into a

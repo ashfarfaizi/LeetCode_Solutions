@@ -83,6 +83,18 @@ void Bank::close(int id) {
     accounts_.erase(id);  // nextId_ is untouched, so the id is not reused
 }
 
+Cents Bank::consolidate(int from, int into) {
+    if (from == into) throw std::invalid_argument("cannot consolidate an account into itself");
+    const Cents bal = get(from).balance();
+    get(into);  // unknown target: throw before moving any money
+    // transfer() is all-or-nothing, and afterwards `from` is at exactly zero,
+    // so close() cannot throw.
+    if (bal > 0) transfer(from, into, bal);
+    if (bal < 0) transfer(into, from, -bal);
+    close(from);
+    return bal;
+}
+
 std::vector<const Account*> Bank::accounts() const {
     std::vector<const Account*> out;
     out.reserve(accounts_.size());

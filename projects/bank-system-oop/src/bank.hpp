@@ -64,6 +64,15 @@ public:
     // std::logic_error otherwise. Closed ids are never handed out again.
     void close(int id);
 
+    // Folds account `from` into account `into` and closes `from`. A positive
+    // balance is transferred into `into`; a negative one (an overdraft) is
+    // paid off from `into`. Returns the signed amount `into` gained (negative
+    // when it paid off a debt, 0 for an empty account). Throws
+    // std::invalid_argument when both ids are the same, std::out_of_range for
+    // unknown ids and InsufficientFunds if `into` cannot cover the debt; on
+    // any exception neither account changes.
+    Cents consolidate(int from, int into);
+
     // Accounts in id order.
     std::vector<const Account*> accounts() const;
     // Accounts (in id order) whose owner contains `query`, ignoring ASCII

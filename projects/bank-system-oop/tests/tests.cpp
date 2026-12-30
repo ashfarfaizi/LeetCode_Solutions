@@ -442,6 +442,33 @@ static void testSummaryByKind() {
     CHECK(b.summaryByKind().count("savings") == 0);
 }
 
+static void testConsolidate() {
+    bank::Bank b;
+    int a = b.open("Ada"), s = b.openSavings("Ada", 300), c = b.openChecking("Ada", 5000);
+    b.deposit(a, 2500);
+    CHECK(b.consolidate(a, s) == 2500);
+    CHECK(!b.find(a) && b.get(s).balance() == 2500);
+    CHECK(b.get(s).history().back().memo == "transfer from " + std::to_string(a));
+
+    b.withdraw(c, 1500);                                 // overdrawn by 15.00
+    CHECK(b.consolidate(c, s) == -1500);                 // savings pays the debt
+    CHECK(!b.find(c) && b.get(s).balance() == 1000);
+
+    int e = b.open("Ada");                               // empty account: just closed
+    CHECK(b.consolidate(e, s) == 0 && !b.find(e));
+    CHECK(b.get(s).balance() == 1000);
+
+    // Failures leave both accounts untouched.
+    int d = b.openChecking("Bo", 5000), poor = b.open("Bo");
+    b.withdraw(d, 4000);
+    CHECK_THROWS(b.consolidate(d, poor), bank::InsufficientFunds);
+    CHECK(b.get(d).balance() == -4000 && b.get(poor).balance() == 0);
+    CHECK_THROWS(b.consolidate(d, d), std::invalid_argument);
+    CHECK_THROWS(b.consolidate(d, 999), std::out_of_range);
+    CHECK_THROWS(b.consolidate(999, d), std::out_of_range);
+    CHECK(b.find(d) && b.get(d).balance() == -4000);
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -466,6 +493,7 @@ int main() {
     testLargestMovements();
     testCsv();
     testSummaryByKind();
+    testConsolidate();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
