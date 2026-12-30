@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <string_view>
@@ -104,6 +105,71 @@ inline std::string pretty(std::string_view src, unsigned indent = 2) {
                 out += token_text(t);
         }
     }
+    return out;
+}
+
+namespace detail {
+
+// Writes the value starting at toks[i] as compact JSON with every object's
+// members sorted by key, leaving i just past the value.
+inline void write_sorted(const std::vector<Token>& toks, std::size_t& i, std::string& out) {
+    const Token& t = toks[i];
+    if (t.type == TokenType::LBracket) {
+        out += '[';
+        ++i;
+        bool first = true;
+        while (toks[i].type != TokenType::RBracket) {
+            if (!first) out += ',';
+            first = false;
+            write_sorted(toks, i, out);
+            if (toks[i].type == TokenType::Comma) ++i;
+        }
+        out += ']';
+        ++i;
+        return;
+    }
+    if (t.type == TokenType::LBrace) {
+        std::vector<std::pair<std::string, std::string>> members;  // (key, "key":value)
+        ++i;
+        while (toks[i].type != TokenType::RBrace) {
+            std::string key = toks[i].value;
+            std::string member = escape_string(key) + ':';
+            i += 2;  // key and ':'
+            write_sorted(toks, i, member);
+            members.emplace_back(std::move(key), std::move(member));
+            if (toks[i].type == TokenType::Comma) ++i;
+        }
+        // stable_sort keeps repeated keys in document order, so a parser
+        // that lets the last occurrence win sees the same value as before.
+        std::stable_sort(members.begin(), members.end(),
+                         [](const auto& a, const auto& b) { return a.first < b.first; });
+        out += '{';
+        for (std::size_t m = 0; m < members.size(); ++m) {
+            if (m) out += ',';
+            out += members[m].second;
+        }
+        out += '}';
+        ++i;
+        return;
+    }
+    out += token_text(t);
+    ++i;
+}
+
+}  // namespace detail
+
+// Returns a compact copy of src in which every object's members are ordered
+// by their decoded key (byte-wise, like jq -S); array order is untouched and
+// repeated keys keep their relative order. Useful for canonical output that
+// diffs cleanly. Feed the result to pretty() for an indented form. Invalid
+// JSON throws TokenizeError / SyntaxError.
+inline std::string sort_keys(std::string_view src) {
+    validate(src);
+    std::vector<Token> toks = tokenize(src);
+    std::string out;
+    out.reserve(src.size());
+    std::size_t i = 0;
+    detail::write_sorted(toks, i, out);
     return out;
 }
 

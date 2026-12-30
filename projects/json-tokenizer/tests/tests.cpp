@@ -436,6 +436,26 @@ static void test_type_of() {
     CHECK(threw);
 }
 
+static void test_sort_keys() {
+    CHECK(jt::sort_keys("1") == "1");
+    CHECK(jt::sort_keys(" { } ") == "{}");
+    CHECK(jt::sort_keys("[ ]") == "[]");
+    CHECK(jt::sort_keys(R"({"b": 1, "a": 2, "c": 3})") == R"({"a":2,"b":1,"c":3})");
+    // Nested objects are sorted too, arrays keep their order.
+    CHECK(jt::sort_keys(R"({"z": [3, {"y": 1, "x": 2}, 1], "m": {"q": {}, "p": []}})") ==
+          R"({"m":{"p":[],"q":{}},"z":[3,{"x":2,"y":1},1]})");
+    // Keys compare after decoding escapes; repeats stay in document order.
+    CHECK(jt::sort_keys(R"({"\u0062": 1, "a": 2, "b": 3})") == R"({"a":2,"b":1,"b":3})");
+    CHECK(jt::sort_keys(R"({"B": 1, "a": 2, "_": 3})") == R"({"B":1,"_":3,"a":2})");  // byte order
+    std::string doc = R"({"k": ["x\ny", {"z": false, "a": -1.50}], "e": {}})";
+    CHECK(jt::sort_keys(jt::sort_keys(doc)) == jt::sort_keys(doc));  // idempotent
+    CHECK(jt::is_valid(jt::sort_keys(doc)));
+    CHECK(jt::sort_keys(doc).size() == jt::minify(doc).size());       // only reordered
+    CHECK(jt::pretty(jt::sort_keys(R"({"b":1,"a":[]})")) == "{\n  \"a\": [],\n  \"b\": 1\n}");
+    CHECK(throws_on(jt::sort_keys, "{\"a\": 1,}"));
+    CHECK(throws_on(jt::sort_keys, "[1 2]"));
+}
+
 int main() {
     test_punctuation_and_literals();
     test_strings();
@@ -454,6 +474,7 @@ int main() {
     test_keys();
     test_length();
     test_type_of();
+    test_sort_keys();
     std::printf("%d passed, %d failed\n", passed, failures);
     return failures == 0 ? 0 : 1;
 }

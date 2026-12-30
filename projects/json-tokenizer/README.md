@@ -40,6 +40,9 @@ stage of a parser, a pretty-printer or a syntax highlighter.
 - `jt::type_of(src, path)` (`json_paths.hpp`) names the type of the value
   at a path the way jq's `type` does (`object`, `array`, `string`,
   `number`, `boolean`, `null`), or `std::nullopt` when there is none
+- `jt::sort_keys(src)` (`json_format.hpp`) returns compact JSON with every
+  object's members ordered by key (byte-wise, like `jq -S`), arrays
+  untouched; pass the result to `jt::pretty` for indented canonical output
 - `jt::find_duplicate_keys` (`json_lint.hpp`) reports every key repeated
   within one object, with its path and the positions of both occurrences
   (keys are compared after decoding escapes)
