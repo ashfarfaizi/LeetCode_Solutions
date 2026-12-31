@@ -177,6 +177,19 @@ int TodoList::completeMatching(const std::string& needle) {
     return n;
 }
 
+int TodoList::setPriorityMatching(const std::string& needle, Priority p) {
+    if (needle.empty()) return 0;
+    int n = 0;
+    for (const Task& match : search(needle)) {
+        Task* t = findMut(match.id);
+        if (t && t->priority != p) {
+            t->priority = p;
+            ++n;
+        }
+    }
+    return n;
+}
+
 int TodoList::reopenMatching(const std::string& needle) {
     if (needle.empty()) return 0;
     int n = 0;

@@ -90,6 +90,11 @@ public:
     // removes nothing, so a missing argument can't wipe the list.
     int removeMatching(const std::string& needle);
 
+    // Sets the priority of every task (pending or done) whose text contains
+    // `needle`, ignoring ASCII case, and returns how many actually changed
+    // (tasks already at `p` are not counted). An empty needle changes nothing.
+    int setPriorityMatching(const std::string& needle, Priority p);
+
     // Tasks ordered for display: higher priority first, then by id.
     std::vector<Task> sorted() const;
 

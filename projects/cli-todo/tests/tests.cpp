@@ -390,6 +390,23 @@ static void testReopenMatching() {
     CHECK(l.completeMatching("pay") == 2 && l.reopenMatching("pay") == 2);  // round trip
 }
 
+static void testSetPriorityMatching() {
+    todo::TodoList l;
+    l.add("Pay rent");
+    l.add("call mum", todo::Priority::Low);
+    l.add("PAY taxes", todo::Priority::High);
+    l.complete(1);
+    CHECK(l.setPriorityMatching("", todo::Priority::High) == 0);  // never matches everything
+    CHECK(l.setPriorityMatching("pay", todo::Priority::High) == 1);  // 3 was already high
+    CHECK(l.find(1)->priority == todo::Priority::High);  // done tasks change too
+    CHECK(l.find(1)->done);
+    CHECK(l.find(2)->priority == todo::Priority::Low);
+    CHECK(l.setPriorityMatching("pay", todo::Priority::High) == 0);
+    CHECK(l.setPriorityMatching("zzz", todo::Priority::Low) == 0);
+    CHECK(l.setPriorityMatching("A", todo::Priority::Normal) == 3);
+    CHECK(l.stats().pendingByPriority[static_cast<int>(todo::Priority::Normal)] == 2);
+}
+
 static void testRemoveMatching() {
     todo::TodoList l;
     l.add("Pay rent");
@@ -475,6 +492,7 @@ int main() {
     testCompleteAll();
     testCompleteMatching();
     testReopenMatching();
+    testSetPriorityMatching();
     testRemoveMatching();
     testReopenAll();
     testReopen();
