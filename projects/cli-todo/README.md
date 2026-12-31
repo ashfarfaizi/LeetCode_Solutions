@@ -21,6 +21,7 @@ todo [-f FILE] prepend ID TEXT # add TEXT to the start of a task
 todo [-f FILE] sub ID OLD NEW  # replace every OLD in a task's text with NEW
 todo [-f FILE] dup ID        # copy a task as a new pending task
 todo [-f FILE] pri ID LEVEL  # change a task's priority
+todo [-f FILE] pri --match LEVEL TEXT...  # change priority of tasks containing TEXT
 todo [-f FILE] find [--pending | --done] TEXT  # tasks containing TEXT (any case)
 todo [-f FILE] next          # show the task to work on next
 todo [-f FILE] count [--pending | --done]  # print just the number of tasks
@@ -92,6 +93,9 @@ what would go. Ids of removed tasks are not reused.
 `undo --all` is its inverse: it reopens every completed task
 (handy for resetting a recurring checklist) and prints how many it changed;
 `undo --match TEXT` reopens only the completed tasks whose text contains `TEXT`.
+`pri --match LEVEL TEXT` sets the priority of every task whose text contains
+`TEXT` (e.g. `todo pri --match high invoice`) and prints how many changed;
+tasks already at that level are not counted.
 
 `count` prints only a number (all tasks, or just pending or done ones), so
 it drops straight into a shell prompt or status bar:

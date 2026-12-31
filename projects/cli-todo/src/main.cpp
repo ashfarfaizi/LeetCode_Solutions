@@ -20,7 +20,7 @@ const char* const kUsage =
     "       todo [-f FILE] prepend ID TEXT...\n"
     "       todo [-f FILE] sub ID OLD NEW\n"
     "       todo [-f FILE] dup ID\n"
-    "       todo [-f FILE] pri ID LEVEL\n"
+    "       todo [-f FILE] pri ID LEVEL | --match LEVEL TEXT...\n"
     "       todo [-f FILE] find [--pending | --done] TEXT...\n"
     "       todo [-f FILE] next\n"
     "       todo [-f FILE] count [--pending | --done]\n"
@@ -192,6 +192,13 @@ int main(int argc, char** argv) {
             int n = list.reopenMatching(needle);
             if (n > 0) list.saveFile(path);
             std::cout << "reopened " << n << (n == 1 ? " task\n" : " tasks\n");
+        } else if (cmd == "pri" && i < args.size() && args[i] == "--match") {
+            if (i + 2 >= args.size()) return usage();
+            auto p = todo::parsePriority(args[i + 1]);
+            if (!p) return usage();
+            int n = list.setPriorityMatching(joinArgs(args, i + 2), *p);
+            if (n > 0) list.saveFile(path);
+            std::cout << "reprioritised " << n << (n == 1 ? " task\n" : " tasks\n");
         } else if (cmd == "rm" && i < args.size() && args[i] == "--match") {
             std::string needle = joinArgs(args, i + 1);
             if (needle.empty()) return usage();

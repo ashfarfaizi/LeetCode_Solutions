@@ -139,6 +139,14 @@ expect "undo --match leaves other done tasks" "[ ] 1  pay rent
 [ ] 3  Pay phone bill" "$("$BIN" -f "$M" list)"
 expect "undo --match with no hits" "reopened 0 tasks" "$("$BIN" -f "$M" undo --match zzz)"
 "$BIN" -f "$M" undo --match 2>/dev/null; expect "undo --match without text is usage error" 2 $?
+expect "pri --match changes hits" "reprioritised 2 tasks" "$("$BIN" -f "$M" pri --match high pay)"
+expect "pri --match reorders list" "[ ] 1  (high) pay rent
+[ ] 3  (high) Pay phone bill
+[x] 2  call mum" "$("$BIN" -f "$M" list)"
+expect "pri --match skips tasks already at level" "reprioritised 0 tasks" "$("$BIN" -f "$M" pri --match h PAY)"
+"$BIN" -f "$M" pri --match urgent pay 2>/dev/null; expect "pri --match bad level is usage error" 2 $?
+"$BIN" -f "$M" pri --match high 2>/dev/null; expect "pri --match without text is usage error" 2 $?
+"$BIN" -f "$M" pri --match normal pay >/dev/null
 "$BIN" -f "$M" done --match pay >/dev/null
 expect "rm --match removes done and pending hits" "removed 2 tasks" "$("$BIN" -f "$M" rm --match PAY)"
 expect "rm --match keeps the rest" "[x] 2  call mum" "$("$BIN" -f "$M" list)"
