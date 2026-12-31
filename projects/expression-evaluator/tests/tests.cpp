@@ -255,6 +255,15 @@ static void testEvaluator() {
     CHECK(near(evaluate("median(-7)"), -7));
     CHECK(near(evaluate("median(1, 100, 2) + avg(1, 100, 2)"), 36.333333333333336));
     CHECK(throwsEvalError([] { evaluate("median()"); }));
+    CHECK(near(evaluate("percentile(50, 4, 1, 3, 2)"), evaluate("median(4, 1, 3, 2)")));
+    CHECK(near(evaluate("percentile(0, 7, -2, 5)"), -2));
+    CHECK(near(evaluate("percentile(100, 7, -2, 5)"), 7));
+    CHECK(near(evaluate("percentile(25, 1, 2, 3, 4)"), 1.75));
+    CHECK(near(evaluate("percentile(90, 10, 20, 30, 40, 50)"), 46));
+    CHECK(near(evaluate("percentile(33, 8)"), 8));
+    CHECK(throwsEvalError([] { evaluate("percentile(50)"); }));
+    CHECK(throwsEvalError([] { evaluate("percentile(101, 1, 2)"); }));
+    CHECK(throwsEvalError([] { evaluate("percentile(-1, 1, 2)"); }));
     CHECK(near(evaluate("hypot(3, 4)"), 5));
     CHECK(near(evaluate("log(8, 2)"), 3));
     CHECK(near(evaluate("log(1000, 10)"), 3));

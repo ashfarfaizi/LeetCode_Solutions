@@ -52,6 +52,7 @@ void printHelp(std::ostream& out) {
            "            pow hypot atan2 log mod gcd lcm ncr npr (2 args), if(cond, a, b), clamp(x, lo, hi),\n"
            "            lerp(a, b, t), invlerp(a, b, x),\n"
            "            min max sum avg median var stddev (1+ args)\n"
+           "            percentile(p, x1, ..., xn) (p in [0, 100])\n"
            "statements: name = expr   assigns; separate several with ';'\n"
            "\n"
            "REPL commands: vars, del NAME..., clear, help, exit/quit; 'ans' is the last result\n";

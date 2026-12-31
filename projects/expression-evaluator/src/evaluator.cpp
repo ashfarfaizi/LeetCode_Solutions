@@ -123,6 +123,21 @@ double call(const std::string& name, const std::vector<double>& args) {
         const std::size_t mid = v.size() / 2;
         return v.size() % 2 == 1 ? v[mid] : (v[mid - 1] + v[mid]) / 2.0;
     }
+    if (name == "percentile") {
+        // percentile(p, x1, ..., xn): the p-th percentile (0 <= p <= 100) of
+        // the values, interpolating linearly between the two nearest ranks
+        // (the same rule as numpy's default), so percentile(50, ...) equals
+        // median(...), percentile(0, ...) the minimum and 100 the maximum.
+        if (args.size() < 2) throw EvalError("percentile() needs p and at least one value");
+        const double p = args[0];
+        if (!(p >= 0.0 && p <= 100.0)) throw EvalError("percentile() p must be in [0, 100]");
+        std::vector<double> v(args.begin() + 1, args.end());
+        std::sort(v.begin(), v.end());
+        const double rank = p / 100.0 * static_cast<double>(v.size() - 1);
+        const std::size_t lo = static_cast<std::size_t>(std::floor(rank));
+        const std::size_t hi = std::min(lo + 1, v.size() - 1);
+        return v[lo] + (v[hi] - v[lo]) * (rank - static_cast<double>(lo));
+    }
     if (name == "var" || name == "stddev") {
         // Population variance / standard deviation, computed around the
         // mean in two passes to avoid cancellation for large values.

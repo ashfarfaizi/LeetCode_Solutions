@@ -45,7 +45,9 @@ mean square, `rms(3, 4, 5, 0)` is about `3.536`), `range` (largest minus
 smallest, `range(4, -1, 9)` is `10`) and `mad` (mean absolute deviation
 from the mean, `mad(2, 4, 6, 8)` is `2`), e.g. `max(1, hypot(3, 4), 2)`
 is `5`, `avg(1, 2, 6)` is `3` and `median(4, 1, 3, 2)` is `2.5` (the mean
-of the two middle values when the count is even). For conditionals
+of the two middle values when the count is even). `percentile(p, x1, ..., xn)` gives the
+p-th percentile (`p` in `[0, 100]`, linear interpolation between ranks), so
+`percentile(25, 1, 2, 3, 4)` is `1.75` and `percentile(50, ...)` matches `median`. For conditionals
 there is `not(x)` (`1` when `x` is zero, else `0`) and
 `if(cond, a, b)`, which yields `a` when `cond` is non-zero and `b`
 otherwise, e.g. `if(x < 0, -x, x)`; like `&&`, every argument is
