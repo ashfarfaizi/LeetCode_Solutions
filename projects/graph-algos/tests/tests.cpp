@@ -909,6 +909,69 @@ static void test_count_paths_dag() {
     CHECK(throws([] { ga::count_paths_dag(ga::Graph(2), 0); }));
 }
 
+static bool is_odd_cycle_in(const ga::Graph& g, const std::vector<int>& c) {
+    if (c.empty() || c.size() % 2 == 0) return false;
+    std::vector<int> sorted = c;
+    std::sort(sorted.begin(), sorted.end());
+    if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end()) return false;
+    for (std::size_t i = 0; i < c.size(); ++i) {
+        int u = c[i], v = c[(i + 1) % c.size()];
+        bool found = false;
+        for (const auto& e : g.neighbors(u)) found = found || e.to == v;
+        if (!found) return false;
+    }
+    return true;
+}
+
+static void test_find_odd_cycle() {
+    // Even cycle and a tree: bipartite, no witness.
+    ga::Graph c4(4);
+    for (int i = 0; i < 4; ++i) c4.add_edge(i, (i + 1) % 4);
+    CHECK(!ga::find_odd_cycle(c4).has_value());
+    CHECK(!ga::find_odd_cycle(ga::Graph(0)).has_value());
+
+    // Parallel edges form an even (length-2) cycle, still bipartite.
+    ga::Graph multi(2);
+    multi.add_edge(0, 1);
+    multi.add_edge(0, 1);
+    CHECK(!ga::find_odd_cycle(multi).has_value());
+
+    ga::Graph tri(3);
+    tri.add_edge(0, 1);
+    tri.add_edge(1, 2);
+    tri.add_edge(2, 0);
+    auto t = ga::find_odd_cycle(tri);
+    CHECK(t && t->size() == 3 && is_odd_cycle_in(tri, *t));
+
+    ga::Graph loop(3);
+    loop.add_edge(0, 1);
+    loop.add_edge(2, 2);
+    auto l = ga::find_odd_cycle(loop);
+    CHECK(l && (*l == std::vector<int>{2}));
+
+    // Pentagon reached through a tail in a second component.
+    ga::Graph g(8);
+    g.add_edge(0, 1);
+    g.add_edge(2, 3);
+    for (int i = 0; i < 5; ++i) g.add_edge(3 + i, 3 + (i + 1) % 5);
+    auto p = ga::find_odd_cycle(g);
+    CHECK(p && p->size() == 5 && is_odd_cycle_in(g, *p));
+
+    // Petersen graph is not bipartite; agrees with is_bipartite.
+    ga::Graph pet(10);
+    for (int i = 0; i < 5; ++i) {
+        pet.add_edge(i, (i + 1) % 5);
+        pet.add_edge(i, i + 5);
+        pet.add_edge(i + 5, (i + 2) % 5 + 5);
+    }
+    std::vector<int> side;
+    auto w = ga::find_odd_cycle(pet);
+    CHECK(!ga::is_bipartite(pet, side) && w && is_odd_cycle_in(pet, *w));
+
+    ga::Graph directed(2, true);
+    CHECK(throws([&] { ga::find_odd_cycle(directed); }));
+}
+
 static void test_girth() {
     ga::Graph tree(5);
     tree.add_edge(0, 1);
@@ -1502,6 +1565,7 @@ int main() {
     test_hopcroft_karp();
     test_core_decomposition();
     test_count_paths_dag();
+    test_find_odd_cycle();
     test_girth();
     test_tree_diameter_and_centers();
     test_subtree_sizes();

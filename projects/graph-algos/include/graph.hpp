@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <optional>
 #include <queue>
 #include <stdexcept>
 #include <vector>
@@ -218,6 +219,50 @@ inline bool is_bipartite(const Graph& g, std::vector<int>& side) {
         }
     }
     return true;
+}
+
+// Certificate of non-bipartiteness: one odd cycle of an undirected graph as
+// its vertices in edge order (the last vertex is adjacent to the first), or
+// std::nullopt if the graph is bipartite. A self-loop is reported as a
+// one-vertex cycle. BFS two-colouring; the first edge joining two vertices of
+// the same colour has both ends at the same BFS depth, so walking both up the
+// BFS tree to their common ancestor closes a cycle of odd length. O(V + E).
+inline std::optional<std::vector<int>> find_odd_cycle(const Graph& g) {
+    if (g.directed()) throw std::invalid_argument("find_odd_cycle: graph must be undirected");
+    const int n = g.size();
+    std::vector<int> side(n, -1), parent(n, -1);
+    std::queue<int> q;
+    for (int s = 0; s < n; ++s) {
+        if (side[s] != -1) continue;
+        side[s] = 0;
+        q.push(s);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            for (const auto& e : g.neighbors(u)) {
+                int v = e.to;
+                if (side[v] == -1) {
+                    side[v] = side[u] ^ 1;
+                    parent[v] = u;
+                    q.push(v);
+                } else if (side[v] == side[u]) {
+                    if (u == v) return std::vector<int>{u};
+                    std::vector<int> up_u, up_v;
+                    int a = u, b = v;
+                    while (a != b) {
+                        up_u.push_back(a);
+                        up_v.push_back(b);
+                        a = parent[a];
+                        b = parent[b];
+                    }
+                    up_u.push_back(a);  // common ancestor
+                    up_u.insert(up_u.end(), up_v.rbegin(), up_v.rend());
+                    return up_u;
+                }
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 // Girth: length of the shortest cycle of an undirected graph, or -1 if the

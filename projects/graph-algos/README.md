@@ -49,6 +49,8 @@ easy to read and easy to drop into a contest or side project.
 - `find_cut_structure` for bridges and articulation points of an undirected
   graph, safe with parallel edges (`bridges.hpp`)
 - `is_bipartite` two-colouring with the colour of each vertex (`graph.hpp`)
+- `find_odd_cycle` returns an odd cycle as proof a graph is not bipartite
+  (`graph.hpp`)
 - `girth` shortest cycle length of an undirected graph, aware of self-loops
   and parallel edges (`graph.hpp`)
 - `MaxFlow` (Dinic) with per-edge flows and minimum-cut side, usable for
