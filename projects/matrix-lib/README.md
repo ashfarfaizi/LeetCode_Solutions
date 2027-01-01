@@ -124,6 +124,8 @@ rectangular, trapezoidal shapes):
 L.isLowerTriangular();           // true
 mat::Matrix::identity(3).isDiagonal();  // true
 A.qr().Q.isOrthogonal();         // Q^T Q == I
+mat::Matrix{{0.5, 0.5}, {0.5, 0.5}}.isIdempotent();  // true: P * P == P (a projection)
+mat::Matrix{{0, 1}, {1, 0}}.isInvolutory();          // true: A * A == I (its own inverse)
 ```
 
 Triangular parts, as numpy's `triu` / `tril` (`k` shifts the diagonal:

@@ -799,6 +799,25 @@ static void testRoll() {
     CHECK(m.roll(1, 2).sum() == m.sum());
 }
 
+static void testIdempotentInvolutory() {
+    Matrix I = Matrix::identity(3);
+    CHECK(I.isIdempotent());
+    CHECK(I.isInvolutory());
+    CHECK(Matrix(2, 2).isIdempotent());              // zero matrix is a projection
+    CHECK(!Matrix(2, 2).isInvolutory());
+    Matrix P{{0.5, 0.5}, {0.5, 0.5}};                // projection onto (1,1)/sqrt(2)
+    CHECK(P.isIdempotent());
+    CHECK(!P.isInvolutory());
+    Matrix R{{0, 1}, {1, 0}};                        // swap: its own inverse
+    CHECK(R.isInvolutory());
+    CHECK(!R.isIdempotent());
+    Matrix H{{1, 0}, {0, -1}};                       // reflection across the x-axis
+    CHECK(H.isInvolutory());
+    CHECK(!(Matrix{{1, 2}, {3, 4}}).isIdempotent());
+    CHECK(!(Matrix{{1, 0, 0}, {0, 1, 0}}).isIdempotent());  // non-square
+    CHECK(!(Matrix{{1, 0, 0}, {0, 1, 0}}).isInvolutory());
+}
+
 int main() {
     testConstruction();
     testArithmetic();
@@ -841,6 +860,7 @@ int main() {
     testTriangleParts();
     testExp();
     testRoll();
+    testIdempotentInvolutory();
     std::cout << (checks - failures) << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

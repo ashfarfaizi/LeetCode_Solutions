@@ -453,6 +453,19 @@ public:
         return (transpose() * (*this)).approxEqual(identity(rows_), eps);
     }
 
+    // True if A * A == A within eps (a projection, e.g. the identity, the
+    // zero matrix, or P = u u^T for a unit vector u).
+    bool isIdempotent(double eps = 1e-9) const {
+        if (!isSquare()) return false;
+        return ((*this) * (*this)).approxEqual(*this, eps);
+    }
+    // True if A * A == I within eps, i.e. A is its own inverse (reflections,
+    // permutation matrices of swaps, the identity).
+    bool isInvolutory(double eps = 1e-9) const {
+        if (!isSquare()) return false;
+        return ((*this) * (*this)).approxEqual(identity(rows_), eps);
+    }
+
     // True if the matrix is symmetric and x^T A x > 0 for every non-zero x,
     // tested by attempting a Cholesky factorisation (no eigenvalues needed).
     bool isPositiveDefinite(double eps = 1e-12) const {
