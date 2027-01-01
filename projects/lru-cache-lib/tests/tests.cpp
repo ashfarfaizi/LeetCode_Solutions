@@ -199,6 +199,23 @@ static void testTouch() {
     CHECK(c.stats().hits == 0 && c.stats().misses == 0);
 }
 
+static void testUpdate() {
+    lru::LRUCache<std::string, std::vector<int>> c(2);
+    CHECK(!c.update("a", [](std::vector<int>& v) { v.push_back(1); }));
+    CHECK(!c.contains("a"));                // missing keys are not inserted
+    c.put("a", {1});
+    c.put("b", {2});                        // order: b, a
+    CHECK(c.update("a", [](std::vector<int>& v) { v.push_back(5); }));
+    CHECK((c.peek("a") == std::vector<int>{1, 5}));
+    CHECK((c.keys() == std::vector<std::string>{"a", "b"}));  // a is now most recent
+    c.put("c", {3});                        // evicts b, not a
+    CHECK(c.contains("a") && !c.contains("b"));
+    CHECK(c.stats().hits == 0 && c.stats().misses == 0);
+    int calls = 0;
+    c.update("c", [&](std::vector<int>& v) { ++calls; v.clear(); });
+    CHECK(calls == 1 && c.peek("c")->empty());
+}
+
 static void testConcurrentCache() {
     lru::ConcurrentLRUCache<int, int> c(64);
     std::atomic<int> computed{0};
@@ -673,6 +690,7 @@ int main() {
     testResize();
     testKeysAndForEach();
     testTouch();
+    testUpdate();
     testPopLeastRecent();
     testTake();
     testLeastAndMostRecent();

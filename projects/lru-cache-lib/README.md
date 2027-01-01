@@ -27,6 +27,7 @@ Other operations:
 | `peek(k)`       | like `get` but does not change recency              |
 | `contains(k)`   | membership test, does not change recency            |
 | `touch(k)`      | marks `k` most recently used without reading it; returns whether it was cached |
+| `update(k, fn)` | applies `fn(Value&)` to `k`'s value in place and marks it most recent; returns whether it was cached, never inserts |
 | `peekPtr(k)`    | pointer to the stored value or `nullptr`, no copy   |
 | `erase(k)`      | removes `k`, returns whether it was present         |
 | `take(k)`       | removes `k` and returns its value (moved out), or `nullopt` |

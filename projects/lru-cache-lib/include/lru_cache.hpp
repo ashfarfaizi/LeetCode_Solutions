@@ -109,6 +109,19 @@ public:
         return true;
     }
 
+    // Applies fn(Value&) to the cached value for key in place (no copy out
+    // and back, unlike get() + put()) and marks it most recently used.
+    // Returns whether key was cached; a missing key is not inserted. Not
+    // counted in stats. fn must not modify the cache.
+    template <typename Fn>
+    bool update(const Key& key, Fn fn) {
+        auto it = index_.find(key);
+        if (it == index_.end()) return false;
+        fn(it->second->second);
+        items_.splice(items_.begin(), items_, it->second);
+        return true;
+    }
+
     // True if key is cached; does not change recency.
     bool contains(const Key& key) const { return index_.count(key) != 0; }
 
