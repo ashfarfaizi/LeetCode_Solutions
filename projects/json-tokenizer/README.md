@@ -37,6 +37,9 @@ stage of a parser, a pretty-printer or a syntax highlighter.
 - `jt::length(src, path)` (`json_paths.hpp`) counts the elements of the
   array, or the distinct members of the object, at a path (`std::nullopt`
   for a missing value or a scalar)
+- `jt::elements(src, path)` (`json_paths.hpp`) returns each element of the
+  array at a path as compact JSON, in order (`std::nullopt` when the value
+  there is missing or not an array)
 - `jt::type_of(src, path)` (`json_paths.hpp`) names the type of the value
   at a path the way jq's `type` does (`object`, `array`, `string`,
   `number`, `boolean`, `null`), or `std::nullopt` when there is none

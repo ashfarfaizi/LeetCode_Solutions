@@ -218,6 +218,40 @@ inline std::optional<std::size_t> length(std::string_view src, std::string_view 
     return count;
 }
 
+// Elements of the array at `path` (same syntax as select()), each as
+// compact JSON text, in order, so elements(doc, ".a")[i] == select(doc,
+// ".a[i]"). Returns std::nullopt when there is no value at `path` or it is
+// not an array. Throws on invalid JSON.
+inline std::optional<std::vector<std::string>> elements(std::string_view src, std::string_view path) {
+    std::optional<std::string> value = select(src, path);
+    if (!value || value->empty() || (*value)[0] != '[') return std::nullopt;
+    // Compact, valid JSON: elements are the token runs between the outer
+    // brackets, separated by commas at depth 1.
+    std::vector<Token> toks = tokenize(*value);
+    std::vector<std::string> out;
+    std::string cur;
+    int depth = 0;
+    for (const Token& t : toks) {
+        if (t.type == TokenType::End) break;
+        bool open = t.type == TokenType::LBrace || t.type == TokenType::LBracket;
+        bool close = t.type == TokenType::RBrace || t.type == TokenType::RBracket;
+        if (close) --depth;
+        if (depth == 0) {                       // the outer '[' or ']'
+            if (close && !cur.empty()) out.push_back(cur);
+            if (open) ++depth;
+            continue;
+        }
+        if (depth == 1 && t.type == TokenType::Comma) {
+            out.push_back(cur);
+            cur.clear();
+            continue;
+        }
+        cur += token_text(t);
+        if (open) ++depth;
+    }
+    return out;
+}
+
 // jq-style type name of the value at `path` (same syntax as select()):
 // "object", "array", "string", "number", "boolean" or "null". Returns
 // std::nullopt when there is no value at `path`. Throws on invalid JSON.

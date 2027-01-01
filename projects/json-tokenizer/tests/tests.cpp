@@ -378,6 +378,38 @@ static void test_keys() {
     CHECK(threw);
 }
 
+static std::string els(const std::string& src, const std::string& path) {
+    auto v = jt::elements(src, path);
+    if (!v) return "<none>";
+    std::string out;
+    for (const auto& e : *v) out += e + "|";
+    return out;
+}
+
+static void test_elements() {
+    const std::string doc = R"({"a": [1, [2, 3], {"x": "y,z"}, "s\u0041", null], "b": [], "c": {"d": [[]]}, "e": 7})";
+    CHECK(els(doc, ".a") == "1|[2,3]|{\"x\":\"y,z\"}|\"sA\"|null|");
+    CHECK(els(doc, ".a[1]") == "2|3|");
+    CHECK(els(doc, ".b") == "");
+    CHECK(els(doc, ".c.d") == "[]|");
+    CHECK(els(doc, ".c.d[0]") == "");
+    CHECK(els(doc, ".c") == "<none>");         // an object, not an array
+    CHECK(els(doc, ".e") == "<none>");         // a scalar
+    CHECK(els(doc, ".missing") == "<none>");
+    CHECK(els("[ true , -1.5e3 ]", ".") == "true|-1.5e3|");
+    auto v = jt::elements(doc, ".a");
+    for (std::size_t i = 0; v && i < v->size(); ++i)
+        CHECK((*v)[i] == jt::select(doc, ".a[" + std::to_string(i) + "]").value());
+    CHECK(v && v->size() == jt::length(doc, ".a").value());
+    bool threw = false;
+    try {
+        jt::elements("[1,]", ".");
+    } catch (const jt::TokenizeError&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 static long len(const std::string& src, const std::string& path) {
     auto n = jt::length(src, path);
     return n ? static_cast<long>(*n) : -1;
@@ -473,6 +505,7 @@ int main() {
     test_select();
     test_keys();
     test_length();
+    test_elements();
     test_type_of();
     test_sort_keys();
     std::printf("%d passed, %d failed\n", passed, failures);
