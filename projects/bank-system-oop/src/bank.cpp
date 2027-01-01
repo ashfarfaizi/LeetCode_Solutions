@@ -83,6 +83,20 @@ void Bank::close(int id) {
     accounts_.erase(id);  // nextId_ is untouched, so the id is not reused
 }
 
+std::vector<int> Bank::closeEmpty(bool onlyUnused) {
+    std::vector<int> closed;
+    for (auto it = accounts_.begin(); it != accounts_.end();) {
+        const Account& acct = *it->second;
+        if (acct.balance() == 0 && (!onlyUnused || acct.history().empty())) {
+            closed.push_back(it->first);
+            it = accounts_.erase(it);  // map order gives ascending ids
+        } else {
+            ++it;
+        }
+    }
+    return closed;
+}
+
 Cents Bank::consolidate(int from, int into) {
     if (from == into) throw std::invalid_argument("cannot consolidate an account into itself");
     const Cents bal = get(from).balance();

@@ -73,6 +73,12 @@ public:
     // any exception neither account changes.
     Cents consolidate(int from, int into);
 
+    // Closes every account whose balance is exactly zero and returns their
+    // ids in ascending order. With `onlyUnused`, accounts that have any
+    // history (money has moved through them, even if it all left again) are
+    // kept, so only accounts that were opened and never used are removed.
+    std::vector<int> closeEmpty(bool onlyUnused = false);
+
     // Accounts in id order.
     std::vector<const Account*> accounts() const;
     // Accounts (in id order) whose owner contains `query`, ignoring ASCII

@@ -469,6 +469,26 @@ static void testConsolidate() {
     CHECK(b.find(d) && b.get(d).balance() == -4000);
 }
 
+static void testCloseEmpty() {
+    bank::Bank b;
+    int fresh = b.open("Ada"), used = b.open("Bo"), rich = b.openSavings("Cy", 200);
+    int debt = b.openChecking("Di", 5000), fresh2 = b.openChecking("Ed", 1000);
+    b.deposit(used, 1000);
+    b.withdraw(used, 1000);                              // back to zero, but has history
+    b.deposit(rich, 700);
+    b.withdraw(debt, 300);
+
+    CHECK((b.closeEmpty(true) == std::vector<int>{fresh, fresh2}));
+    CHECK(!b.find(fresh) && !b.find(fresh2) && b.find(used));
+    CHECK((b.closeEmpty() == std::vector<int>{used}));
+    CHECK(!b.find(used));
+    CHECK(b.find(rich) && b.find(debt));                 // non-zero balances stay open
+    CHECK(b.closeEmpty().empty());                       // nothing left to close
+    CHECK(b.accounts().size() == 2 && b.totalDeposits() == 400);
+    int next = b.open("Fay");
+    CHECK(next == fresh2 + 1);                           // closed ids are not reused
+}
+
 int main() {
     testMoney();
     testAccount();
@@ -494,6 +514,7 @@ int main() {
     testCsv();
     testSummaryByKind();
     testConsolidate();
+    testCloseEmpty();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

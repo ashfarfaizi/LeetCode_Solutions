@@ -190,6 +190,10 @@ and the signed amount `into` gained is returned. Like `transfer`, it is
 all-or-nothing, so a target that cannot cover the debt leaves both accounts
 as they were.
 
+`Bank::closeEmpty()` sweeps away every account sitting at exactly zero and
+returns the closed ids; `closeEmpty(true)` is gentler and only removes
+accounts that were opened but never used (empty history).
+
 ## CSV export
 
 `csv ID` prints the full statement as CSV, ready to redirect into a
